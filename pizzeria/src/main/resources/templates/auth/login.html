@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Prihlásenie', ~{::main})}">
+<head><title>Prihlásenie</title></head>
+<body>
+<main class="auth-card">
+    <h1>Prihlásenie</h1>
+    <p class="notice success" role="status" th:if="${success}" th:text="${success}"></p>
+    <p class="notice error" role="alert" th:if="${param.error != null}">Nesprávny e-mail alebo heslo.</p>
+    <p class="notice success" role="status" th:if="${param.logout != null}">Boli ste odhlásený/á.</p>
+    <form th:action="@{/login}" method="post">
+        <label for="email">E-mail</label>
+        <input id="email" name="email" type="email" autocomplete="username" required>
+        <label for="password">Heslo</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button type="submit">Prihlásiť sa</button>
+    </form>
+    <p>Nemáte účet? <a th:href="@{/register}">Zaregistrujte sa</a>.</p>
+</main>
+</body>
+</html>

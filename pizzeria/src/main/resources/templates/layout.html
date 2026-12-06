@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org" th:fragment="page(title, content)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title + ' | Pizzeria'}">Pizzeria</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+<header class="site-header">
+    <nav class="container navigation" aria-label="Hlavná navigácia">
+        <a class="brand" th:href="@{/}">Pizzeria</a>
+        <div class="navigation-links" th:unless="${signedIn}">
+            <a th:href="@{/login}">Prihlásenie</a>
+            <a th:href="@{/register}">Registrácia</a>
+        </div>
+        <form th:if="${signedIn}" th:action="@{/logout}" method="post">
+            <button type="submit" class="secondary">Odhlásiť sa</button>
+        </form>
+    </nav>
+</header>
+<div class="container page-content" th:insert="${content}"></div>
+<footer class="site-footer">Pizzeria</footer>
+</body>
+</html>

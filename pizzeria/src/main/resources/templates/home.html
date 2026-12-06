@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Úvod', ~{::main})}">
+<head><title>Úvod</title></head>
+<body>
+<main>
+    <h1>Vitajte v našej pizzerii!</h1>
+    <p th:if="${signedIn}">Ste prihlásený/á.</p>
+    <p th:unless="${signedIn}">Prihláste sa alebo si vytvorte zákaznícky účet.</p>
+    <p>Ponuku pízz pripravujeme.</p>
+</main>
+</body>
+</html>

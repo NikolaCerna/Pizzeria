@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Registrácia', ~{::main})}">
+<head><title>Registrácia</title></head>
+<body>
+<main class="auth-card">
+    <h1>Registrácia</h1>
+    <form th:action="@{/register}" th:object="${registrationForm}" method="post">
+        <label for="firstName">Meno</label>
+        <input id="firstName" th:field="*{firstName}" autocomplete="given-name" maxlength="45" required>
+        <p class="field-error" th:if="${#fields.hasErrors('firstName')}" th:errors="*{firstName}"></p>
+        <label for="lastName">Priezvisko</label>
+        <input id="lastName" th:field="*{lastName}" autocomplete="family-name" maxlength="45" required>
+        <p class="field-error" th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}"></p>
+        <label for="phone">Telefón</label>
+        <input id="phone" type="tel" th:field="*{phone}" autocomplete="tel" maxlength="16" placeholder="+421900123456" required>
+        <p class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></p>
+        <label for="email">E-mail</label>
+        <input id="email" type="email" th:field="*{email}" autocomplete="email" maxlength="255" required>
+        <p class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+        <label for="password">Heslo</label>
+        <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+        <p class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
+        <label for="confirmPassword">Potvrdenie hesla</label>
+        <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" maxlength="72" required>
+        <p class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></p>
+        <button type="submit">Vytvoriť účet</button>
+    </form>
+    <p>Máte už účet? <a th:href="@{/login}">Prihláste sa</a>.</p>
+</main>
+</body>
+</html>
