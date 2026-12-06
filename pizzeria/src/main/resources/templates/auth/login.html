@@ -1,18 +1,29 @@
 <!DOCTYPE html>
 <html lang="sk" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Prihlásenie', ~{::main})}">
-<head><title>Prihlásenie</title></head>
+<head>
+    <title>Prihlásenie</title>
+</head>
 <body>
 <main class="auth-card">
-    <h1>Prihlásenie</h1>
-    <p class="notice success" role="status" th:if="${success}" th:text="${success}"></p>
+    <p class="eyebrow">Prihlásenie</p>
+    <h1>Vitajte späť</h1>
+    <p class="intro">Prihláste sa a majte svoj účet vždy poruke.</p>
+    <div th:replace="~{fragments/flash :: messages}"></div>
     <p class="notice error" role="alert" th:if="${param.error != null}">Nesprávny e-mail alebo heslo.</p>
     <p class="notice success" role="status" th:if="${param.logout != null}">Boli ste odhlásený/á.</p>
+    <p class="notice success" role="status" th:if="${param.passwordChanged != null}">
+        Heslo bolo zmenené. Prihláste sa pomocou nového hesla.
+    </p>
+
     <form th:action="@{/login}" method="post">
         <label for="email">E-mail</label>
-        <input id="email" name="email" type="email" autocomplete="username" required>
+        <input class="form-control" id="email" name="email" type="email" autocomplete="username" required>
         <label for="password">Heslo</label>
-        <input id="password" name="password" type="password" autocomplete="current-password" required>
-        <button type="submit">Prihlásiť sa</button>
+        <div class="password-field">
+            <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required>
+            <button th:replace="~{fragments/password-toggle :: toggle('password')}"></button>
+        </div>
+        <button type="submit" class="btn btn-primary form-submit">Prihlásiť sa</button>
     </form>
     <p>Nemáte účet? <a th:href="@{/register}">Zaregistrujte sa</a>.</p>
 </main>

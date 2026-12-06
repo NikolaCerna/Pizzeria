@@ -1,5 +1,6 @@
 package sk.ukf.pizzeria.config;
 
+import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -25,6 +26,8 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
 
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+
                         .requestMatchers(
                                 "/",
                                 "/menu",
@@ -38,6 +41,9 @@ public class SecurityConfig {
                                 "/favicon.ico",
                                 "/error"
                         ).permitAll()
+
+                        .requestMatchers("/profile", "/profile/**")
+                        .authenticated()
 
                         .requestMatchers("/customer/**")
                         .hasRole("CUSTOMER")

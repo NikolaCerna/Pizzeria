@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page('Chyba', ~{::main})}">
+<head>
+    <title>Chyba</title>
+</head>
+<body>
+<main th:replace="~{fragments/error-content :: content(405, 'Táto operácia nie je povolená', 'Vráťte sa na úvod a skúste použiť príslušné tlačidlo.')}"></main>
+</body>
+</html>
