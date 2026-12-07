@@ -200,8 +200,155 @@ a:hover {
     border-color: var(--c-primary);
 }
 
+
+.card-brand-mark {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 1rem;
+}
+
+.card-brand-mark__ring {
+    width: 68px;
+    height: 68px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #FFF0E0 0%, #FFE0BF 55%, #FFD4A5 100%);
+    box-shadow: inset 0 0 0 1px rgba(200, 50, 30, .08);
+}
+
+.card-brand-mark__icon {
+    width: 36px;
+    height: 36px;
+    color: var(--c-primary);
+    transform: rotate(-10deg);
+}
+
+.flash-stack {
+    display: grid;
+    gap: .75rem;
+    margin: 1rem 0 1.2rem;
+}
+
+.flash {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: start;
+    gap: .85rem;
+    padding: .95rem 1rem;
+    border: 1px solid var(--c-border);
+    border-radius: 12px;
+    background: #FFF7F3;
+    box-shadow: var(--shadow);
+}
+
+.flash-success {
+    background: #F3FBF3;
+    border-color: #D6E8D7;
+}
+
+.flash-error {
+    background: #FFF3EE;
+    border-color: #F1D2C9;
+}
+
+.flash__icon {
+    width: 2rem;
+    height: 2rem;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 50%;
+    font-weight: 700;
+    color: #fff;
+    background: var(--c-accent);
+}
+
+.flash-error .flash__icon {
+    background: var(--c-primary);
+}
+
+.flash__title, .flash__text {
+    margin: 0;
+}
+
+.flash__title {
+    font-size: .98rem;
+    font-weight: 700;
+    margin-bottom: .15rem;
+}
+
+.flash__text {
+    color: var(--c-muted);
+}
+
+.flash__close {
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--c-muted);
+    font-size: 1.2rem;
+    line-height: 1;
+}
+
+.flash__close:hover {
+    background: rgba(43, 29, 22, .06);
+    color: var(--c-text);
+}
+
+.confirm-dialog {
+    width: min(100% - 2rem, 420px);
+    border: 0;
+    padding: 0;
+    border-radius: 18px;
+    background: transparent;
+}
+
+.confirm-dialog::backdrop {
+    background: rgba(43, 29, 22, .45);
+    backdrop-filter: blur(2px);
+}
+
+.confirm-dialog__surface {
+    margin: 0;
+    padding: 1.5rem;
+    border-radius: 18px;
+    border: 1px solid var(--c-border);
+    background: var(--c-surface);
+    box-shadow: 0 18px 40px rgba(43, 29, 22, .18);
+}
+
+.confirm-dialog__mark {
+    width: 3.4rem;
+    height: 3.4rem;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    margin: 0 auto 1rem;
+    background: #FFF0EA;
+    color: var(--c-primary);
+}
+
+.confirm-dialog__mark svg {
+    width: 1.8rem;
+    height: 1.8rem;
+}
+
+.confirm-dialog__text {
+    margin-bottom: 1.35rem;
+}
+
+.confirm-dialog__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: .75rem;
+}
+
 /* Account forms */
 .auth-card, .error-card {
+    min-width: 0;
     max-width: 480px;
     margin-inline: auto;
     padding: clamp(1.25rem, 5vw, 2.25rem);
@@ -286,20 +433,6 @@ a:hover {
     font-weight: 500;
 }
 
-.notice {
-    border: 1px solid #EAD0C9;
-    border-radius: 8px;
-    padding: .75rem .9rem;
-    margin: .75rem 0;
-    background: #FFF0EA;
-    color: var(--c-primary-d);
-}
-
-.notice.success {
-    background: #EDF5ED;
-    border-color: #D0E2D0;
-    color: var(--c-accent);
-}
 
 .profile-link {
     border-top: 1px solid var(--c-border);
@@ -411,5 +544,158 @@ a:hover {
 @media (prefers-reduced-motion: reduce) {
     .btn {
         transition: none;
+    }
+}
+
+/* Saved delivery addresses */
+.address-page {
+    max-width: 900px;
+    margin-inline: auto;
+}
+
+.address-back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    margin-bottom: 1rem;
+    font-weight: 600;
+}
+
+.address-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.address-heading .intro {
+    margin-bottom: 0;
+}
+
+.address-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 1rem;
+}
+
+.address-card, .address-empty {
+    min-width: 0;
+    padding: clamp(1.25rem, 4vw, 1.75rem);
+    border: 1px solid var(--c-border);
+    border-radius: 12px;
+    background: var(--c-surface);
+    box-shadow: var(--shadow);
+    overflow-wrap: anywhere;
+}
+
+.address-card {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+.address-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    height: 4px;
+    border-radius: 12px 12px 0 0;
+    background: linear-gradient(90deg, var(--c-primary), #E69B2E);
+}
+
+
+.address-card h2, .address-empty h2 {
+    font-size: 1.4rem;
+}
+
+.address-card p {
+    margin-bottom: .65rem;
+}
+
+.address-badge {
+    align-self: flex-start;
+    margin-bottom: .85rem;
+    padding: .3rem .7rem;
+    border-radius: 999px;
+    color: var(--c-accent);
+    background: #EDF5ED;
+    font-size: .85rem;
+    font-weight: 700;
+}
+
+.address-note {
+    color: var(--c-muted);
+    white-space: pre-wrap;
+}
+
+.address-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .65rem;
+    margin-top: auto;
+    padding-top: 1rem;
+}
+
+.address-actions .btn {
+    min-height: 44px;
+    border-radius: 999px;
+    padding-inline: 1rem;
+}
+
+.address-actions form {
+    margin: 0;
+}
+
+.address-page .btn, .address-form-card .btn {
+    min-height: 48px;
+}
+
+.address-delete {
+    color: var(--c-primary-d);
+    background: transparent;
+    border-color: var(--c-border);
+}
+
+.address-delete:hover {
+    background: #FFF0EA;
+    color: var(--c-primary-d);
+}
+
+.address-cancel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+}
+
+.address-form-card textarea {
+    resize: vertical;
+}
+
+@media (max-width: 640px) {
+    .flash {
+        grid-template-columns: auto 1fr;
+    }
+
+    .flash__close {
+        grid-column: 2;
+        justify-self: end;
+        margin-top: -.35rem;
+    }
+
+    .confirm-dialog__actions > .btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .address-heading > .btn,
+    .address-actions > a,
+    .address-actions > form,
+    .address-actions button {
+        width: 100%;
     }
 }

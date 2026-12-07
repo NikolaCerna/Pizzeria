@@ -5,15 +5,35 @@
 </head>
 <body>
 <main class="auth-card">
+    <div th:replace="~{fragments/brand-mark :: mark}"></div>
     <p class="eyebrow">Prihlásenie</p>
     <h1>Vitajte späť</h1>
     <p class="intro">Prihláste sa a majte svoj účet vždy poruke.</p>
     <div th:replace="~{fragments/flash :: messages}"></div>
-    <p class="notice error" role="alert" th:if="${param.error != null}">Nesprávny e-mail alebo heslo.</p>
-    <p class="notice success" role="status" th:if="${param.logout != null}">Boli ste odhlásený/á.</p>
-    <p class="notice success" role="status" th:if="${param.passwordChanged != null}">
-        Heslo bolo zmenené. Prihláste sa pomocou nového hesla.
-    </p>
+    <section class="flash flash-error" role="alert" th:if="${param.error != null}">
+        <span class="flash__icon" aria-hidden="true">!</span>
+        <div class="flash__body">
+            <p class="flash__title">Prihlásenie sa nepodarilo</p>
+            <p class="flash__text">Nesprávny e-mail alebo heslo.</p>
+        </div>
+        <button type="button" class="flash__close" aria-label="Zavrieť správu" data-dismiss-parent=".flash">×</button>
+    </section>
+    <section class="flash flash-success" role="status" th:if="${param.logout != null}">
+        <span class="flash__icon" aria-hidden="true">✓</span>
+        <div class="flash__body">
+            <p class="flash__title">Ste odhlásený/á</p>
+            <p class="flash__text">Vaša relácia bola bezpečne ukončená.</p>
+        </div>
+        <button type="button" class="flash__close" aria-label="Zavrieť správu" data-dismiss-parent=".flash">×</button>
+    </section>
+    <section class="flash flash-success" role="status" th:if="${param.passwordChanged != null}">
+        <span class="flash__icon" aria-hidden="true">✓</span>
+        <div class="flash__body">
+            <p class="flash__title">Heslo bolo zmenené</p>
+            <p class="flash__text">Prihláste sa pomocou nového hesla.</p>
+        </div>
+        <button type="button" class="flash__close" aria-label="Zavrieť správu" data-dismiss-parent=".flash">×</button>
+    </section>
 
     <form th:action="@{/login}" method="post">
         <label for="email">E-mail</label>

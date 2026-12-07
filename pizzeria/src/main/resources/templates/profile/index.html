@@ -6,6 +6,7 @@
 </head>
 <body>
 <main class="auth-card profile-card">
+    <div th:replace="~{fragments/brand-mark :: mark}"></div>
     <p class="eyebrow">Váš účet</p>
     <h1>Môj profil</h1>
     <p class="intro">Upravte svoje osobné a kontaktné údaje.</p>
@@ -31,6 +32,11 @@
 
         <button type="submit" class="btn btn-primary form-submit">Uložiť zmeny</button>
     </form>
+
+    <div class="profile-link" th:if="${customerSignedIn}">
+        <p class="eyebrow">Doručenie</p>
+        <a class="btn btn-outline-primary" th:href="@{/customer/addresses}">Moje adresy</a>
+    </div>
 
     <div class="profile-link">
         <p class="eyebrow">Zabezpečenie účtu</p>

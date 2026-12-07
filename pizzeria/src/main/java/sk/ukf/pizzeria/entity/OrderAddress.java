@@ -27,13 +27,13 @@ public class OrderAddress {
     @Column(nullable = false, length = 45)
     private String country;
 
-    @Column(nullable = false, precision = 9, scale = 6)
+    @Column(precision = 9, scale = 6)
     private BigDecimal latitude;
 
-    @Column(nullable = false, precision = 9, scale = 6)
+    @Column(precision = 9, scale = 6)
     private BigDecimal longitude;
 
-    @Column(name = "external_address_id", nullable = false, length = 100)
+    @Column(name = "external_address_id", length = 100)
     private String externalAddressId;
 
     @Column(length = 45)
