@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header class="site-header" th:fragment="header">
+    <nav class="container navigation" aria-label="Hlavná navigácia">
+        <a class="brand" th:href="@{/}">
+            <svg class="brand-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <path d="M5 8a25 25 0 0 1 22 0L16 28 5 8Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M7 12a20 20 0 0 1 18 0" stroke="currentColor" stroke-width="2"/>
+                <circle cx="14" cy="16" r="1.7" fill="currentColor"/>
+                <circle cx="19" cy="19" r="1.7" fill="currentColor"/>
+            </svg>
+            Pizzeria<span class="brand-dot">.</span>
+        </a>
+        <div class="navigation-links" th:unless="${signedIn == true}">
+            <a class="nav-link-custom" th:href="@{/login}">Prihlásenie</a>
+            <a class="btn btn-primary" th:href="@{/register}">Registrácia</a>
+        </div>
+        <div class="navigation-links" th:if="${signedIn == true}">
+            <a class="nav-link-custom" th:href="@{/profile}">Môj profil</a>
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="btn btn-outline-primary">Odhlásiť sa</button>
+            </form>
+        </div>
+    </nav>
+</header>
+</body>
+</html>

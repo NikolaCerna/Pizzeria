@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="messages" class="flash-stack" th:if="${success != null or errorMessage != null}">
+    <section class="flash flash-success" role="status" th:if="${success != null}">
+        <span class="flash__icon" aria-hidden="true">✓</span>
+        <div class="flash__body">
+            <p class="flash__title">Hotovo</p>
+            <p class="flash__text" th:text="${success}"></p>
+        </div>
+        <button type="button" class="flash__close" aria-label="Zavrieť správu" data-dismiss-parent=".flash">×</button>
+    </section>
+
+    <section class="flash flash-error" role="alert" th:if="${errorMessage != null}">
+        <span class="flash__icon" aria-hidden="true">!</span>
+        <div class="flash__body">
+            <p class="flash__title">Ups</p>
+            <p class="flash__text" th:text="${errorMessage}"></p>
+        </div>
+        <button type="button" class="flash__close" aria-label="Zavrieť správu" data-dismiss-parent=".flash">×</button>
+    </section>
+</div>
+</body>
+</html>

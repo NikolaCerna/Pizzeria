@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page('Úvod', ~{::main})}">
+<head>
+    <title>Úvod</title>
+</head>
+<body>
+<main class="home-hero">
+    <div class="hero-copy">
+        <p class="eyebrow">Vitajte v našej pizzerii</p>
+        <h1>Čerstvá pizza<br>priamo k vám<span class="brand-dot">.</span></h1>
+        <p class="intro">Na dobrej pizze záleží. Na jednoduchej objednávke tiež.</p>
+        <div class="hero-actions" th:unless="${signedIn == true}">
+            <a class="btn btn-primary" th:href="@{/register}">Vytvoriť účet</a>
+            <a class="btn btn-outline-primary" th:href="@{/login}">Prihlásiť sa</a>
+        </div>
+        <div class="hero-actions" th:if="${signedIn == true}">
+            <a class="btn btn-primary" th:href="@{/profile}">Môj profil</a>
+        </div>
+        <p class="coming-soon">Ponuku pízz pripravujeme.</p>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+        <span class="pizza-illustration">🍕</span>
+    </div>
+</main>
+</body>
+</html>

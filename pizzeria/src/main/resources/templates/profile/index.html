@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page('Môj profil', ~{::main})}">
+<head>
+    <title>Môj profil</title>
+</head>
+<body>
+<main class="auth-card profile-card">
+    <div th:replace="~{fragments/brand-mark :: mark}"></div>
+    <p class="eyebrow">Váš účet</p>
+    <h1>Môj profil</h1>
+    <p class="intro">Upravte svoje osobné a kontaktné údaje.</p>
+    <div th:replace="~{fragments/flash :: messages}"></div>
+
+    <form th:action="@{/profile}" th:object="${profileForm}" method="post">
+        <label for="firstName">Meno</label>
+        <input class="form-control" id="firstName" th:field="*{firstName}" autocomplete="given-name" maxlength="45" required>
+        <p class="field-error" th:if="${#fields.hasErrors('firstName')}" th:errors="*{firstName}"></p>
+
+        <label for="lastName">Priezvisko</label>
+        <input class="form-control" id="lastName" th:field="*{lastName}" autocomplete="family-name" maxlength="45" required>
+        <p class="field-error" th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}"></p>
+
+        <label for="phone">Telefón</label>
+        <input class="form-control" id="phone" type="tel" th:field="*{phone}" autocomplete="tel" maxlength="16" required>
+        <p class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></p>
+
+        <label for="email">E-mail</label>
+        <input class="form-control bg-light" id="email" type="email" th:value="${profileEmail}"
+               readonly aria-describedby="email-help">
+        <p class="form-hint" id="email-help">E-mail slúži na prihlasovanie a po registrácii ho nie je možné zmeniť.</p>
+
+        <button type="submit" class="btn btn-primary form-submit">Uložiť zmeny</button>
+    </form>
+
+    <div class="profile-link" th:if="${customerSignedIn}">
+        <p class="eyebrow">Doručenie</p>
+        <a class="btn btn-outline-primary" th:href="@{/customer/addresses}">Moje adresy</a>
+    </div>
+
+    <div class="profile-link">
+        <p class="eyebrow">Zabezpečenie účtu</p>
+        <a class="btn btn-outline-primary" th:href="@{/profile/password}">Zmeniť heslo</a>
+    </div>
+</main>
+</body>
+</html>
