@@ -699,3 +699,31 @@ a:hover {
         width: 100%;
     }
 }
+/* Pizza menu */
+
+#menu {
+    scroll-margin-top: 100px;
+}
+
+.pizza-card {
+    border: 1px solid var(--c-border);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+}
+
+.pizza-image {
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background: #FFE2BD;
+}
+
+.pizza-tag {
+    display: inline-block;
+    padding: .2rem .65rem;
+    margin: 0 .25rem .25rem 0;
+    border-radius: 20px;
+    background: #e8f1e7;
+    color: var(--c-accent);
+    font-size: .8rem;
+}

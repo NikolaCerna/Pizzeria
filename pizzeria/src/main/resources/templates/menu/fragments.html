@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<div th:fragment="batch" class="pizza-batch">
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-12 col-sm-6 col-lg-4"
+             th:each="pizza : ${pizzas.content}">
+
+            <article class="card pizza-card h-100">
+
+                <img class="card-img-top pizza-image"
+                     th:src="@{${pizza.imagePath}}"
+                     th:alt="${pizza.name}"
+                     loading="lazy">
+
+                <div class="card-body d-flex flex-column">
+
+                    <h3 class="h4" th:text="${pizza.name}"></h3>
+
+                    <p class="small"
+                       th:text="${#strings.listJoin(pizza.ingredients, ', ')}">
+                    </p>
+
+                    <div class="mb-3">
+                        <span class="pizza-tag"
+                              th:each="tag : ${pizza.tags}"
+                              th:text="${tag}">
+                        </span>
+                    </div>
+
+                    <div class="mt-auto">
+
+                        <p class="fw-bold"
+                           th:if="${pizza.minPrice != null}"
+                           th:text="|Od ${#numbers.formatDecimal(pizza.minPrice, 1, 2, 'COMMA')} €|">
+                        </p>
+
+                        <p th:if="${pizza.minPrice == null}">
+                            Momentálne nedostupná
+                        </p>
+
+                        <a class="btn btn-outline-primary w-100"
+                           th:href="@{/menu/{slug}(slug=${pizza.slug})}">
+                            Detail pizze
+                        </a>
+
+                    </div>
+                </div>
+            </article>
+        </div>
+
+    </div>
+
+    <div class="text-center" th:if="${pizzas.hasNext()}">
+
+        <a class="btn btn-primary"
+           data-load-more
+           th:href="@{/(search=${search},tagId=${tagId},sort=${sort},page=${pizzas.number + 1})} + '#menu'"
+           th:attr="data-fragment-url=@{/menu/fragment(search=${search},tagId=${tagId},sort=${sort},page=${pizzas.number + 1})}">
+            Načítať ďalšie
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>
