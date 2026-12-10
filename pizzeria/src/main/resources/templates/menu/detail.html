@@ -4,10 +4,6 @@
 <body>
 <main>
 
-    <a th:href="@{/#menu}" class="d-inline-block mb-4" data-menu-back>
-        ← Späť na ponuku
-    </a>
-
     <div class="row g-4">
 
         <div class="col-md-5">
@@ -20,6 +16,7 @@
         <div class="col-md-7">
 
             <h1 th:text="${pizza.name}"></h1>
+            <div th:replace="~{fragments/flash :: messages}"></div>
 
             <p th:text="${#strings.listJoin(pizza.ingredients, ', ')}">
             </p>
@@ -41,32 +38,73 @@
                 Momentálne nie sú dostupné žiadne veľkosti.
             </p>
 
-            <div class="card mb-2"
-                 th:each="variant : ${pizza.variants}">
-
-                <div class="card-body d-flex
-                            justify-content-between
-                            align-items-center gap-2">
-
-                    <div>
-                        <strong th:text="${variant.sizeName}">
-                        </strong>
-
-                        <div class="small"
-                             th:text="|${variant.centimetres} cm · ${variant.weightGrams} g|">
-                        </div>
+            <div class="pizza-variant-list" th:unless="${pizza.variants.empty}">
+                <div class="pizza-variant-card" th:each="variant : ${pizza.variants}">
+                    <div class="pizza-variant-info">
+                        <strong th:text="${variant.sizeName}"></strong>
+                        <span class="pizza-variant-size"
+                              th:text="|${variant.centimetres} cm · ${variant.weightGrams} g|">
+                        </span>
                     </div>
-
-                    <strong th:text="|${#numbers.formatDecimal(variant.price, 1, 2, 'COMMA')} €|">
+                    <strong class="pizza-variant-price"
+                            th:text="|${#numbers.formatDecimal(variant.price, 1, 2, 'COMMA')} €|">
                     </strong>
-
+                    <button th:if="${customerSignedIn == true}" type="button"
+                            class="pizza-variant-picker" data-variant-picker
+                            th:attr="data-variant-id=${variant.id},aria-label=|Vybrať veľkosť ${variant.sizeName} (${variant.centimetres} cm)|"
+                            aria-pressed="false" hidden>
+                    </button>
                 </div>
             </div>
 
+            <section class="pizza-order-panel" th:unless="${pizza.variants.empty}">
+                <h2 class="h4">Vyberte si svoju pizzu</h2>
+                <form th:if="${customerSignedIn}" th:action="@{/customer/cart/add/{slug}(slug=${pizza.slug})}"
+                      th:object="${cartForm}" method="post" class="pizza-order-form">
+                    <div class="pizza-order-fields">
+                        <div>
+                            <label class="form-label" for="variantId">Veľkosť</label>
+                            <select class="form-select" id="variantId" th:field="*{variantId}" required>
+                                <option th:each="variant : ${pizza.variants}" th:value="${variant.id}"
+                                        th:attr="data-unit-price=${variant.price}"
+                                        th:text="|${variant.sizeName} (${variant.centimetres} cm)|">
+                                </option>
+                            </select>
+                            <p class="field-error" th:if="${#fields.hasErrors('variantId')}" th:errors="*{variantId}"></p>
+                        </div>
+                        <div>
+                            <label class="form-label" for="quantity">Množstvo</label>
+                            <div class="quantity-control" data-quantity-control>
+                                <button type="button" class="quantity-step" data-quantity-step="-1" aria-label="Znížiť množstvo" hidden>−</button>
+                                <input class="form-control" id="quantity" type="number" th:field="*{quantity}"
+                                       min="1" max="99" step="1" required inputmode="numeric">
+                                <button type="button" class="quantity-step" data-quantity-step="1" aria-label="Zvýšiť množstvo" hidden>+</button>
+                            </div>
+                            <p class="field-error" th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}"></p>
+                        </div>
+                    </div>
+                    <div class="pizza-order-total" data-pizza-order-total hidden>
+                        <div>
+                            <span class="pizza-order-total-label">Spolu</span>
+                            <span class="form-hint">Cena za vybrané množstvo</span>
+                        </div>
+                        <strong data-pizza-total-price aria-live="polite" aria-atomic="true"></strong>
+                    </div>
+                    <button class="btn btn-primary w-100" type="submit">Pridať do košíka</button>
+                </form>
+                <div th:if="${signedIn != true}">
+                    <p class="intro">Na pridanie pizze do košíka sa prihláste.</p>
+                    <a class="btn btn-primary" th:href="@{/login}">Prihlásiť sa</a>
+                </div>
+                <p class="intro mb-0" th:if="${signedIn == true and customerSignedIn != true}">
+                    Objednávanie je dostupné iba pre zákaznícke účty.
+                </p>
+            </section>
         </div>
     </div>
 
-    <script th:src="@{/js/menu.js}" defer></script>
+    <script th:src="@{/js/cart.js}" defer></script>
+    <script th:src="@{/js/pizza-detail.js}" defer></script>
 
 </main>
 </body>

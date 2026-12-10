@@ -15,10 +15,6 @@
                 priamo k vám<span class="brand-dot">.</span>
             </h1>
 
-            <p class="intro">
-                Na dobrej pizze záleží. Na jednoduchej objednávke tiež.
-            </p>
-
             <div class="hero-actions" th:unless="${signedIn == true}">
                 <a class="btn btn-primary"
                    th:href="@{/register}">Vytvoriť účet</a>
@@ -43,7 +39,7 @@
 
     <section id="menu" class="mt-5" aria-labelledby="menu-heading">
 
-        <h2 id="menu-heading">Naša ponuka pízz</h2>
+        <h2 id="menu-heading">Naša ponuka</h2>
 
         <form id="menu-filters" method="get" th:action="@{/#menu}"
               th:attr="data-fragment-url=@{/menu/fragment}"
