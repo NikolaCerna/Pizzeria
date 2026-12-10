@@ -15,10 +15,6 @@
                 priamo k vám<span class="brand-dot">.</span>
             </h1>
 
-            <p class="intro">
-                Na dobrej pizze záleží. Na jednoduchej objednávke tiež.
-            </p>
-
             <div class="hero-actions" th:unless="${signedIn == true}">
                 <a class="btn btn-primary"
                    th:href="@{/register}">Vytvoriť účet</a>
@@ -43,21 +39,26 @@
 
     <section id="menu" class="mt-5" aria-labelledby="menu-heading">
 
-        <h2 id="menu-heading">Naša ponuka pízz</h2>
+        <h2 id="menu-heading">Naša ponuka</h2>
 
-        <form method="get" th:action="@{/#menu}"
-              class="row g-2 align-items-end mb-4">
+        <form id="menu-filters" method="get" th:action="@{/#menu}"
+              th:attr="data-fragment-url=@{/menu/fragment}"
+              class="row g-3 align-items-end mb-4">
 
-            <div class="col-12 col-md-4">
+            <div class="col-12 col-md-6">
                 <label for="search" class="form-label">
                     Vyhľadávanie
                 </label>
 
                 <input id="search"
                        name="search"
+                       type="search"
+                       maxlength="45"
+                       autocomplete="off"
                        class="form-control"
                        th:value="${search}"
-                       placeholder="Názov pizze">
+                       spellcheck="false"
+                       placeholder="Názov alebo ingrediencia">
             </div>
 
             <div class="col-6 col-md-3">
@@ -99,21 +100,17 @@
                 </select>
             </div>
 
-            <div class="col-12 col-md-2 d-grid">
+            <div class="col-12" id="menu-submit-wrap">
                 <button class="btn btn-primary" type="submit">
                     Hľadať
                 </button>
             </div>
 
             <div class="col-12">
-                <a th:href="@{/#menu}">Zrušiť filtre</a>
+                <a id="menu-reset" class="btn btn-primary" th:href="@{/#menu}">Zrušiť filtre</a>
             </div>
 
         </form>
-
-        <p th:if="${pizzas.empty}">
-            Nenašli sa žiadne pizze. Skúste upraviť filtre.
-        </p>
 
         <div id="pizza-results">
             <div th:replace="~{menu/fragments :: batch}"></div>
@@ -121,7 +118,7 @@
 
         <p id="menu-status"
            role="status"
-           class="text-center mt-3">
+           class="visually-hidden text-center mt-3">
         </p>
 
     </section>

@@ -2,11 +2,13 @@ package sk.ukf.pizzeria.repository;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import sk.ukf.pizzeria.entity.Pizza;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface PizzaRepository extends JpaRepository<Pizza, Long> {
@@ -26,7 +28,13 @@ public interface PizzaRepository extends JpaRepository<Pizza, Long> {
             AND p.deletedAt IS NULL
             AND (
                 :search IS NULL
-                OR LOWER(p.name) LIKE LOWER(CONCAT('%', :search, '%'))
+                OR LOWER(p.name) LIKE LOWER(CONCAT('%', :search, '%')) ESCAPE '!'
+                OR EXISTS (
+                    SELECT i.id
+                    FROM Pizza p3 JOIN p3.ingredients i
+                    WHERE p3.id = p.id
+                    AND LOWER(i.name) LIKE LOWER(CONCAT('%', :search, '%')) ESCAPE '!'
+                )
             )
             AND (
                 :tagId IS NULL
@@ -45,6 +53,57 @@ public interface PizzaRepository extends JpaRepository<Pizza, Long> {
             @Param("tagId") Long tagId,
             Pageable pageable
     );
+
+    // A suggestion needs only names, not full pizza entities or their relations.
+    @Query("""
+            SELECT p.name
+            FROM Pizza p
+            WHERE p.available = true
+            AND p.deletedAt IS NULL
+            AND (
+                :tagId IS NULL
+                OR EXISTS (
+                    SELECT t.id
+                    FROM Pizza p2 JOIN p2.tags t
+                    WHERE p2.id = p.id
+                    AND t.id = :tagId
+                    AND t.active = true
+                    AND t.deletedAt IS NULL
+                )
+            )
+            ORDER BY p.name, p.id
+            """)
+    List<String> findSuggestionNames(@Param("tagId") Long tagId);
+
+    // Only names are needed for suggestions; do not fetch ingredient entities.
+    @Query("""
+            SELECT DISTINCT i.name
+            FROM Pizza p JOIN p.ingredients i
+            WHERE p.available = true
+            AND p.deletedAt IS NULL
+            AND (
+                :tagId IS NULL
+                OR EXISTS (
+                    SELECT t.id
+                    FROM Pizza p2 JOIN p2.tags t
+                    WHERE p2.id = p.id
+                    AND t.id = :tagId
+                    AND t.active = true
+                    AND t.deletedAt IS NULL
+                )
+            )
+            ORDER BY i.name
+            """)
+    List<String> findSuggestionIngredientNames(@Param("tagId") Long tagId);
+
+    // Fetch one collection at a time, only for the pizzas on the current page.
+    @EntityGraph(attributePaths = {"ingredients"})
+    @Query("SELECT DISTINCT p FROM Pizza p WHERE p.id IN :ids")
+    List<Pizza> findWithIngredientsByIds(@Param("ids") List<Long> ids);
+
+    @EntityGraph(attributePaths = {"tags"})
+    @Query("SELECT DISTINCT p FROM Pizza p WHERE p.id IN :ids")
+    List<Pizza> findWithTagsByIds(@Param("ids") List<Long> ids);
 
     Page<Pizza> findAllByDeletedAtIsNull(Pageable pageable);
 

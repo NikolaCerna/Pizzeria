@@ -43,3 +43,32 @@ if (confirmDialog) {
         }
     });
 }
+
+// A capturing listener also handles images inserted later by the menu AJAX request.
+function applyPizzaImageFallback(image) {
+    if (!(image instanceof HTMLImageElement) || !image.dataset.pizzaFallback) {
+        return;
+    }
+
+    const fallback = image.dataset.pizzaFallback;
+    // Remove the marker first so a missing placeholder cannot cause an error loop.
+    delete image.dataset.pizzaFallback;
+    if (image.getAttribute('src') !== fallback) {
+        image.src = fallback;
+    }
+}
+
+function initializePizzaImageFallbacks(root) {
+    root.querySelectorAll('img[data-pizza-fallback]').forEach((image) => {
+        if (image.complete && image.naturalWidth === 0) {
+            applyPizzaImageFallback(image);
+        }
+    });
+}
+
+document.addEventListener('error', (event) => {
+    applyPizzaImageFallback(event.target);
+}, true);
+
+// A broken image may have finished loading before the deferred script started.
+initializePizzaImageFallbacks(document);

@@ -36,11 +36,6 @@ public class ProfileController {
         binder.setAllowedFields("firstName", "lastName", "phone");
     }
 
-    @ModelAttribute("customerSignedIn")
-    public boolean customerSignedIn(HttpServletRequest request) {
-        return request.isUserInRole("CUSTOMER");
-    }
-
     @GetMapping
     public String profile(Model model) {
         model.addAttribute("profileForm", userService.getProfile());

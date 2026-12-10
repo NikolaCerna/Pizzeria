@@ -11,6 +11,7 @@ public record PizzaDto(
         BigDecimal minPrice,
         List<String> ingredients,
         List<String> tags,
-        List<PizzaVariantDto> variants
+        List<PizzaVariantDto> variants,
+        boolean hasUnavailableIngredients
 ) {
 }

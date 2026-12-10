@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page('Môj košík', ~{::main})}">
+<body>
+<main class="cart-page">
+    <header class="cart-heading">
+        <p class="eyebrow">Vaša objednávka</p>
+        <h1>Môj košík</h1>
+        <p class="intro" th:unless="${cart.items.empty}" th:text="|Počet pízz: ${cart.quantity}|">Počet pízz: 3</p>
+    </header>
+    <div th:replace="~{fragments/flash :: messages}"></div>
+    <p class="notice error cart-update-error" role="alert" hidden></p>
+    <p class="visually-hidden cart-update-status" role="status"></p>
+
+    <section class="cart-empty" th:if="${cart.items.empty}">
+        <div th:replace="~{fragments/brand-mark :: mark}"></div>
+        <h2>Váš košík je zatiaľ prázdny</h2>
+        <p class="intro">Vyberte si niečo dobré z našej ponuky.</p>
+        <a class="btn btn-primary" th:href="@{/#menu}">Vybrať pizzu</a>
+    </section>
+
+    <div class="cart-layout" th:unless="${cart.items.empty}">
+        <section class="cart-items" aria-label="Položky košíka">
+            <article class="cart-item" th:each="item : ${cart.items}">
+                <img class="cart-item-image" th:src="@{${item.imagePath}}" th:alt="${item.pizzaName}"
+                     th:attr="data-pizza-fallback=@{/images/pizza-placeholder.svg}" loading="lazy">
+                <div class="cart-item-info">
+                    <h2 class="cart-item-name">
+                        <a th:if="${item.detailAvailable}" th:href="@{/menu/{slug}(slug=${item.pizzaSlug})}"
+                           th:text="${item.pizzaName}">Margherita</a>
+                        <span th:unless="${item.detailAvailable}" th:text="${item.pizzaName}">Margherita</span>
+                    </h2>
+                    <p class="cart-item-size" th:text="|${item.sizeName} · ${item.centimetres} cm · ${item.weightGrams} g|"></p>
+                    <p class="cart-unit-price" th:text="|${#numbers.formatDecimal(item.unitPrice, 1, 2, 'COMMA')} € / ks|"></p>
+                    <p th:unless="${item.available}" class="pizza-unavailable cart-item-warning">
+                        Táto položka už nie je dostupná. Odstráňte ju z košíka.
+                    </p>
+                    <form class="cart-quantity-form" th:action="@{/customer/cart/{id}/quantity(id=${item.id})}"
+                          th:object="${quantityForm}" method="post" th:if="${item.available}">
+                        <div class="cart-quantity-row">
+                            <div class="quantity-control" role="group" aria-label="Množstvo">
+                                <button type="submit" class="quantity-step" name="quantity"
+                                        th:id="|quantity-minus-${item.id}|"
+                                        th:value="${item.quantity - 1}" th:disabled="${item.quantity <= 1}"
+                                        th:attr="aria-label=|Znížiť množstvo ${item.pizzaName}|">−</button>
+                                <span class="cart-quantity-value" th:text="${item.quantity}">1</span>
+                                <button type="submit" class="quantity-step" name="quantity"
+                                        th:id="|quantity-plus-${item.id}|"
+                                        th:value="${item.quantity + 1}" th:disabled="${item.quantity >= 99}"
+                                        th:attr="aria-label=|Zvýšiť množstvo ${item.pizzaName}|">+</button>
+                            </div>
+                        </div>
+                        <p class="field-error" th:if="${editingItemId == item.id and #fields.hasErrors('quantity')}"
+                           th:errors="*{quantity}"></p>
+                    </form>
+                    <p class="cart-item-size" th:unless="${item.available}" th:text="|Množstvo: ${item.quantity} ks|"></p>
+                    <p class="field-error" th:if="${!item.available and editingItemId == item.id}">
+                        Množstvo tejto položky nie je možné upraviť.
+                    </p>
+                </div>
+                <div class="cart-item-end">
+                    <strong class="cart-line-total" th:text="|${#numbers.formatDecimal(item.lineTotal, 1, 2, 'COMMA')} €|"></strong>
+                    <form th:action="@{/customer/cart/{id}/delete(id=${item.id})}" method="post">
+                        <button class="btn cart-remove" type="submit" th:attr="aria-label=|Odstrániť ${item.pizzaName} z košíka|">
+                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <path d="M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 10v7 M14 10v7"
+                                      stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            Odstrániť
+                        </button>
+                    </form>
+                </div>
+            </article>
+        </section>
+
+        <aside class="cart-summary" aria-label="Súhrn košíka">
+            <p class="eyebrow">Súhrn</p>
+            <h2>Vaša objednávka</h2>
+            <div class="cart-summary-line">
+                <span>Počet pízz</span>
+                <strong th:text="${cart.quantity}">3</strong>
+            </div>
+            <div class="cart-summary-total">
+                <span>Spolu za položky</span>
+                <strong th:text="|${#numbers.formatDecimal(cart.total, 1, 2, 'COMMA')} €|">0,00 €</strong>
+            </div>
+            <p class="cart-summary-warning" th:if="${cart.hasUnavailableItems}" role="alert">
+                Košík obsahuje nedostupné položky. Pred objednaním ich odstráňte.
+            </p>
+            <p class="form-hint">Ceny vychádzajú z aktuálnej ponuky.</p>
+            <button type="button" class="btn btn-primary w-100" disabled>Pokračovať k objednávke</button>
+            <p class="form-hint cart-checkout-note">Vytvorenie objednávky zatiaľ nie je dostupné.</p>
+        </aside>
+    </div>
+    <script th:src="@{/js/cart.js}" defer></script>
+</main>
+</body>
+</html>
