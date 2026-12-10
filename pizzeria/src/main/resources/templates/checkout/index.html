@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page('Dokončenie objednávky', ~{::main})}">
+<body>
+<main class="checkout-page">
+    <header class="cart-heading">
+        <p class="eyebrow">Vaša objednávka</p>
+        <h1>Dokončenie objednávky</h1>
+        <p class="intro">Vyberte adresu, skontrolujte kontaktné údaje a spôsob platby.</p>
+    </header>
+    <div th:replace="~{fragments/flash :: messages}"></div>
+    <section class="cart-empty" th:if="${cart.items.empty}">
+        <h2>Váš košík je prázdny</h2>
+        <p class="intro">Najprv si vyberte pizzu z ponuky.</p>
+        <a class="btn btn-primary" th:href="@{/#menu}">Vybrať pizzu</a>
+    </section>
+    <form th:unless="${cart.items.empty}" class="checkout-layout"
+          th:action="@{/customer/checkout}" th:object="${checkoutForm}" method="post"
+          th:attr="data-checkout-draft=${checkoutDraftKey},data-prefer-server-selection=${preferServerSelection}">
+        <div class="checkout-fields">
+            <div class="cart-summary-warning" role="alert" th:if="${#fields.hasGlobalErrors()}">
+                <p class="mb-0" th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
+            </div>
+            <p class="field-error" th:if="${#fields.hasErrors('quotedTotal')}" th:errors="*{quotedTotal}"></p>
+            <section class="checkout-card">
+                <div class="checkout-section-heading">
+                    <h2>Doručovacia adresa</h2>
+                    <button type="submit" class="btn btn-outline-primary checkout-manage-addresses"
+                            th:formaction="@{/customer/checkout/addresses}" formnovalidate>Moje adresy</button>
+                </div>
+                <div th:if="${addresses.empty}">
+                    <p class="intro">Zatiaľ nemáte uloženú doručovaciu adresu.</p>
+                    <button type="submit" class="btn btn-outline-primary"
+                            th:formaction="@{/customer/checkout/addresses}" name="create" value="true"
+                            formnovalidate>Pridať adresu</button>
+                </div>
+                <div th:unless="${addresses.empty}">
+                    <label for="addressId">Adresa doručenia</label>
+                    <select class="form-select" id="addressId" th:field="*{addressId}" required>
+                        <option value="">Vyberte adresu</option>
+                        <option th:each="address : ${addresses}" th:value="${address.id}"
+                                th:text="${address.street + ' ' + address.houseNumber + ', ' + address.postalCode + ' ' + address.city + ', ' + address.country + (address.apartment != null ? ' – byt/poschodie: ' + address.apartment : '')}">
+                        </option>
+                    </select>
+                    <p class="form-hint" id="checkout-address-unavailable" role="status" hidden>
+                        Pôvodne vybraná adresa už nie je dostupná. Vyberte inú adresu.
+                    </p>
+                    <p class="form-hint">Poznámka pre kuriéra sa prevezme z vybranej uloženej adresy.</p>
+                </div>
+                <p class="field-error" th:if="${#fields.hasErrors('addressId')}" th:errors="*{addressId}"></p>
+            </section>
+            <section class="checkout-card">
+                <h2>Kontaktné údaje</h2>
+                <div class="checkout-inputs">
+                    <div>
+                        <label for="recipientName">Meno a priezvisko príjemcu</label>
+                        <input class="form-control" id="recipientName" th:field="*{recipientName}"
+                               autocomplete="name" maxlength="150" required>
+                        <p class="field-error" th:if="${#fields.hasErrors('recipientName')}" th:errors="*{recipientName}"></p>
+                    </div>
+                    <div>
+                        <label for="phone">Telefón</label>
+                        <input class="form-control" id="phone" type="tel" th:field="*{phone}"
+                               autocomplete="tel" maxlength="16" required>
+                        <p class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></p>
+                    </div>
+                </div>
+                <p class="form-hint">Tieto údaje platia pre túto objednávku, váš profil sa nezmení.</p>
+            </section>
+            <section class="checkout-card">
+                <h2>Spôsob platby</h2>
+                <div class="checkout-payment-options">
+                    <label class="checkout-payment-option">
+                        <input type="radio" th:field="*{paymentMethod}" value="CASH" required>
+                        <span><strong>Hotovosť</strong><small>Zaplatíte pri doručení.</small></span>
+                    </label>
+                    <label class="checkout-payment-option">
+                        <input type="radio" th:field="*{paymentMethod}" value="CARD" required>
+                        <span><strong>Kartou</strong><small>Zaplatíte kuriérovi pri doručení.</small></span>
+                    </label>
+                </div>
+                <p class="field-error" th:if="${#fields.hasErrors('paymentMethod')}" th:errors="*{paymentMethod}"></p>
+            </section>
+        </div>
+        <aside class="cart-summary checkout-summary" aria-label="Súhrn objednávky">
+            <p class="eyebrow">Súhrn</p>
+            <h2>Vaša objednávka</h2>
+            <div class="checkout-order-line" th:each="item : ${cart.items}">
+                <div>
+                    <strong th:text="|${item.quantity}× ${item.pizzaName}|">1× Margherita</strong>
+                    <small th:text="|${item.sizeName} (${item.centimetres} cm)|">Stredná</small>
+                </div>
+                <strong th:text="|${#numbers.formatDecimal(item.lineTotal, 1, 2, 'COMMA')} €|">0,00 €</strong>
+            </div>
+            <div class="cart-summary-total">
+                <span>Celkom</span>
+                <strong th:text="|${#numbers.formatDecimal(cart.total, 1, 2, 'COMMA')} €|">0,00 €</strong>
+            </div>
+            <!-- The server recalculates the total. This value only detects price changes. -->
+            <input type="hidden" name="quotedTotal" th:value="${cart.total.toPlainString()}">
+            <p class="cart-summary-warning" role="alert" th:if="${cart.hasUnavailableItems}">
+                Odstráňte nedostupné položky z košíka.
+            </p>
+            <button type="submit" class="btn btn-primary w-100"
+                    th:disabled="${cart.hasUnavailableItems or addresses.empty}">Objednať s povinnosťou platby</button>
+            <a class="checkout-link checkout-edit-cart" th:href="@{/customer/cart}">Upraviť košík</a>
+        </aside>
+    </form>
+    <script th:src="@{/js/checkout.js}" defer></script>
+</main>
+</body>
+</html>

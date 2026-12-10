@@ -36,6 +36,8 @@
     </section>
 
     <form th:action="@{/login}" method="post">
+        <input type="hidden" name="pizza" th:if="${param.pizza != null}"
+               th:value="${param.pizza[0]}">
         <label for="email">E-mail</label>
         <input class="form-control" id="email" name="email" type="email" autocomplete="username" required>
         <label for="password">Heslo</label>

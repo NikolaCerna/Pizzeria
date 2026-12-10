@@ -7,12 +7,11 @@
 <body>
 <main class="auth-card profile-card address-form-card">
     <div th:replace="~{fragments/brand-mark :: mark}"></div>
-    <a class="address-back" th:href="@{/customer/addresses}">← Späť na adresy</a>
     <p class="eyebrow">Doručenie</p>
     <h1 th:text="${editing ? 'Upraviť adresu' : 'Pridať adresu'}">Doručovacia adresa</h1>
     <p class="intro">Vyplňte adresu, na ktorú vám môžeme doručiť objednávku.</p>
 
-    <form th:action="${editing} ? @{/customer/addresses/{id}(id=${addressId})} : @{/customer/addresses}"
+    <form th:action="${editing} ? @{/customer/addresses/{id}(id=${addressId},checkout=${checkoutContext})} : @{/customer/addresses(checkout=${checkoutContext})}"
           th:object="${addressForm}" method="post">
         <label for="street">Ulica</label>
         <input class="form-control" id="street" th:field="*{street}" maxlength="150" required autocomplete="address-line1">
@@ -44,7 +43,7 @@
         <p class="field-error" th:if="${#fields.hasErrors('deliveryNote')}" th:errors="*{deliveryNote}"></p>
 
         <button class="btn btn-primary form-submit" type="submit">Uložiť adresu</button>
-        <a class="address-cancel" th:href="@{/customer/addresses}">Zrušiť</a>
+        <a class="address-cancel" th:href="@{/customer/addresses(checkout=${checkoutContext})}">Zrušiť</a>
     </form>
 </main>
 </body>

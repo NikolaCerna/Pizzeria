@@ -67,6 +67,7 @@ public class MenuController {
     ) {
         PizzaDto pizza = pizzaService.getPizzaDetail(slug);
         model.addAttribute("pizza", pizza);
+        model.addAttribute("loginPizzaSlug", pizza.slug());
         CartItemForm form = new CartItemForm();
         form.setQuantity(1);
         if (!pizza.variants().isEmpty()) {

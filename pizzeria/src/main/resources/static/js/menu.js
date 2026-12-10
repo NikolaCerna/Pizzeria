@@ -263,6 +263,7 @@
         search.value = '';
         tag.value = '';
         sort.value = 'name-asc';
+        window.refreshPizzeriaSelects?.(form);
         scheduleSearch(0);
     });
 

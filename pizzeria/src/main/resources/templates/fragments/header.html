@@ -14,7 +14,7 @@
         </a>
         <div class="navigation-links" th:unless="${signedIn == true}">
             <a class="nav-link-custom" th:href="@{/#menu}">Ponuka</a>
-            <a class="nav-link-custom" th:href="@{/login}">Prihlásenie</a>
+            <a class="nav-link-custom" th:href="${loginPizzaSlug != null} ? @{/login(pizza=${loginPizzaSlug})} : @{/login}">Prihlásenie</a>
             <a class="btn btn-primary" th:href="@{/register}">Registrácia</a>
         </div>
         <div class="navigation-links" th:if="${signedIn == true}">

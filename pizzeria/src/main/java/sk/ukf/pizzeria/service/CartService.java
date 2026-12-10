@@ -55,8 +55,6 @@ public class CartService {
     public CartDto getCart() {
         User user = currentCustomer(false);
         List<CartItem> items = cartItemRepository.findAllByUserIdOrderByIdAsc(user.getId());
-
-        // The cart query fetches variants, pizzas and sizes; ingredients are loaded in bulk.
         List<Long> pizzaIds = items.stream()
                 .map(item -> item.getPizzaVariant().getPizza().getId())
                 .distinct()
@@ -141,8 +139,6 @@ public class CartService {
 
     private User currentCustomer(boolean forUpdate) {
         UserPrincipal principal = currentPrincipal();
-        // Reuse the MariaDB-compatible user lock from address management.
-        // Serializes cart writes for a customer, including duplicate adds.
         return (forUpdate ? userRepository.findByIdForUpdate(principal.getId())
                 : userRepository.findById(principal.getId()))
                 .filter(user -> user.isActive() && user.getDeletedAt() == null
@@ -156,7 +152,7 @@ public class CartService {
         }
     }
 
-    private boolean isOrderable(PizzaVariant variant) {
+    static boolean isOrderable(PizzaVariant variant) {
         Pizza pizza = variant.getPizza();
         return pizza.isAvailable() && pizza.getDeletedAt() == null
                 && variant.isActive()
