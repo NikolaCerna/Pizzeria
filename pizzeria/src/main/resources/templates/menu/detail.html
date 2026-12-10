@@ -4,7 +4,7 @@
 <body>
 <main>
 
-    <a th:href="@{/#menu}" class="d-inline-block mb-4">
+    <a th:href="@{/#menu}" class="d-inline-block mb-4" data-menu-back>
         ← Späť na ponuku
     </a>
 
@@ -13,7 +13,8 @@
         <div class="col-md-5">
             <img class="pizza-image rounded w-100"
                  th:src="@{${pizza.imagePath}}"
-                 th:alt="${pizza.name}">
+                 th:alt="${pizza.name}"
+                 th:attr="data-pizza-fallback=@{/images/pizza-placeholder.svg}">
         </div>
 
         <div class="col-md-7">
@@ -32,7 +33,11 @@
 
             <h2 class="h4">Veľkosti a ceny</h2>
 
-            <p th:if="${pizza.variants.empty}">
+            <p th:if="${pizza.hasUnavailableIngredients}" class="pizza-unavailable" role="status">
+                Pizza je momentálne nedostupná, pretože niektorá z jej ingrediencií nie je dostupná.
+            </p>
+
+            <p th:if="${pizza.variants.empty and !pizza.hasUnavailableIngredients}" class="pizza-unavailable">
                 Momentálne nie sú dostupné žiadne veľkosti.
             </p>
 
@@ -60,6 +65,8 @@
 
         </div>
     </div>
+
+    <script th:src="@{/js/menu.js}" defer></script>
 
 </main>
 </body>

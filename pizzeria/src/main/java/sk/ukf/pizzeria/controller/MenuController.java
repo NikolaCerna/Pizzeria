@@ -1,6 +1,8 @@
 package sk.ukf.pizzeria.controller;
 
 import org.springframework.stereotype.Controller;
+import org.springframework.data.domain.Page;
+import sk.ukf.pizzeria.dto.PizzaDto;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -44,8 +46,11 @@ public class MenuController {
             @RequestParam(defaultValue = "name-asc") String sort,
             Model model
     ) {
-        model.addAttribute("pizzas",
-                pizzaService.getMenu(search, tagId, page, sort));
+        Page<PizzaDto> pizzas = pizzaService.getMenu(search, tagId, page, sort);
+        model.addAttribute("pizzas", pizzas);
+        if (pizzas.isEmpty() && pizzas.getNumber() == 0) {
+            model.addAttribute("suggestions", pizzaService.getSearchSuggestions(search, tagId));
+        }
 
         model.addAttribute("search", search);
         model.addAttribute("tagId", tagId);
