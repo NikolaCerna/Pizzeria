@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page('Správa veľkostí', ~{::main})}">
+<body>
+<main>
+
+    <p class="eyebrow">Správa ponuky</p>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+        <h1>Veľkosti pízz</h1>
+
+        <a class="btn btn-primary"
+           th:href="@{/chef/sizes/new}">
+            + Pridať veľkosť
+        </a>
+
+    </div>
+
+    <div th:replace="~{fragments/flash :: messages}"></div>
+
+    <p th:if="${sizes.isEmpty()}">
+        Zatiaľ neboli pridané žiadne veľkosti.
+    </p>
+
+    <div class="table-responsive"
+         th:unless="${sizes.isEmpty()}">
+
+        <table class="table align-middle">
+
+            <thead>
+            <tr>
+                <th>Názov</th>
+                <th>Priemer</th>
+                <th>Stav</th>
+                <th>Akcie</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <tr th:each="size : ${sizes}">
+
+                <td th:text="${size.name}"></td>
+
+                <td th:text="${size.centimetres + ' cm'}"></td>
+
+                <td>
+                    <span class="badge text-bg-success"
+                          th:if="${size.active and size.deletedAt == null}">
+                        Aktívna
+                    </span>
+
+                    <span class="badge text-bg-secondary"
+                          th:unless="${size.active and size.deletedAt == null}">
+                        Vyradená
+                    </span>
+                </td>
+
+                <td>
+
+                    <div class="d-flex flex-wrap gap-2">
+
+                        <a class="btn btn-outline-primary btn-sm"
+                           th:href="@{/chef/sizes/{id}/edit(id=${size.id})}">
+                            Upraviť
+                        </a>
+
+                        <form method="post"
+                              th:if="${size.active and size.deletedAt == null}"
+                              th:action="@{/chef/sizes/{id}/deactivate(id=${size.id})}">
+
+                            <button type="submit"
+                                    class="btn btn-outline-danger btn-sm">
+                                Vyradiť
+                            </button>
+
+                        </form>
+
+                        <form method="post"
+                              th:unless="${size.active and size.deletedAt == null}"
+                              th:action="@{/chef/sizes/{id}/restore(id=${size.id})}">
+
+                            <button type="submit"
+                                    class="btn btn-outline-success btn-sm">
+                                Obnoviť
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </td>
+
+            </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</main>
+</body>
+</html>

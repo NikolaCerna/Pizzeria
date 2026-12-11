@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page('Veľkosť pizze', ~{::main})}">
+<body>
+<main>
+
+    <a class="d-inline-block mb-3"
+       th:href="@{/chef/sizes}">
+        ← Späť na veľkosti
+    </a>
+
+    <div class="card mx-auto" style="max-width: 600px;">
+
+        <div class="card-body p-4">
+
+            <p class="eyebrow">Správa ponuky</p>
+
+            <h1 class="h2 mb-4"
+                th:text="${sizeId == null} ? 'Nová veľkosť' : 'Upraviť veľkosť'">
+            </h1>
+
+            <form method="post"
+                  th:object="${sizeForm}"
+                  th:action="${sizeId == null} ? @{/chef/sizes/new} : @{/chef/sizes/{id}/edit(id=${sizeId})}">
+
+                <div class="alert alert-danger"
+                     th:if="${#fields.hasGlobalErrors()}">
+
+                    <p class="mb-0"
+                       th:each="error : ${#fields.globalErrors()}"
+                       th:text="${error}">
+                    </p>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label for="name" class="form-label">
+                        Názov veľkosti
+                    </label>
+
+                    <input type="text"
+                           id="name"
+                           class="form-control"
+                           th:field="*{name}"
+                           th:errorclass="is-invalid"
+                           maxlength="45"
+                           placeholder="Napríklad Rodinná"
+                           required>
+
+                    <div class="invalid-feedback"
+                         th:errors="*{name}">
+                    </div>
+
+                </div>
+
+                <div class="mb-4">
+
+                    <label for="centimetres" class="form-label">
+                        Priemer pizze (cm)
+                    </label>
+
+                    <input type="number"
+                           id="centimetres"
+                           class="form-control"
+                           th:field="*{centimetres}"
+                           th:errorclass="is-invalid"
+                           min="10"
+                           max="100"
+                           step="1"
+                           placeholder="50"
+                           required>
+
+                    <div class="invalid-feedback"
+                         th:errors="*{centimetres}">
+                    </div>
+
+                </div>
+
+                <div class="d-flex gap-2">
+
+                    <button class="btn btn-primary"
+                            type="submit">
+                        Uložiť
+                    </button>
+
+                    <a class="btn btn-outline-primary"
+                       th:href="@{/chef/sizes}">
+                        Zrušiť
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</main>
+</body>
+</html>
