@@ -108,4 +108,14 @@ public interface PizzaRepository extends JpaRepository<Pizza, Long> {
     Page<Pizza> findAllByDeletedAtIsNull(Pageable pageable);
 
     Page<Pizza> findAllByDeletedAtIsNotNull(Pageable pageable);
+
+    @Query("""
+        SELECT COUNT(p)
+        FROM Pizza p JOIN p.ingredients i
+        WHERE i.id = :ingredientId
+        AND p.deletedAt IS NULL
+        """)
+    long countPizzasUsingIngredient(
+            @Param("ingredientId") Long ingredientId
+    );
 }

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page('Správa ingrediencií', ~{::main})}">
+<body>
+<main>
+
+    <p class="eyebrow">Správa ponuky</p>
+
+    <div class="d-flex flex-wrap justify-content-between
+                align-items-center gap-3 mb-4">
+
+        <h1>Ingrediencie</h1>
+
+        <a class="btn btn-primary"
+           th:href="@{/chef/ingredients/new}">
+            + Pridať ingredienciu
+        </a>
+    </div>
+
+    <div th:replace="~{fragments/flash :: messages}"></div>
+
+    <p th:if="${ingredients.empty}">
+        Zatiaľ neboli pridané žiadne ingrediencie.
+    </p>
+
+    <div class="table-responsive"
+         th:unless="${ingredients.empty}">
+
+        <table class="table align-middle">
+
+            <thead>
+            <tr>
+                <th>Názov</th>
+                <th>Cena</th>
+                <th>Typ</th>
+                <th>Stav</th>
+                <th>Akcie</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <tr th:each="ingredient : ${ingredients}">
+
+                <td th:text="${ingredient.name}"></td>
+
+                <td th:text="|${#numbers.formatDecimal(
+                    ingredient.price, 1, 2, 'COMMA')} €|">
+                </td>
+
+                <td th:text="${ingredient.base}
+                    ? 'Základ pizze' : 'Ingrediencia'">
+                </td>
+
+                <td>
+                    <span class="badge text-bg-success"
+                          th:if="${ingredient.active
+                              and ingredient.deletedAt == null}">
+                        Aktívna
+                    </span>
+
+                    <span class="badge text-bg-secondary"
+                          th:unless="${ingredient.active
+                              and ingredient.deletedAt == null}">
+                        Vyradená
+                    </span>
+                </td>
+
+                <td>
+                    <div class="d-flex flex-wrap gap-2">
+
+                        <a class="btn btn-outline-primary btn-sm"
+                           th:href="@{/chef/ingredients/{id}/edit(
+                               id=${ingredient.id})}">
+                            Upraviť
+                        </a>
+
+                        <form method="post"
+                              th:if="${ingredient.active
+                                  and ingredient.deletedAt == null}"
+                              th:action="@{/chef/ingredients/{id}/deactivate(
+                                  id=${ingredient.id})}">
+
+                            <button type="submit"
+                                    class="btn btn-outline-danger btn-sm">
+                                Vyradiť
+                            </button>
+                        </form>
+
+                        <form method="post"
+                              th:unless="${ingredient.active
+                                  and ingredient.deletedAt == null}"
+                              th:action="@{/chef/ingredients/{id}/restore(
+                                  id=${ingredient.id})}">
+
+                            <button type="submit"
+                                    class="btn btn-outline-success btn-sm">
+                                Obnoviť
+                            </button>
+                        </form>
+
+                    </div>
+                </td>
+
+            </tr>
+
+            </tbody>
+        </table>
+    </div>
+
+</main>
+</body>
+</html>

@@ -29,4 +29,9 @@ public class NavigationAdvice {
     public boolean customerSignedIn(HttpServletRequest request) {
         return request.isUserInRole("CUSTOMER");
     }
+
+    @ModelAttribute("chefSignedIn")
+    public boolean chefSignedIn(HttpServletRequest request) {
+        return request.isUserInRole("CHEF");
+    }
 }

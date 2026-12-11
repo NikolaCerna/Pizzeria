@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page('Ingrediencia', ~{::main})}">
+<body>
+<main>
+
+    <a class="d-inline-block mb-3"
+       th:href="@{/chef/ingredients}">
+        ← Späť na ingrediencie
+    </a>
+
+    <div class="card mx-auto" style="max-width: 600px;">
+
+        <div class="card-body p-4">
+
+            <p class="eyebrow">Správa ponuky</p>
+
+            <h1 class="h2 mb-4"
+                th:text="${ingredientId == null}
+                    ? 'Nová ingrediencia'
+                    : 'Upraviť ingredienciu'">
+            </h1>
+
+            <form method="post"
+                  th:object="${ingredientForm}"
+                  th:action="${ingredientId == null}
+                    ? @{/chef/ingredients/new}
+                    : @{/chef/ingredients/{id}/edit(id=${ingredientId})}">
+
+                <div class="alert alert-danger"
+                     th:if="${#fields.hasGlobalErrors()}">
+
+                    <p class="mb-0"
+                       th:each="error : ${#fields.globalErrors()}"
+                       th:text="${error}">
+                    </p>
+                </div>
+
+                <div class="mb-3">
+
+                    <label for="name" class="form-label">
+                        Názov ingrediencie
+                    </label>
+
+                    <input type="text"
+                           id="name"
+                           class="form-control"
+                           th:field="*{name}"
+                           th:errorclass="is-invalid"
+                           maxlength="45"
+                           required>
+
+                    <div class="invalid-feedback"
+                         th:errors="*{name}">
+                    </div>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label for="price" class="form-label">
+                        Cena ingrediencie (€)
+                    </label>
+
+                    <input type="number"
+                           id="price"
+                           class="form-control"
+                           th:field="*{price}"
+                           th:errorclass="is-invalid"
+                           min="0"
+                           step="0.01"
+                           required>
+
+                    <div class="invalid-feedback"
+                         th:errors="*{price}">
+                    </div>
+
+                </div>
+
+                <div class="form-check mb-4">
+
+                    <input type="checkbox"
+                           id="base"
+                           class="form-check-input"
+                           th:field="*{base}">
+
+                    <label for="base" class="form-check-label">
+                        Ide o základ pizze
+                    </label>
+
+                </div>
+
+                <div class="d-flex gap-2">
+
+                    <button class="btn btn-primary"
+                            type="submit">
+                        Uložiť
+                    </button>
+
+                    <a class="btn btn-outline-primary"
+                       th:href="@{/chef/ingredients}">
+                        Zrušiť
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</main>
+</body>
+</html>
