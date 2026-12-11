@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page('Správa pízz', ~{::main})}">
+<body>
+<main>
+
+    <p class="eyebrow">Správa ponuky</p>
+
+    <h1 class="mb-4">Pizze</h1>
+
+    <div th:replace="~{fragments/flash :: messages}"></div>
+
+    <div class="card mb-4">
+
+        <div class="card-body">
+
+            <form method="get"
+                  th:action="@{/chef/pizzas}"
+                  class="row g-3 align-items-end">
+
+                <div class="col-md-5">
+
+                    <label for="search" class="form-label">
+                        Vyhľadávanie
+                    </label>
+
+                    <input type="search"
+                           id="search"
+                           name="search"
+                           class="form-control"
+                           placeholder="Názov pizze..."
+                           th:value="${search}">
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <label for="status" class="form-label">
+                        Stav
+                    </label>
+
+                    <select id="status"
+                            name="status"
+                            class="form-select">
+
+                        <option value="all"
+                                th:selected="${status == 'all'}">
+                            Všetky pizze
+                        </option>
+
+                        <option value="active"
+                                th:selected="${status == 'active'}">
+                            Nevyradené
+                        </option>
+
+                        <option value="archived"
+                                th:selected="${status == 'archived'}">
+                            Vyradené
+                        </option>
+
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+
+                    <label for="sort" class="form-label">
+                        Zoradenie
+                    </label>
+
+                    <select id="sort"
+                            name="sort"
+                            class="form-select">
+
+                        <option value="name-asc"
+                                th:selected="${sort == 'name-asc'}">
+                            Názov A – Z
+                        </option>
+
+                        <option value="name-desc"
+                                th:selected="${sort == 'name-desc'}">
+                            Názov Z – A
+                        </option>
+
+                        <option value="newest"
+                                th:selected="${sort == 'newest'}">
+                            Najnovšie
+                        </option>
+
+                        <option value="oldest"
+                                th:selected="${sort == 'oldest'}">
+                            Najstaršie
+                        </option>
+
+                    </select>
+                </div>
+
+                <div class="col-12 d-flex gap-2">
+
+                    <button class="btn btn-primary"
+                            type="submit">
+                        Vyhľadať
+                    </button>
+
+                    <a class="btn btn-outline-primary"
+                       th:href="@{/chef/pizzas}">
+                        Zrušiť filtre
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <p class="text-muted"
+       th:text="|Počet výsledkov: ${pizzas.totalElements}|">
+    </p>
+
+    <div class="alert alert-info"
+         th:if="${pizzas.empty}">
+
+        Neboli nájdené žiadne pizze.
+
+    </div>
+
+    <div class="table-responsive"
+         th:unless="${pizzas.empty}">
+
+        <table class="table align-middle">
+
+            <thead>
+            <tr>
+                <th>Pizza</th>
+                <th>Ingrediencie</th>
+                <th>Tagy</th>
+                <th>Varianty</th>
+                <th>Cena od</th>
+                <th>Stav</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <tr th:each="pizza : ${pizzas.content}">
+
+                <td>
+
+                    <div class="d-flex align-items-center gap-3">
+
+                        <img th:src="@{${pizza.imagePath}}"
+                             th:alt="${pizza.name}"
+                             class="chef-pizza-image">
+
+                        <div>
+                            <strong th:text="${pizza.name}"></strong>
+                        </div>
+
+                    </div>
+
+                </td>
+
+                <td>
+
+                    <div class="small"
+                         th:text="${#strings.listJoin(
+                             pizza.ingredients, ', ')}">
+                    </div>
+
+                    <div class="text-danger small mt-1"
+                         th:unless="${pizza.unavailableIngredients.empty}">
+
+                        Chýba:
+
+                        <span th:text="${#strings.listJoin(
+                            pizza.unavailableIngredients, ', ')}">
+                        </span>
+
+                    </div>
+
+                </td>
+
+                <td>
+
+                    <div class="d-flex flex-wrap gap-1">
+
+                        <span class="badge text-bg-light"
+                              th:each="tag : ${pizza.tags}"
+                              th:text="${tag}">
+                        </span>
+
+                    </div>
+
+                </td>
+
+                <td th:text="${pizza.availableVariantCount}"></td>
+
+                <td>
+
+                    <span th:if="${pizza.minPrice != null}"
+                          th:text="|${#numbers.formatDecimal(
+                              pizza.minPrice, 1, 2, 'COMMA')} €|">
+                    </span>
+
+                    <span th:if="${pizza.minPrice == null}">
+                        —
+                    </span>
+
+                </td>
+
+                <td>
+
+                    <span class="badge text-bg-secondary"
+                          th:if="${pizza.archived}">
+                        Vyradená
+                    </span>
+
+                    <span class="badge text-bg-success"
+                          th:if="${pizza.orderable}">
+                        Dostupná
+                    </span>
+
+                    <span class="badge text-bg-danger"
+                          th:if="${!pizza.archived
+                              and !pizza.orderable}">
+                        Nedostupná
+                    </span>
+
+                    <div class="small text-muted mt-1"
+                         th:if="${!pizza.archived
+                             and !pizza.available}">
+                        Manuálne vypnutá
+                    </div>
+
+                    <div class="small text-muted mt-1"
+                         th:if="${!pizza.archived
+                             and pizza.availableVariantCount == 0}">
+                        Bez dostupných variantov
+                    </div>
+
+                </td>
+
+            </tr>
+
+            </tbody>
+        </table>
+    </div>
+
+    <nav th:if="${pizzas.totalPages > 1}"
+         aria-label="Stránkovanie pízz">
+
+        <ul class="pagination justify-content-center mt-4">
+
+            <li class="page-item"
+                th:if="${pizzas.hasPrevious()}">
+
+                <a class="page-link"
+                   th:href="@{/chef/pizzas(
+                       search=${search},
+                       status=${status},
+                       sort=${sort},
+                       page=${pizzas.number - 1})}">
+                    Predchádzajúca
+                </a>
+
+            </li>
+
+            <li class="page-item"
+                th:each="pageNumber :
+                    ${#numbers.sequence(0, pizzas.totalPages - 1)}"
+                th:classappend="${pageNumber == pizzas.number}
+                    ? 'active' : ''">
+
+                <a class="page-link"
+                   th:text="${pageNumber + 1}"
+                   th:href="@{/chef/pizzas(
+                       search=${search},
+                       status=${status},
+                       sort=${sort},
+                       page=${pageNumber})}">
+                </a>
+
+            </li>
+
+            <li class="page-item"
+                th:if="${pizzas.hasNext()}">
+
+                <a class="page-link"
+                   th:href="@{/chef/pizzas(
+                       search=${search},
+                       status=${status},
+                       sort=${sort},
+                       page=${pizzas.number + 1})}">
+                    Ďalšia
+                </a>
+
+            </li>
+
+        </ul>
+    </nav>
+
+</main>
+</body>
+</html>

@@ -32,6 +32,11 @@
                th:href="@{/customer/orders}">Moje objednávky</a>
             <a class="nav-link-custom"
                th:if="${chefSignedIn}"
+               th:href="@{/chef/pizzas}">
+                Pizze
+            </a>
+            <a class="nav-link-custom"
+               th:if="${chefSignedIn}"
                th:href="@{/chef/ingredients}">
                 Ingrediencie
             </a>

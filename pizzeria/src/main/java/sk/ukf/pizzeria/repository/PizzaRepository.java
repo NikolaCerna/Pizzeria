@@ -108,4 +108,22 @@ public interface PizzaRepository extends JpaRepository<Pizza, Long> {
     Page<Pizza> findAllByDeletedAtIsNull(Pageable pageable);
 
     Page<Pizza> findAllByDeletedAtIsNotNull(Pageable pageable);
+
+    @Query("""
+        SELECT p FROM Pizza p
+        WHERE (
+            :search IS NULL
+            OR LOWER(p.name) LIKE LOWER(CONCAT('%', :search, '%')) ESCAPE '!'
+        )
+        AND (
+            :status = 'all'
+            OR (:status = 'archived' AND p.deletedAt IS NOT NULL)
+            OR (:status = 'active' AND p.deletedAt IS NULL)
+        )
+        """)
+    Page<Pizza> searchManagedPizzas(
+            @Param("search") String search,
+            @Param("status") String status,
+            Pageable pageable
+    );
 }

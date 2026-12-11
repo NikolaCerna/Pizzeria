@@ -2188,3 +2188,12 @@ a:hover {
         min-height: 1.9rem;
     }
 }
+
+.chef-pizza-image {
+    width: 64px;
+    height: 64px;
+    min-width: 64px;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 1px solid var(--c-border);
+}
