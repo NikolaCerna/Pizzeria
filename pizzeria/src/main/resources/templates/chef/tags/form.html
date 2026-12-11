@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page('Tag', ~{::main})}">
+<body>
+<main>
+
+    <a class="d-inline-block mb-3"
+       th:href="@{/chef/tags}">
+        ← Späť na tagy
+    </a>
+
+    <div class="card mx-auto" style="max-width: 600px;">
+
+        <div class="card-body p-4">
+
+            <p class="eyebrow">Správa ponuky</p>
+
+            <h1 class="h2 mb-4"
+                th:text="${tagId == null}
+                    ? 'Nový tag' : 'Upraviť tag'">
+            </h1>
+
+            <form method="post"
+                  th:object="${tagForm}"
+                  th:action="${tagId == null}
+                    ? @{/chef/tags/new}
+                    : @{/chef/tags/{id}/edit(id=${tagId})}">
+
+                <div class="alert alert-danger"
+                     th:if="${#fields.hasGlobalErrors()}">
+
+                    <p class="mb-0"
+                       th:each="error : ${#fields.globalErrors()}"
+                       th:text="${error}">
+                    </p>
+                </div>
+
+                <div class="mb-4">
+
+                    <label for="name" class="form-label">
+                        Názov tagu
+                    </label>
+
+                    <input type="text"
+                           id="name"
+                           class="form-control"
+                           th:field="*{name}"
+                           th:errorclass="is-invalid"
+                           maxlength="45"
+                           required>
+
+                    <div class="invalid-feedback"
+                         th:errors="*{name}">
+                    </div>
+
+                </div>
+
+                <div class="d-flex gap-2">
+
+                    <button class="btn btn-primary"
+                            type="submit">
+                        Uložiť
+                    </button>
+
+                    <a class="btn btn-outline-primary"
+                       th:href="@{/chef/tags}">
+                        Zrušiť
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</main>
+</body>
+</html>
