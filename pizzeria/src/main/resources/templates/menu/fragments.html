@@ -15,13 +15,13 @@
                 <a class="btn btn-outline-primary"
                    th:each="suggestion : ${suggestions}"
                    data-menu-suggestion th:attr="data-search=${suggestion}"
-                   th:href="@{/(search=${suggestion},tagId=${tagId},sort=${sort},page=0)} + '#menu'"
+                   th:href="@{/static(search=${suggestion},tagId=${tagId},sort=${sort},page=0)} + '#menu'"
                    th:text="${suggestion}">Margherita</a>
             </div>
         </div>
-        <a th:if="${pizzas.number > 0}"
-           th:href="@{/(search=${search},tagId=${tagId},sort=${sort},page=0)} + '#menu'">
-            Späť na prvú stranu
+        <a class="btn btn-outline-primary" th:if="${pizzas.number > 0}"
+           th:href="@{/static(search=${search},tagId=${tagId},sort=${sort},page=0)} + '#menu'">
+            Prvá strana
         </a>
     </section>
 
@@ -81,14 +81,14 @@
         <a class="btn btn-outline-primary"
            th:if="${pizzas.hasPrevious()}"
            data-menu-previous
-           th:href="@{/(search=${search},tagId=${tagId},sort=${sort},page=${pizzas.number - 1})} + '#menu'">
+           th:href="@{/static(search=${search},tagId=${tagId},sort=${sort},page=${pizzas.number - 1})} + '#menu'">
             Predchádzajúca strana
         </a>
 
         <a class="btn btn-primary"
            th:if="${pizzas.hasNext()}"
            data-load-more
-           th:href="@{/(search=${search},tagId=${tagId},sort=${sort},page=${pizzas.number + 1})} + '#menu'"
+           th:href="@{/static(search=${search},tagId=${tagId},sort=${sort},page=${pizzas.number + 1})} + '#menu'"
            th:attr="data-fragment-url=@{/menu/fragment(search=${search},tagId=${tagId},sort=${sort},page=${pizzas.number + 1})}">
             Načítať ďalšie
         </a>

@@ -57,7 +57,7 @@ public class AddressService {
     }
 
     @Transactional
-    public void create(AddressForm form) {
+    public Long create(AddressForm form) {
         User user = currentCustomer(true);
         List<Address> addresses = activeAddresses(user);
         Address address = new Address();
@@ -65,7 +65,7 @@ public class AddressService {
         applyForm(address, form);
         addresses.add(address);
         ensureDefault(addresses);
-        addressRepository.save(address);
+        return addressRepository.save(address).getId();
     }
 
     @Transactional

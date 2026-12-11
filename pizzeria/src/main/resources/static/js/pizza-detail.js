@@ -40,7 +40,7 @@ if (pizzaOrderForm) {
         picker.closest('.pizza-variant-card').classList.add('is-selectable');
         picker.addEventListener('click', () => {
             variantSelect.value = picker.dataset.variantId;
-            updatePizzaSelection();
+            variantSelect.dispatchEvent(new Event('change', { bubbles: true }));
         });
     });
 

@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="sk" xmlns:th="http://www.thymeleaf.org">
 <body>
-<dialog th:fragment="dialog(dialogId)" th:id="${dialogId}" class="confirm-dialog">
+<dialog th:fragment="dialog(dialogId)" th:id="${dialogId}" class="confirm-dialog"
+        aria-labelledby="confirm-dialog-title" aria-describedby="confirm-dialog-description">
     <form method="dialog" class="confirm-dialog__surface">
         <div class="confirm-dialog__mark" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none">

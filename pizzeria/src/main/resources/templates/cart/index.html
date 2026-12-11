@@ -6,7 +6,7 @@
     <header class="cart-heading">
         <p class="eyebrow">Vaša objednávka</p>
         <h1>Môj košík</h1>
-        <p class="intro" th:unless="${cart.items.empty}" th:text="|Počet pízz: ${cart.quantity}|">Počet pízz: 3</p>
+        <p class="intro" th:unless="${cart.items.empty}" th:text="|Počet položiek: ${cart.quantity}|">Počet položiek: 3</p>
     </header>
     <div th:replace="~{fragments/flash :: messages}"></div>
     <p class="notice error cart-update-error" role="alert" hidden></p>
@@ -88,8 +88,11 @@
                 Košík obsahuje nedostupné položky. Pred objednaním ich odstráňte.
             </p>
             <p class="form-hint">Ceny vychádzajú z aktuálnej ponuky.</p>
-            <button type="button" class="btn btn-primary w-100" disabled>Pokračovať k objednávke</button>
-            <p class="form-hint cart-checkout-note">Vytvorenie objednávky zatiaľ nie je dostupné.</p>
+            <a th:unless="${cart.hasUnavailableItems}" class="btn btn-primary w-100"
+               th:href="@{/customer/checkout}">Pokračovať k objednávke</a>
+            <button th:if="${cart.hasUnavailableItems}" type="button" class="btn btn-primary w-100" disabled>
+                Pokračovať k objednávke
+            </button>
         </aside>
     </div>
     <script th:src="@{/js/cart.js}" defer></script>

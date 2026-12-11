@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page('Moje objednávky', ~{::main})}">
+<body>
+<main class="orders-page">
+    <p class="eyebrow">Váš účet</p>
+    <h1>Moje objednávky</h1>
+    <p class="intro">Sledujte stav doručenia a prezrite si svoje predchádzajúce objednávky.</p>
+    <div th:replace="~{fragments/flash :: messages}"></div>
+
+    <form id="order-filters" class="order-filters" method="get" th:action="@{/customer/orders}">
+        <div>
+            <label for="order-search" class="form-label">Číslo objednávky</label>
+            <input id="order-search" class="form-control" type="search" name="search"
+                   maxlength="45" th:value="${search}" placeholder="Vyhľadať číslo objednávky">
+        </div>
+        <div>
+            <label for="order-status" class="form-label">Stav</label>
+            <select id="order-status" name="status" class="form-select">
+                <option value="">Všetky stavy</option>
+                <option th:each="status : ${statuses}" th:value="${status.name()}"
+                        th:text="${status.label}" th:selected="${selectedStatus == status.name()}"></option>
+            </select>
+        </div>
+        <div>
+            <label for="order-sort" class="form-label">Zoradiť</label>
+            <select id="order-sort" name="sort" class="form-select">
+                <option value="priority" th:selected="${sort == 'priority'}">Aktívne najprv</option>
+                <option value="newest" th:selected="${sort == 'newest'}">Najnovšie</option>
+                <option value="oldest" th:selected="${sort == 'oldest'}">Najstaršie</option>
+                <option value="price-asc" th:selected="${sort == 'price-asc'}">Cena od najnižšej</option>
+                <option value="price-desc" th:selected="${sort == 'price-desc'}">Cena od najvyššej</option>
+            </select>
+        </div>
+        <div class="order-filter-actions">
+            <button id="order-filter-submit" class="btn btn-primary" type="submit">Filtrovať</button>
+            <a class="btn btn-primary" data-order-reset th:href="@{/customer/orders}">Zrušiť filtre</a>
+        </div>
+    </form>
+
+    <p id="order-filter-error" class="notice error" role="alert" hidden></p>
+    <div th:replace="~{orders/fragments :: results}"></div>
+    <script th:src="@{/js/customer-orders.js}" defer></script>
+</main>
+</body>
+</html>

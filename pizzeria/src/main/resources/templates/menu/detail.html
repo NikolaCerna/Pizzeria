@@ -94,7 +94,7 @@
                 </form>
                 <div th:if="${signedIn != true}">
                     <p class="intro">Na pridanie pizze do košíka sa prihláste.</p>
-                    <a class="btn btn-primary" th:href="@{/login}">Prihlásiť sa</a>
+                    <a class="btn btn-primary" th:href="@{/login(pizza=${pizza.slug})}">Prihlásiť sa</a>
                 </div>
                 <p class="intro mb-0" th:if="${signedIn == true and customerSignedIn != true}">
                     Objednávanie je dostupné iba pre zákaznícke účty.

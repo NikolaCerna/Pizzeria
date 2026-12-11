@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page('Potvrdenie objednávky', ~{::main})}">
+<body>
+<main class="checkout-confirmation checkout-card"
+      th:attr="data-completed-checkout=${completedCheckoutDraftKey}">
+    <div class="checkout-confirmation-mark" aria-hidden="true">✓</div>
+    <p class="eyebrow">Objednávka prijatá</p>
+    <h1>Ďakujeme za objednávku!</h1>
+    <p class="intro">Vašu objednávku sme prijali. Teraz čaká na spracovanie.</p>
+    <div class="checkout-confirmation-number">
+        <span>Číslo objednávky</span>
+        <strong th:text="${order.orderNumber}">PZ-...</strong>
+    </div>
+    <dl class="checkout-confirmation-details">
+        <div><dt>Príjemca</dt><dd th:text="${order.recipientName}"></dd></div>
+        <div><dt>Telefón</dt><dd th:text="${order.phone}"></dd></div>
+        <div><dt>Doručenie</dt><dd th:text="${order.address}"></dd></div>
+        <div th:if="${order.apartment != null}"><dt>Byt / poschodie</dt><dd th:text="${order.apartment}"></dd></div>
+        <div th:if="${order.deliveryNote != null}"><dt>Poznámka</dt><dd th:text="${order.deliveryNote}"></dd></div>
+        <div><dt>Platba</dt><dd th:text="${order.paymentLabel}"></dd></div>
+        <div><dt>Stav platby</dt><dd th:text="${order.paymentStateLabel}"></dd></div>
+        <div><dt>Celkom</dt><dd class="checkout-confirmation-total" th:text="${#numbers.formatDecimal(order.totalPrice, 1, 2, 'COMMA') + ' €'}"></dd></div>
+    </dl>
+    <div class="order-confirmation-actions">
+        <a class="btn btn-primary w-100" th:href="@{/customer/orders/{id}(id=${orderId})}">Detail objednávky</a>
+        <a class="btn btn-outline-primary w-100" th:href="@{/#menu}">Prehliadať ponuku</a>
+    </div>
+    <script th:src="@{/js/checkout.js}" defer></script>
+</main>
+</body>
+</html>

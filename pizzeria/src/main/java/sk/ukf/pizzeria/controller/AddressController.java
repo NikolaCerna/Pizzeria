@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import sk.ukf.pizzeria.dto.AddressForm;
 import sk.ukf.pizzeria.service.AddressService;
@@ -32,67 +33,87 @@ public class AddressController {
     }
 
     @GetMapping
-    public String list(Model model) {
+    public String list(@RequestParam(name = "checkout", defaultValue = "false") boolean checkout,
+                       Model model) {
+        model.addAttribute("checkoutContext", checkout);
         model.addAttribute("addresses", addressService.getAddresses());
         return "address/index";
     }
 
     @GetMapping("/create")
-    public String createForm(Model model) {
+    public String createForm(@RequestParam(name = "checkout", defaultValue = "false") boolean checkout,
+                             Model model) {
         AddressForm form = new AddressForm();
         form.setCountry("Slovensko");
         model.addAttribute("addressForm", form);
-        return formView(model, null);
+        return formView(model, null, checkout);
     }
 
     @PostMapping
     public String create(@Valid @ModelAttribute("addressForm") AddressForm form,
-                         BindingResult bindingResult, Model model,
-                         RedirectAttributes redirectAttributes) {
+                         BindingResult bindingResult,
+                         @RequestParam(name = "checkout", defaultValue = "false") boolean checkout,
+                         Model model, RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
-            return formView(model, null);
+            return formView(model, null, checkout);
         }
-        addressService.create(form);
+        Long addressId = addressService.create(form);
         redirectAttributes.addFlashAttribute("success", "Adresa bola pridaná.");
+        if (checkout) {
+            redirectAttributes.addFlashAttribute("newCheckoutAddressId", addressId);
+            return "redirect:/customer/checkout";
+        }
         return "redirect:/customer/addresses";
     }
 
     @GetMapping("/{id}/edit")
-    public String editForm(@PathVariable Long id, Model model) {
+    public String editForm(@PathVariable Long id,
+                           @RequestParam(name = "checkout", defaultValue = "false") boolean checkout,
+                           Model model) {
         model.addAttribute("addressForm", addressService.getAddressForm(id));
-        return formView(model, id);
+        return formView(model, id, checkout);
     }
 
     @PostMapping("/{id}")
     public String update(@PathVariable Long id,
                          @Valid @ModelAttribute("addressForm") AddressForm form,
-                         BindingResult bindingResult, Model model,
-                         RedirectAttributes redirectAttributes) {
+                         BindingResult bindingResult,
+                         @RequestParam(name = "checkout", defaultValue = "false") boolean checkout,
+                         Model model, RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
             // Check ownership even when the submitted fields are invalid.
             addressService.getAddressForm(id);
-            return formView(model, id);
+            return formView(model, id, checkout);
         }
         addressService.update(id, form);
         redirectAttributes.addFlashAttribute("success", "Adresa bola upravená.");
-        return "redirect:/customer/addresses";
+        return addressList(checkout);
     }
 
     @PostMapping("/{id}/delete")
-    public String delete(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+    public String delete(@PathVariable Long id,
+                         @RequestParam(name = "checkout", defaultValue = "false") boolean checkout,
+                         RedirectAttributes redirectAttributes) {
         addressService.delete(id);
         redirectAttributes.addFlashAttribute("success", "Adresa bola odstránená.");
-        return "redirect:/customer/addresses";
+        return addressList(checkout);
     }
 
     @PostMapping("/{id}/default")
-    public String setDefault(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+    public String setDefault(@PathVariable Long id,
+                             @RequestParam(name = "checkout", defaultValue = "false") boolean checkout,
+                             RedirectAttributes redirectAttributes) {
         addressService.setDefault(id);
         redirectAttributes.addFlashAttribute("success", "Predvolená adresa bola zmenená.");
-        return "redirect:/customer/addresses";
+        return addressList(checkout);
     }
 
-    private String formView(Model model, Long addressId) {
+    private String addressList(boolean checkout) {
+        return checkout ? "redirect:/customer/addresses?checkout=true" : "redirect:/customer/addresses";
+    }
+
+    private String formView(Model model, Long addressId, boolean checkout) {
+        model.addAttribute("checkoutContext", checkout);
         model.addAttribute("editing", addressId != null);
         model.addAttribute("addressId", addressId);
         return "address/form";

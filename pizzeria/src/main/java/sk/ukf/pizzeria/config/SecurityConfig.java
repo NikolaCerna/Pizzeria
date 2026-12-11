@@ -8,6 +8,10 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.SavedRequestAwareAuthenticationSuccessHandler;
+import org.springframework.security.web.authentication.SimpleUrlAuthenticationFailureHandler;
+import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler;
+import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
 
 @Configuration
 @EnableMethodSecurity
@@ -23,7 +27,14 @@ public class SecurityConfig {
             HttpSecurity http
     ) throws Exception {
 
+        HttpSessionRequestCache requestCache = new HttpSessionRequestCache();
+        SavedRequestAwareAuthenticationSuccessHandler defaultLoginSuccess =
+                new SavedRequestAwareAuthenticationSuccessHandler();
+        defaultLoginSuccess.setDefaultTargetUrl("/");
+        defaultLoginSuccess.setRequestCache(requestCache);
+
         http
+                .requestCache(cache -> cache.requestCache(requestCache))
                 .authorizeHttpRequests(auth -> auth
 
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
@@ -62,8 +73,27 @@ public class SecurityConfig {
                         .loginProcessingUrl("/login")
                         .usernameParameter("email")
                         .passwordParameter("password")
-                        .defaultSuccessUrl("/", true)
-                        .failureUrl("/login?error")
+                        .successHandler((request, response, authentication) -> {
+                            String slug = validPizzaSlug(request.getParameter("pizza"));
+                            if (slug == null) {
+                                defaultLoginSuccess.onAuthenticationSuccess(request, response, authentication);
+                                return;
+                            }
+
+                            // Accept only a local pizza slug, never an arbitrary redirect URL.
+                            requestCache.removeRequest(request, response);
+                            new SimpleUrlAuthenticationSuccessHandler("/menu/" + slug)
+                                    .onAuthenticationSuccess(request, response, authentication);
+                        })
+                        .failureHandler((request, response, exception) -> {
+                            String slug = validPizzaSlug(request.getParameter("pizza"));
+                            String failureUrl = "/login?error";
+                            if (slug != null) {
+                                failureUrl += "&pizza=" + slug;
+                            }
+                            new SimpleUrlAuthenticationFailureHandler(failureUrl)
+                                    .onAuthenticationFailure(request, response, exception);
+                        })
                         .permitAll()
                 )
 
@@ -77,5 +107,10 @@ public class SecurityConfig {
                 );
 
         return http.build();
+    }
+
+    private static String validPizzaSlug(String slug) {
+        return slug != null && slug.matches("[A-Za-z0-9][A-Za-z0-9_-]{0,99}")
+                ? slug : null;
     }
 }

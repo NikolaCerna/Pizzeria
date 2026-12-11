@@ -6,7 +6,7 @@ document.querySelectorAll('[data-dismiss-parent]').forEach((button) => {
     });
 });
 
-const confirmDialog = document.getElementById('delete-address-dialog');
+const confirmDialog = document.querySelector('dialog.confirm-dialog');
 if (confirmDialog) {
     const title = confirmDialog.querySelector('#confirm-dialog-title');
     const description = confirmDialog.querySelector('#confirm-dialog-description');
@@ -20,6 +20,7 @@ if (confirmDialog) {
             title.textContent = form.dataset.confirmTitle || 'Naozaj pokračovať?';
             description.textContent = form.dataset.confirmDescription || 'Táto akcia sa vykoná po potvrdení.';
             confirmButton.textContent = form.dataset.confirmButton || 'Potvrdiť';
+            confirmDialog.returnValue = 'cancel';
             confirmDialog.showModal();
         });
     });
