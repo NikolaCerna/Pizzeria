@@ -8,7 +8,6 @@ import sk.ukf.pizzeria.dto.IngredientFormDto;
 import sk.ukf.pizzeria.entity.Ingredient;
 import sk.ukf.pizzeria.exception.ResourceNotFoundException;
 import sk.ukf.pizzeria.repository.IngredientRepository;
-import sk.ukf.pizzeria.repository.PizzaRepository;
 
 import java.util.List;
 
@@ -18,14 +17,11 @@ import java.util.List;
 public class IngredientService {
 
     private final IngredientRepository ingredientRepository;
-    private final PizzaRepository pizzaRepository;
 
     public IngredientService(
-            IngredientRepository ingredientRepository,
-            PizzaRepository pizzaRepository
+            IngredientRepository ingredientRepository
     ) {
         this.ingredientRepository = ingredientRepository;
-        this.pizzaRepository = pizzaRepository;
     }
 
     public List<Ingredient> findAll() {
@@ -95,21 +91,12 @@ public class IngredientService {
 
     @Transactional
     public void deactivate(Long id) {
-
         Ingredient ingredient = findById(id);
-
-        if (pizzaRepository.countPizzasUsingIngredient(id) > 0) {
-            throw new IllegalArgumentException(
-                    "Ingrediencia sa stále používa v ponuke pízz."
-            );
-        }
-
         ingredient.softDelete();
     }
 
     @Transactional
     public void restore(Long id) {
-
         Ingredient ingredient = findById(id);
         ingredient.restore();
     }
