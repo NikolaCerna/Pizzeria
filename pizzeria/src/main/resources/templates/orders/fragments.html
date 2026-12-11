@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div id="order-results" th:fragment="results" aria-busy="false">
+    <p class="order-results-count" role="status" th:text="|Počet objednávok: ${orders.totalElements}|"></p>
+    <section class="order-empty" th:if="${orders.empty}">
+        <div th:replace="~{fragments/brand-mark :: mark}"></div>
+        <h2 th:text="${#strings.isEmpty(search) and #strings.isEmpty(selectedStatus) ? 'Zatiaľ nemáte objednávky' : 'Nenašli sa žiadne objednávky'}"></h2>
+        <p class="intro" th:text="${#strings.isEmpty(search) and #strings.isEmpty(selectedStatus) ? 'Vyberte si niečo dobré z našej ponuky.' : 'Skúste zmeniť číslo objednávky alebo stav.'}"></p>
+        <a class="btn btn-primary" th:if="${#strings.isEmpty(search) and #strings.isEmpty(selectedStatus)}"
+           th:href="@{/#menu}">Prezrieť ponuku</a>
+        <a class="btn btn-primary" data-order-reset th:unless="${#strings.isEmpty(search) and #strings.isEmpty(selectedStatus)}"
+           th:href="@{/customer/orders}">Zrušiť filtre</a>
+    </section>
+
+    <div class="order-list" th:unless="${orders.empty}">
+        <article class="order-list-card" th:each="order : ${orders.content}">
+            <div class="order-list-main">
+                <span class="order-status" th:classappend="|order-status--${#strings.toLowerCase(order.status.name())}|"
+                      th:text="${order.status.label}">Nová</span>
+                <h2>Objednávka</h2>
+                <p class="order-number" th:text="${order.orderNumber}"></p>
+                <p class="order-date" th:text="${order.createdAtLabel()}"></p>
+            </div>
+            <div class="order-list-action">
+                <strong class="order-price" th:text="|${#numbers.formatDecimal(order.totalPrice, 1, 2, 'COMMA')} €|"></strong>
+                <a class="btn btn-outline-primary stretched-link"
+                   th:href="@{/customer/orders/{id}(id=${order.id})}">Detail objednávky</a>
+            </div>
+        </article>
+    </div>
+
+    <nav class="order-pagination" aria-label="Stránkovanie objednávok" th:if="${orders.totalPages > 1}">
+        <a class="btn btn-outline-primary" th:if="${orders.hasPrevious()}"
+           th:href="@{/customer/orders(search=${search},status=${selectedStatus},sort=${sort},page=${orders.number - 1})}">
+            <span aria-hidden="true">‹</span> Predchádzajúca
+        </a>
+        <span th:text="|Strana ${orders.number + 1} z ${orders.totalPages}|"></span>
+        <a class="btn btn-outline-primary" th:if="${orders.hasNext()}"
+           th:href="@{/customer/orders(search=${search},status=${selectedStatus},sort=${sort},page=${orders.number + 1})}">
+            Ďalšia <span aria-hidden="true">›</span>
+        </a>
+    </nav>
+</div>
+</body>
+</html>

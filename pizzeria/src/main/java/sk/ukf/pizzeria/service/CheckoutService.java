@@ -30,6 +30,7 @@ import sk.ukf.pizzeria.repository.UserRepository;
 import sk.ukf.pizzeria.security.UserPrincipal;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -78,6 +79,8 @@ public class CheckoutService {
 
     @Transactional
     public Long placeOrder(CheckoutForm form) {
+        // The same customer-row lock as in cart and address management.
+        // Concurrent checkouts for one customer cannot consume the same cart twice.
         User customer = currentCustomer(true);
         Address address = addressRepository.findByIdAndUserIdAndDeletedAtIsNull(
                         form.getAddressId(), customer.getId())
@@ -123,12 +126,18 @@ public class CheckoutService {
             throw new CheckoutException(null, "Celková cena košíka sa zmenila. Skontrolujte aktuálny súhrn a potvrďte objednávku znova.");
         }
         order.setTotalPrice(total);
+        // School project: online card payment is simulated, no money is transferred.
+        if (order.getPaymentMethod() == PaymentMethod.CARD) {
+            order.setPaidAt(LocalDateTime.now());
+        }
 
         OrderStatusHistory history = new OrderStatusHistory();
         history.setOrderStatus(OrderStatus.NEW);
         history.setChangedBy(customer);
         order.addStatusHistory(history);
 
+        // The existing CascadeType.PERSIST mappings save the address, items and initial status.
+        // If any write fails, the transaction rolls back, including deletion of the cart.
         Order saved = orderRepository.saveAndFlush(order);
         cartItemRepository.deleteAll(cartItems);
         return saved.getId();
@@ -142,10 +151,10 @@ public class CheckoutService {
         OrderAddress address = order.getAddress();
         String addressText = address.getStreet() + " " + address.getHouseNumber() + ", "
                 + address.getPostalCode() + " " + address.getCity() + ", " + address.getCountry();
-        String paymentLabel = order.getPaymentMethod() == PaymentMethod.CASH
-                ? "Hotovosť pri doručení" : "Kartou pri doručení";
+        PaymentMethod payment = order.getPaymentMethod();
         return new OrderConfirmationDto(order.getOrderNumber(), order.getRecipientName(), order.getPhone(),
-                addressText, address.getApartment(), address.getDeliveryNote(), paymentLabel, order.getTotalPrice());
+                addressText, address.getApartment(), address.getDeliveryNote(), payment.label(),
+                payment.stateLabel(order.isPaid(), order.getStatus()), order.getTotalPrice());
     }
 
     private User currentCustomer(boolean forUpdate) {

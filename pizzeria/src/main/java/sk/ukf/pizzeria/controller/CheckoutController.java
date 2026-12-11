@@ -118,6 +118,7 @@ public class CheckoutController {
     @GetMapping("/confirmation/{id}")
     public String confirmation(@PathVariable Long id, Model model) {
         model.addAttribute("order", checkoutService.getConfirmation(id));
+        model.addAttribute("orderId", id);
         return "checkout/confirmation";
     }
 

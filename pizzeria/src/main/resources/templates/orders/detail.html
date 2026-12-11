@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page('Detail objednávky', ~{::main})}">
+<body>
+<main class="orders-page order-detail-page" th:with="summary=${order.summary}">
+    <header class="order-detail-heading">
+        <div>
+            <p class="eyebrow">Vaša objednávka</p>
+            <h1>Detail objednávky</h1>
+            <p class="order-number" th:text="${summary.orderNumber}"></p>
+            <p class="order-date" th:text="${summary.createdAtLabel()}"></p>
+        </div>
+    </header>
+    <div th:replace="~{fragments/flash :: messages}"></div>
+
+    <section class="order-state-overview"
+             th:classappend="|order-state-overview--${#strings.toLowerCase(summary.status.name())}|">
+        <div class="order-state-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 5H5v16h14V5h-4M9 3h6v4H9zM8 12l2 2 5-5M8 17h8"/>
+            </svg>
+        </div>
+        <div class="order-state-copy">
+            <p class="order-meta-label">Aktuálny stav</p>
+            <h2 th:text="${summary.status.label}">Nová</h2>
+            <div th:switch="${summary.status.name()}">
+                <p th:case="'NEW'">Objednávka čaká na prevzatie kuchárom.</p>
+                <p th:case="'IN_PREPARATION'">Vaša objednávka sa pripravuje.</p>
+                <p th:case="'READY'">Objednávka je pripravená na rozvoz.</p>
+                <p th:case="'OUT_FOR_DELIVERY'">Objednávka je na ceste k vám.</p>
+                <p th:case="'DELIVERED'">Objednávka bola doručená.</p>
+                <p th:case="'CANCELLED'">Objednávka bola zrušená.</p>
+            </div>
+        </div>
+        <div class="order-state-total">
+            <p class="order-meta-label">Celková cena</p>
+            <strong th:text="${#numbers.formatDecimal(summary.totalPrice, 1, 2, 'COMMA') + ' €'}"></strong>
+        </div>
+    </section>
+
+    <div class="order-detail-grid">
+        <div class="order-detail-column">
+            <section class="order-panel order-items-panel">
+                <h2>Objednané pizze</h2>
+                <div class="order-detail-item" th:each="item : ${order.items}">
+                    <span class="order-item-quantity" th:text="${item.quantity + '×'}"></span>
+                    <div class="order-item-copy">
+                        <h3 th:text="${item.pizzaName}"></h3>
+                        <p class="order-item-size" th:text="${item.sizeName}"></p>
+                        <p class="order-ingredients" th:if="${!#strings.isEmpty(item.ingredients)}" th:text="${item.ingredients}"></p>
+                        <p class="order-date" th:text="${#numbers.formatDecimal(item.unitPrice, 1, 2, 'COMMA') + ' € / ks'}"></p>
+                    </div>
+                    <strong th:text="${#numbers.formatDecimal(item.subtotal, 1, 2, 'COMMA') + ' €'}"></strong>
+                </div>
+            </section>
+            <section class="order-panel order-history-panel">
+                <h2>Priebeh objednávky</h2>
+                <p class="intro" th:if="${#lists.isEmpty(order.history)}">História tejto objednávky zatiaľ nie je evidovaná.</p>
+                <ol class="order-timeline" th:unless="${#lists.isEmpty(order.history)}">
+                    <li th:each="entry, step : ${order.history}"
+                        th:classappend="${entry.status.name() == 'CANCELLED' ? 'order-timeline-cancelled' : ''}">
+                        <div class="order-timeline-heading">
+                            <strong th:text="${entry.status.label}"></strong>
+                            <span class="order-timeline-current" th:if="${step.last and entry.status == summary.status}">Aktuálne</span>
+                        </div>
+                        <time th:text="${entry.changedAtLabel()}"></time>
+                    </li>
+                </ol>
+            </section>
+        </div>
+        <div class="order-detail-column">
+            <section class="order-panel order-delivery-panel">
+                <h2 class="order-section-heading">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                    Doručenie
+                </h2>
+                <div class="order-delivery-address">
+                    <p class="order-meta-label">Adresa doručenia</p>
+                    <p class="order-address-main" th:text="${order.address}"></p>
+                    <p class="order-address-extra" th:if="${order.apartment != null}" th:text="|Byt / poschodie: ${order.apartment}|"></p>
+                </div>
+                <dl class="order-contact order-contact-group">
+                    <div><dt>Príjemca</dt><dd th:text="${order.recipientName}"></dd></div>
+                    <div><dt>Telefón</dt><dd th:text="${order.phone}"></dd></div>
+                </dl>
+                <div class="order-delivery-note" th:if="${order.deliveryNote != null}">
+                    <p class="order-meta-label">Poznámka pre kuriéra</p>
+                    <p th:text="${order.deliveryNote}"></p>
+                </div>
+            </section>
+            <section class="order-panel order-payment-panel">
+                <h2 class="order-section-heading">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg>
+                    Platba
+                </h2>
+                <p class="order-payment-method" th:text="${order.paymentLabel}"></p>
+                <span class="order-payment-state"
+                      th:classappend="${order.paid and summary.status.name() != 'CANCELLED' ? 'order-payment-state--paid' : ''}"
+                      th:text="${order.paymentStateLabel}"></span>
+            </section>
+            <section class="order-panel order-cancel-panel" th:if="${order.cancellable()}">
+                <h2>Zrušenie objednávky</h2>
+                <p class="intro">Objednávku môžete zrušiť, kým ju kuchár nezačne pripravovať.</p>
+                <form method="post" th:action="@{/customer/orders/{id}/cancel(id=${summary.id})}"
+                      data-confirm-submit
+                      data-confirm-title="Zrušiť objednávku?"
+                      th:attr="data-confirm-description=${order.paid ? 'Objednávka bude zrušená a platba bude vrátená (simulácia).' : 'Objednávka sa už nebude pripravovať ani doručovať. Zostane vo vašej histórii ako zrušená.'}"
+                      data-confirm-button="Zrušiť objednávku">
+                    <button class="btn btn-outline-primary w-100" type="submit">Zrušiť objednávku</button>
+                </form>
+            </section>
+        </div>
+    </div>
+    <div th:if="${order.cancellable()}">
+        <div th:replace="~{fragments/confirm-dialog :: dialog('cancel-order-dialog')}"></div>
+    </div>
+</main>
+</body>
+</html>

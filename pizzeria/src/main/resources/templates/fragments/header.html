@@ -28,6 +28,8 @@
                 <span class="cart-nav-count" th:hidden="${cartQuantity == null or cartQuantity == 0}"
                       th:text="${cartQuantity}" aria-live="polite">0</span>
             </a>
+            <a class="nav-link-custom" th:if="${customerSignedIn}"
+               th:href="@{/customer/orders}">Moje objednávky</a>
             <a class="nav-link-custom" th:href="@{/profile}">Môj profil</a>
             <form th:action="@{/logout}" method="post">
                 <button type="submit" class="btn btn-outline-primary">Odhlásiť sa</button>

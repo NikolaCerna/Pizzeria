@@ -19,9 +19,13 @@
         <div th:if="${order.apartment != null}"><dt>Byt / poschodie</dt><dd th:text="${order.apartment}"></dd></div>
         <div th:if="${order.deliveryNote != null}"><dt>Poznámka</dt><dd th:text="${order.deliveryNote}"></dd></div>
         <div><dt>Platba</dt><dd th:text="${order.paymentLabel}"></dd></div>
-        <div><dt>Celkom</dt><dd class="checkout-confirmation-total" th:text="|${#numbers.formatDecimal(order.totalPrice, 1, 2, 'COMMA')} €|"></dd></div>
+        <div><dt>Stav platby</dt><dd th:text="${order.paymentStateLabel}"></dd></div>
+        <div><dt>Celkom</dt><dd class="checkout-confirmation-total" th:text="${#numbers.formatDecimal(order.totalPrice, 1, 2, 'COMMA') + ' €'}"></dd></div>
     </dl>
-    <a class="btn btn-primary w-100" th:href="@{/#menu}">Prehliadať ponuku</a>
+    <div class="order-confirmation-actions">
+        <a class="btn btn-primary w-100" th:href="@{/customer/orders/{id}(id=${orderId})}">Detail objednávky</a>
+        <a class="btn btn-outline-primary w-100" th:href="@{/#menu}">Prehliadať ponuku</a>
+    </div>
     <script th:src="@{/js/checkout.js}" defer></script>
 </main>
 </body>

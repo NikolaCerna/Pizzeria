@@ -76,7 +76,7 @@
                     </label>
                     <label class="checkout-payment-option">
                         <input type="radio" th:field="*{paymentMethod}" value="CARD" required>
-                        <span><strong>Kartou</strong><small>Zaplatíte kuriérovi pri doručení.</small></span>
+                        <span><strong>Kartou online</strong><small>Okamžitá úhrada (simulácia).</small></span>
                     </label>
                 </div>
                 <p class="field-error" th:if="${#fields.hasErrors('paymentMethod')}" th:errors="*{paymentMethod}"></p>

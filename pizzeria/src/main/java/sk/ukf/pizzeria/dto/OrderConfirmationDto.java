@@ -10,6 +10,7 @@ public record OrderConfirmationDto(
         String apartment,
         String deliveryNote,
         String paymentLabel,
+        String paymentStateLabel,
         BigDecimal totalPrice
 ) {
 }
