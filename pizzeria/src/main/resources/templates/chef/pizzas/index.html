@@ -6,7 +6,17 @@
 
     <p class="eyebrow">Správa ponuky</p>
 
-    <h1 class="mb-4">Pizze</h1>
+    <div class="d-flex flex-wrap justify-content-between
+            align-items-center gap-3 mb-4">
+
+        <h1 class="mb-0">Pizze</h1>
+
+        <a class="btn btn-primary"
+           th:href="@{/chef/pizzas/new}">
+            + Pridať pizzu
+        </a>
+
+    </div>
 
     <div th:replace="~{fragments/flash :: messages}"></div>
 
@@ -118,14 +128,14 @@
     </p>
 
     <div class="alert alert-info"
-         th:if="${pizzas.empty}">
+         th:if="${pizzas.isEmpty()}">
 
         Neboli nájdené žiadne pizze.
 
     </div>
 
     <div class="table-responsive"
-         th:unless="${pizzas.empty}">
+         th:unless="${pizzas.isEmpty()}">
 
         <table class="table align-middle">
 
@@ -137,6 +147,7 @@
                 <th>Varianty</th>
                 <th>Cena od</th>
                 <th>Stav</th>
+                <th>Akcie</th>
             </tr>
             </thead>
 
@@ -168,7 +179,7 @@
                     </div>
 
                     <div class="text-danger small mt-1"
-                         th:unless="${pizza.unavailableIngredients.empty}">
+                         th:unless="${pizza.unavailableIngredientsiseEmpty()}">
 
                         Chýba:
 
@@ -198,8 +209,7 @@
                 <td>
 
                     <span th:if="${pizza.minPrice != null}"
-                          th:text="|${#numbers.formatDecimal(
-                              pizza.minPrice, 1, 2, 'COMMA')} €|">
+                          th:text="${#numbers.formatDecimal(pizza.minPrice, 1, 2, 'COMMA') + ' €'}">
                     </span>
 
                     <span th:if="${pizza.minPrice == null}">
@@ -238,6 +248,14 @@
                         Bez dostupných variantov
                     </div>
 
+                </td>
+
+                <td>
+                    <a class="btn btn-outline-primary btn-sm"
+                       th:unless="${pizza.archived}"
+                       th:href="@{/chef/pizzas/{id}/edit(id=${pizza.id})}">
+                        Upraviť
+                    </a>
                 </td>
 
             </tr>

@@ -4,7 +4,7 @@
 
 <div th:fragment="batch" class="pizza-batch" th:attr="data-page=${pizzas.number}">
 
-    <section class="menu-empty" th:if="${pizzas.empty}">
+    <section class="menu-empty" th:if="${pizzas.isEmpty()}">
         <p class="eyebrow">Naša ponuka</p>
         <h3 th:if="${pizzas.number == 0}">Nenašli sa žiadne pizze</h3>
         <h3 th:if="${pizzas.number > 0}">Na tejto strane sa nenašli žiadne pizze</h3>
@@ -25,7 +25,7 @@
         </a>
     </section>
 
-    <div class="row g-4 mb-4" th:unless="${pizzas.empty}">
+    <div class="row g-4 mb-4" th:unless="${pizzas.isEmpty()}">
 
         <div class="col-12 col-sm-6 col-lg-4"
              th:each="pizza : ${pizzas.content}">

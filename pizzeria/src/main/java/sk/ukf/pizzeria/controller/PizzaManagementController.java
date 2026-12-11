@@ -1,11 +1,16 @@
 package sk.ukf.pizzeria.controller;
 
+import jakarta.validation.Valid;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import sk.ukf.pizzeria.dto.PizzaFormDto;
 import sk.ukf.pizzeria.service.PizzaManagementService;
+
+import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/chef/pizzas")
@@ -40,5 +45,177 @@ public class PizzaManagementController {
         model.addAttribute("sort", sort);
 
         return "chef/pizzas/index";
+    }
+
+    @GetMapping("/new")
+    public String createForm(Model model) {
+
+        model.addAttribute(
+                "pizzaForm",
+                pizzaManagementService.getNewForm()
+        );
+
+        loadFormOptions(model);
+
+        return "chef/pizzas/form";
+    }
+
+    @PostMapping("/new")
+    public String create(
+            @Valid @ModelAttribute("pizzaForm")
+            PizzaFormDto dto,
+            BindingResult result,
+            Model model,
+            RedirectAttributes redirect
+    ) {
+
+        if (result.hasErrors()) {
+
+            loadFormOptions(model);
+
+            return "chef/pizzas/form";
+        }
+
+        try {
+
+            pizzaManagementService.create(dto);
+
+        } catch (IllegalArgumentException ex) {
+
+            result.reject(
+                    "pizza.invalid", ex.getMessage()
+            );
+
+            loadFormOptions(model);
+
+            return "chef/pizzas/form";
+
+        } catch (DataIntegrityViolationException ex) {
+
+            result.reject(
+                    "pizza.conflict",
+                    "Pizzu sa nepodarilo uložiť."
+            );
+
+            loadFormOptions(model);
+
+            return "chef/pizzas/form";
+        }
+
+        redirect.addFlashAttribute(
+                "success", "Pizza bola pridaná."
+        );
+
+        return "redirect:/chef/pizzas";
+    }
+
+    @GetMapping("/{id}/edit")
+    public String editForm(
+            @PathVariable Long id,
+            Model model,
+            RedirectAttributes redirect
+    ) {
+
+        try {
+
+            model.addAttribute(
+                    "pizzaForm",
+                    pizzaManagementService.getEditForm(id)
+            );
+
+        } catch (IllegalArgumentException ex) {
+
+            redirect.addFlashAttribute(
+                    "errorMessage", ex.getMessage()
+            );
+
+            return "redirect:/chef/pizzas";
+        }
+
+        model.addAttribute("pizzaId", id);
+
+        loadFormOptions(model);
+
+        return "chef/pizzas/form";
+    }
+
+    @PostMapping("/{id}/edit")
+    public String update(
+            @PathVariable Long id,
+            @Valid @ModelAttribute("pizzaForm")
+            PizzaFormDto dto,
+            BindingResult result,
+            Model model,
+            RedirectAttributes redirect
+    ) {
+
+        model.addAttribute("pizzaId", id);
+
+        if (result.hasErrors()) {
+
+            loadFormOptions(model);
+
+            return "chef/pizzas/form";
+        }
+
+        try {
+
+            pizzaManagementService.update(id, dto);
+
+        } catch (IllegalArgumentException ex) {
+
+            result.reject(
+                    "pizza.invalid", ex.getMessage()
+            );
+
+            loadFormOptions(model);
+
+            return "chef/pizzas/form";
+
+        } catch (DataIntegrityViolationException ex) {
+
+            result.reject(
+                    "pizza.conflict",
+                    "Pizzu sa nepodarilo uložiť."
+            );
+
+            loadFormOptions(model);
+
+            return "chef/pizzas/form";
+        }
+
+        redirect.addFlashAttribute(
+                "success", "Pizza bola upravená."
+        );
+
+        return "redirect:/chef/pizzas";
+    }
+
+    private void loadFormOptions(Model model) {
+
+        model.addAttribute(
+                "baseIngredients",
+                pizzaManagementService.getBaseIngredients()
+        );
+
+        model.addAttribute(
+                "regularIngredients",
+                pizzaManagementService.getRegularIngredients()
+        );
+
+        model.addAttribute(
+                "availableTags",
+                pizzaManagementService.getTags()
+        );
+
+        model.addAttribute(
+                "sizeOptions",
+                pizzaManagementService.getSizes()
+                        .stream()
+                        .collect(Collectors.toMap(
+                                size -> size.getId(),
+                                size -> size
+                        ))
+        );
     }
 }

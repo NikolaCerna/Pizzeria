@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page('Pizza', ~{::main})}">
+<body>
+<main>
+
+    <a class="d-inline-block mb-3"
+       th:href="@{/chef/pizzas}">
+        ← Späť na pizze
+    </a>
+
+    <p class="eyebrow">Správa ponuky</p>
+
+    <h1 class="mb-4"
+        th:text="${pizzaId == null}
+            ? 'Nová pizza' : 'Upraviť pizzu'">
+    </h1>
+
+    <form method="post"
+          th:object="${pizzaForm}"
+          th:action="${pizzaId == null}
+              ? @{/chef/pizzas/new}
+              : @{/chef/pizzas/{id}/edit(id=${pizzaId})}">
+
+        <div class="alert alert-danger"
+             th:if="${#fields.hasAnyErrors()}">
+
+            <strong>Skontrolujte zadané údaje.</strong>
+
+            <ul class="mb-0 mt-2">
+                <li th:each="error : ${#fields.allErrors()}"
+                    th:text="${error}">
+                </li>
+            </ul>
+
+        </div>
+
+        <!-- ZAKLADNE UDAJE -->
+
+        <div class="card mb-4">
+
+            <div class="card-body p-4">
+
+                <h2 class="h4 mb-3">
+                    Základné údaje
+                </h2>
+
+                <div class="mb-3">
+
+                    <label class="form-label" for="name">
+                        Názov pizze
+                    </label>
+
+                    <input type="text"
+                           id="name"
+                           class="form-control"
+                           th:field="*{name}"
+                           th:errorclass="is-invalid"
+                           maxlength="45"
+                           required>
+
+                    <div class="invalid-feedback"
+                         th:errors="*{name}">
+                    </div>
+
+                </div>
+
+                <div class="form-check form-switch">
+
+                    <input type="checkbox"
+                           id="available"
+                           class="form-check-input"
+                           th:field="*{available}">
+
+                    <label class="form-check-label"
+                           for="available">
+                        Pizza je dostupná v ponuke
+                    </label>
+
+                </div>
+
+                <div class="form-text">
+                    Dostupnosť závisí aj od ingrediencií
+                    a variantov pizze.
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ZAKLAD PIZZE -->
+
+        <div class="card mb-4">
+
+            <div class="card-body p-4">
+
+                <h2 class="h4 mb-3">
+                    Základ pizze
+                </h2>
+
+                <select class="form-select"
+                        th:field="*{baseIngredientId}"
+                        th:errorclass="is-invalid"
+                        required>
+
+                    <option value="">
+                        Vyberte základ
+                    </option>
+
+                    <option th:each="base : ${baseIngredients}"
+                            th:value="${base.id}"
+                            th:disabled="${(!base.active
+                                or base.deletedAt != null)
+                                and base.id != pizzaForm.baseIngredientId}"
+                            th:text="${base.name
+                                + ((!base.active
+                                or base.deletedAt != null)
+                                ? ' (vyradený)' : '')}">
+                    </option>
+
+                </select>
+
+                <div class="invalid-feedback"
+                     th:errors="*{baseIngredientId}">
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- INGREDIENCIE -->
+
+        <div class="card mb-4">
+
+            <div class="card-body p-4">
+
+                <h2 class="h4 mb-3">
+                    Ingrediencie
+                </h2>
+
+                <div class="row g-2">
+
+                    <div class="col-sm-6 col-lg-4"
+                         th:each="ingredient : ${regularIngredients}">
+
+                        <div class="form-check">
+
+                            <input type="checkbox"
+                                   class="form-check-input"
+                                   th:field="*{ingredientIds}"
+                                   th:value="${ingredient.id}"
+                                   th:disabled="${(!ingredient.active
+                                       or ingredient.deletedAt != null)
+                                       and !pizzaForm.ingredientIds
+                                           .contains(ingredient.id)}">
+
+                            <label class="form-check-label"
+                                   th:for="${#ids.prev('ingredientIds')}">
+
+                                <span th:text="${ingredient.name}">
+                                </span>
+
+                                <small class="text-danger"
+                                       th:if="${!ingredient.active
+                                           or ingredient.deletedAt != null}">
+                                    (vyradená)
+                                </small>
+
+                            </label>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- TAGY -->
+
+        <div class="card mb-4">
+
+            <div class="card-body p-4">
+
+                <h2 class="h4 mb-3">
+                    Tagy
+                </h2>
+
+                <div class="row g-2">
+
+                    <div class="col-sm-6 col-lg-4"
+                         th:each="tag : ${availableTags}">
+
+                        <div class="form-check">
+
+                            <input type="checkbox"
+                                   class="form-check-input"
+                                   th:field="*{tagIds}"
+                                   th:value="${tag.id}"
+                                   th:disabled="${(!tag.active
+                                       or tag.deletedAt != null)
+                                       and !pizzaForm.tagIds.contains(tag.id)}">
+
+                            <label class="form-check-label"
+                                   th:for="${#ids.prev('tagIds')}">
+
+                                <span th:text="${tag.name}"></span>
+
+                                <small class="text-danger"
+                                       th:if="${!tag.active
+                                           or tag.deletedAt != null}">
+                                    (vyradený)
+                                </small>
+
+                            </label>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- VARIANTY -->
+
+        <div class="card mb-4">
+
+            <div class="card-body p-4">
+
+                <h2 class="h4 mb-3">
+                    Veľkosti, ceny a hmotnosti
+                </h2>
+
+                <p class="text-muted">
+                    Zaškrtnite veľkosti, v ktorých
+                    sa bude pizza pripravovať.
+                </p>
+
+                <div class="alert alert-info"
+                     th:if="${pizzaForm.variants.isEmpty()}">
+                    Najprv vytvorte aktívnu veľkosť pizze.
+                </div>
+
+                <div class="table-responsive"
+                     th:unless="${pizzaForm.variants.isEmpty()}">
+
+                    <table class="table align-middle">
+
+                        <thead>
+                        <tr>
+                            <th>Veľkosť</th>
+                            <th>Aktívna</th>
+                            <th>Cena (€)</th>
+                            <th>Hmotnosť (g)</th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+
+                        <tr th:each="variant, stat : *{variants}"
+                            th:with="size=${sizeOptions.get(variant.sizeId)}"
+                            data-variant-row>
+
+                            <td>
+
+                                <input type="hidden"
+                                       th:field="*{variants[__${stat.index}__].sizeId}">
+
+                                <strong th:if="${size != null}"
+                                        th:text="|${size.name} (${size.centimetres} cm)|">
+                                </strong>
+
+                                <span th:if="${size == null}">
+                                    Neznáma veľkosť
+                                </span>
+
+                                <div class="small text-danger"
+                                     th:if="${size == null
+                                         or !size.active
+                                         or size.deletedAt != null}">
+                                    Veľkosť je vyradená
+                                </div>
+
+                            </td>
+
+                            <td>
+
+                                <input type="checkbox"
+                                       class="form-check-input"
+                                       data-variant-active
+                                       th:field="*{variants[__${stat.index}__].active}"
+                                       th:disabled="${size == null
+                                           or !size.active
+                                           or size.deletedAt != null}">
+
+                            </td>
+
+                            <td>
+
+                                <input type="number"
+                                       class="form-control"
+                                       min="0.01"
+                                       step="0.01"
+                                       data-variant-price
+                                       th:field="*{variants[__${stat.index}__].price}"
+                                       th:disabled="${size == null
+                                           or !size.active
+                                           or size.deletedAt != null}">
+
+                            </td>
+
+                            <td>
+
+                                <input type="number"
+                                       class="form-control"
+                                       min="1"
+                                       max="10000"
+                                       step="1"
+                                       data-variant-weight
+                                       th:field="*{variants[__${stat.index}__].weightGrams}"
+                                       th:disabled="${size == null
+                                           or !size.active
+                                           or size.deletedAt != null}">
+
+                            </td>
+
+                        </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mb-4">
+
+            <button type="submit"
+                    class="btn btn-primary">
+
+                Uložiť pizzu
+
+            </button>
+
+            <a class="btn btn-outline-primary"
+               th:href="@{/chef/pizzas}">
+
+                Zrušiť
+
+            </a>
+
+        </div>
+
+    </form>
+
+    <script th:src="@{/js/pizza-form.js}" defer></script>
+
+</main>
+</body>
+</html>

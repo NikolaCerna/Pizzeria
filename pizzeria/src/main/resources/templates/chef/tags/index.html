@@ -19,12 +19,12 @@
 
     <div th:replace="~{fragments/flash :: messages}"></div>
 
-    <p th:if="${tags.empty}">
+    <p th:if="${tags.isEmpty()}">
         Zatiaľ neboli pridané žiadne tagy.
     </p>
 
     <div class="table-responsive"
-         th:unless="${tags.empty}">
+         th:unless="${tags.isEmpty()}">
 
         <table class="table align-middle">
 

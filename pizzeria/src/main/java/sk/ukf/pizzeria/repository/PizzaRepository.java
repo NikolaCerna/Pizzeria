@@ -126,4 +126,10 @@ public interface PizzaRepository extends JpaRepository<Pizza, Long> {
             @Param("status") String status,
             Pageable pageable
     );
+
+    boolean existsByNameIgnoreCase(String name);
+
+    boolean existsByNameIgnoreCaseAndIdNot(
+            String name, Long id
+    );
 }

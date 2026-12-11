@@ -19,12 +19,12 @@
 
     <div th:replace="~{fragments/flash :: messages}"></div>
 
-    <p th:if="${ingredients.empty}">
+    <p th:if="${ingredients.isEmpty()}">
         Zatiaľ neboli pridané žiadne ingrediencie.
     </p>
 
     <div class="table-responsive"
-         th:unless="${ingredients.empty}">
+         th:unless="${ingredients.isEmpty()}">
 
         <table class="table align-middle">
 
@@ -44,8 +44,8 @@
 
                 <td th:text="${ingredient.name}"></td>
 
-                <td th:text="|${#numbers.formatDecimal(
-                    ingredient.price, 1, 2, 'COMMA')} €|">
+                <td th:text="${#numbers.formatDecimal(ingredient.price, 1, 2, 'COMMA') + ' €'}">
+                </td>
                 </td>
 
                 <td th:text="${ingredient.base}

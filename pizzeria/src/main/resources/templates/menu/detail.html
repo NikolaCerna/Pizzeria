@@ -34,11 +34,11 @@
                 Pizza je momentálne nedostupná, pretože niektorá z jej ingrediencií nie je dostupná.
             </p>
 
-            <p th:if="${pizza.variants.empty and !pizza.hasUnavailableIngredients}" class="pizza-unavailable">
+            <p th:if="${pizza.variants.isEmpty() and !pizza.hasUnavailableIngredients}" class="pizza-unavailable">
                 Momentálne nie sú dostupné žiadne veľkosti.
             </p>
 
-            <div class="pizza-variant-list" th:unless="${pizza.variants.empty}">
+            <div class="pizza-variant-list" th:unless="${pizza.variants.isEmpty()}">
                 <div class="pizza-variant-card" th:each="variant : ${pizza.variants}">
                     <div class="pizza-variant-info">
                         <strong th:text="${variant.sizeName}"></strong>
@@ -57,7 +57,7 @@
                 </div>
             </div>
 
-            <section class="pizza-order-panel" th:unless="${pizza.variants.empty}">
+            <section class="pizza-order-panel" th:unless="${pizza.variants.isEmpty()}">
                 <h2 class="h4">Vyberte si svoju pizzu</h2>
                 <form th:if="${customerSignedIn}" th:action="@{/customer/cart/add/{slug}(slug=${pizza.slug})}"
                       th:object="${cartForm}" method="post" class="pizza-order-form">
