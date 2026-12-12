@@ -4,8 +4,9 @@
 <body>
 <main class="orders-page order-detail-page courier-page" th:with="summary=${delivery.summary}">
     <p class="eyebrow">Kuriér</p>
-    <h1>Detail rozvozu</h1>
+    <h1 th:text="${delivery.preview() ? 'Náhľad rozvozu' : 'Detail rozvozu'}">Detail rozvozu</h1>
     <p class="order-number" th:text="${summary.orderNumber}"></p>
+    <p class="order-date" th:text="${summary.createdAtLabel()}"></p>
     <div th:replace="~{fragments/flash :: messages}"></div>
     <section class="courier-state">
         <div>
@@ -13,7 +14,7 @@
             <h2 th:text="${summary.status.label}"></h2>
         </div>
         <span class="order-status" th:classappend="${'order-status--' + #strings.toLowerCase(summary.status.name())}"
-              th:text="${delivery.active() ? 'Aktívny rozvoz' : 'Hotovo'}"></span>
+              th:text="${delivery.preview() ? 'Na prevzatie' : (delivery.active() ? 'Aktívny rozvoz' : 'Hotovo')}"></span>
     </section>
     <div class="courier-detail-grid">
         <div class="order-detail-column">
@@ -28,7 +29,7 @@
                     <p class="order-address-extra" th:if="${delivery.apartment != null and !#strings.isEmpty(delivery.apartment)}"
                        th:text="${'Byt / poschodie: ' + delivery.apartment}"></p>
                 </div>
-                <dl class="order-contact order-contact-group">
+                <dl class="order-contact order-contact-group" th:unless="${delivery.preview()}">
                     <div><dt>Príjemca</dt><dd th:text="${delivery.recipientName}"></dd></div>
                     <div><dt>Telefón</dt><dd th:text="${delivery.phone}"></dd></div>
                 </dl>
@@ -36,7 +37,8 @@
                     <p class="order-meta-label">Poznámka pre kuriéra</p>
                     <p th:text="${delivery.deliveryNote}"></p>
                 </div>
-                <div class="courier-contact-actions" th:if="${delivery.active()}">
+                <p class="order-date" th:if="${delivery.preview()}">Kontakt a doplňujúce údaje k adrese sa zobrazia po prevzatí.</p>
+                <div class="courier-contact-actions" th:if="${delivery.active() or delivery.preview()}">
                     <a class="btn btn-primary" th:if="${delivery.mapUrl != null}" th:href="${delivery.mapUrl}"
                        target="_blank" rel="noopener noreferrer">Otvoriť navigáciu</a>
                     <a class="btn btn-outline-primary" th:if="${delivery.phoneLink != null}"
@@ -45,6 +47,7 @@
             </section>
             <section class="order-panel courier-items-panel">
                 <h2>Obsah objednávky</h2>
+                <p class="order-date" th:text="${'Počet kusov: ' + summary.totalQuantity()}"></p>
                 <div class="order-detail-item" th:each="item : ${delivery.items}">
                     <span class="order-item-quantity" th:text="${item.quantity + '×'}"></span>
                     <div class="order-item-copy">
@@ -66,6 +69,13 @@
                 <p class="courier-payment-note" th:if="${delivery.active() and delivery.cashDue()}">Potvrdením doručenia potvrdzujete aj prijatie hotovosti.</p>
                 <p class="courier-payment-note" th:if="${delivery.active() and !delivery.cashDue() and summary.paidAt != null}">Platba je už evidovaná. Od zákazníka nič nevyberajte.</p>
                 <p class="courier-payment-note" th:if="${delivery.active() and delivery.unpaidCard()}">Pri tejto staršej kartovej objednávke nie je evidovaná úhrada. Doručenie zatiaľ nemožno potvrdiť.</p>
+                <form class="courier-deliver-form" th:if="${delivery.preview() and summary.claimable()}" method="post"
+                      th:action="@{/courier/orders/{id}/claim(id=${summary.id})}"
+                      data-confirm-submit data-confirm-title="Prevziať rozvoz?"
+                      data-confirm-description="Naozaj chcete prevziať túto objednávku na doručenie?"
+                      data-confirm-button="Prevziať rozvoz">
+                    <button class="btn btn-primary w-100" type="submit">Prevziať rozvoz</button>
+                </form>
                 <form class="courier-deliver-form" th:if="${delivery.active() and !delivery.unpaidCard()}" method="post"
                       th:action="@{/courier/orders/{id}/deliver(id=${summary.id})}"
                       data-confirm-submit data-confirm-title="Potvrdiť doručenie?"
@@ -77,7 +87,7 @@
             </section>
         </div>
     </div>
-    <div th:if="${delivery.active() and !delivery.unpaidCard()}">
+    <div th:if="${(delivery.preview() and summary.claimable()) or (delivery.active() and !delivery.unpaidCard())}">
         <div th:replace="~{fragments/confirm-dialog :: dialog('courier-delivery-dialog')}"></div>
     </div>
 </main>

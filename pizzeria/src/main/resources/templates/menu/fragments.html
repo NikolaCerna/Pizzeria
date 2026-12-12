@@ -6,8 +6,8 @@
 
     <section class="menu-empty" th:if="${pizzas.isEmpty()}">
         <p class="eyebrow">Naša ponuka</p>
-        <h3 th:if="${pizzas.number == 0}">Nenašli sa žiadne pizze</h3>
-        <h3 th:if="${pizzas.number > 0}">Na tejto strane sa nenašli žiadne pizze</h3>
+        <h3 th:if="${pizzas.number == 0}">Nenašli sa žiadne výsledky</h3>
+        <h3 th:if="${pizzas.number > 0}">Na tejto strane nie sú žiadne výsledky</h3>
         <p class="intro" th:if="${pizzas.number == 0}">Skúste iný názov, ingredienciu alebo kategóriu.</p>
         <div th:if="${suggestions != null and !#lists.isEmpty(suggestions)}" class="menu-suggestion">
             <p>Mysleli ste:</p>

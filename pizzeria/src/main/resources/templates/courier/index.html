@@ -13,7 +13,7 @@
            th:attr="aria-current=${selectedStatus == 'DELIVERED' ? 'page' : null}">Doručené</a>
     </nav>
     <div th:replace="~{courier/fragments :: active}"></div>
-    <h2 class="courier-section-title" th:if="${selectedStatus == 'READY'}">Na prevzatie</h2>
+    <h2 class="courier-section-title" th:if="${selectedStatus == 'READY'}">Rozvozy na prevzatie</h2>
     <h2 class="courier-section-title" th:if="${selectedStatus == 'OUT_FOR_DELIVERY'}">Všetky moje rozvozy</h2>
     <form id="order-filters" data-poll-orders="true" class="courier-filters" method="get" th:action="@{/courier/orders}"
           th:attr="data-default-status=${selectedStatus}">
@@ -21,7 +21,7 @@
         <div>
             <label class="form-label" for="courier-search">Vyhľadávanie</label>
             <input id="courier-search" class="form-control" type="search" name="search"
-                   maxlength="45" th:value="${search}" placeholder="Číslo objednávky alebo mesto">
+                   maxlength="45" th:value="${search}" placeholder="Číslo objednávky, mesto alebo ulica">
         </div>
         <div>
             <label class="form-label" for="courier-sort">Zoradiť</label>

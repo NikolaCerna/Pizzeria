@@ -1,139 +1,128 @@
 (() => {
+    const form = document.getElementById('chef-order-filters');
+    let results = document.getElementById('chef-order-results');
+    const submit = document.getElementById('chef-filter-submit');
+    const error = document.getElementById('chef-filter-error');
+    if (!form || !results || !submit || !error || !window.fetch || !window.AbortController) return;
 
-    let results = document.getElementById("chef-order-results");
+    let timer;
+    let request;
+    let revision = 0;
+    submit.hidden = true;
 
-    const filters = document.getElementById("chef-order-filters");
-
-    const status = document.getElementById("chef-refresh-status");
-
-    if (!results || !filters || !status || !window.fetch) {
-        return;
+    function invalidate() {
+        clearTimeout(timer);
+        request?.abort();
+        return ++revision;
     }
 
-    let pending = false;
-    let submitting = false;
-
-    const INTERVAL = 15000;
-
-    status.hidden = false;
-    status.textContent = "Automatická aktualizácia každých 15 sekúnd";
-
-    function isInteracting() {
-
-        return filters.contains(document.activeElement)
-            || results.contains(document.activeElement)
-            || document.querySelector("dialog[open]");
+    function filterUrl() {
+        const url = new URL(form.action, location.href);
+        url.search = new URLSearchParams(new FormData(form)).toString();
+        return url;
     }
 
-    async function refreshOrders() {
+    function syncFields(url) {
+        form.elements.search.value = url.searchParams.get('search') || '';
+        form.elements.sort.value = url.searchParams.get('sort') || form.dataset.defaultSort;
+        if (!form.elements.sort.value) form.elements.sort.value = form.dataset.defaultSort;
+        window.refreshPizzeriaSelects?.(form);
+    }
 
-        if (pending
-            || submitting
-            || document.hidden
-            || isInteracting()) {
+    function interacting() {
+        return document.hidden || document.querySelector('dialog[open]') ||
+            form.contains(document.activeElement) || results.contains(document.activeElement) ||
+            document.getElementById('chef-active')?.contains(document.activeElement);
+    }
 
-            return;
-        }
-
-        pending = true;
-
-        const url = new URL(window.location.href);
-
-        url.searchParams.set("fragment", "true");
-
+    async function load(url, mode = 'replace') {
+        const current = invalidate();
+        const controller = new AbortController();
+        request = controller;
+        const fragmentUrl = new URL(url);
+        fragmentUrl.searchParams.set('fragment', 'true');
+        results.setAttribute('aria-busy', 'true');
+        if (mode !== 'poll') error.hidden = true;
         try {
-
-            const response = await fetch(url, {
-                method: "GET",
-                credentials: "same-origin",
-                cache: "no-store",
-                headers: {
-                    Accept: "text/html"
-                }
+            const response = await fetch(fragmentUrl, {
+                credentials: 'same-origin', cache: 'no-store', signal: controller.signal
             });
-
-            if (!response.ok) {
-                throw new Error("HTTP " + response.status);
+            if (!response.ok || new URL(response.url).pathname !== fragmentUrl.pathname) {
+                throw new Error('Unexpected response');
             }
+            const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+            const replacement = page.getElementById('chef-order-results');
+            if (!replacement) throw new Error('Missing order results');
+            if (current !== revision || document.querySelector('dialog[open]') ||
+                (mode === 'poll' && interacting())) return;
 
-            const responseUrl = new URL(response.url);
-
-            if (responseUrl.pathname !== url.pathname) {
-                throw new Error("Neočakávané presmerovanie.");
+            const active = document.getElementById('chef-active');
+            const activeReplacement = page.getElementById('chef-active');
+            if (active && activeReplacement && active.innerHTML !== activeReplacement.innerHTML &&
+                !active.contains(document.activeElement)) {
+                active.replaceWith(document.importNode(activeReplacement, true));
             }
-
-            const html = await response.text();
-
-            const documentFragment = new DOMParser()
-                .parseFromString(html, "text/html");
-
-            const replacement = documentFragment
-                .getElementById("chef-order-results");
-
-            if (!replacement) {
-                throw new Error("Chýba fragment objednávok.");
-            }
-
-            if (submitting || document.hidden || isInteracting()) {
-                return;
-            }
-
-            if (results.textContent !== replacement.textContent) {
-
-                const next = document.importNode(
-                    replacement,
-                    true
-                );
-
+            if (results.innerHTML !== replacement.innerHTML) {
+                const next = document.importNode(replacement, true);
                 results.replaceWith(next);
-
                 results = next;
             }
-
-            responseUrl.searchParams.delete("fragment");
-
-            if (response.redirected) {
-                history.replaceState(
-                    history.state,
-                    "",
-                    responseUrl
-                );
-            }
-
-            status.textContent =
-                "Aktualizované o " +
-                new Date().toLocaleTimeString("sk-SK");
-
-        } catch (error) {
-
-            status.textContent =
-                "Aktualizácia sa nepodarila. Skúsime znova.";
-
+            const canonical = new URL(response.url);
+            canonical.searchParams.delete('fragment');
+            if (mode === 'push') history.pushState(history.state, '', canonical);
+            else if (canonical.href !== location.href) history.replaceState(history.state, '', canonical);
+            if (mode === 'push') results.scrollIntoView({ block: 'start' });
+            submit.hidden = true;
+        } catch (exception) {
+            if (current !== revision || exception.name === 'AbortError' || mode === 'poll') return;
+            error.textContent = 'Objednávky sa nepodarilo aktualizovať. Skúste to znova.';
+            error.hidden = false;
+            submit.hidden = false;
         } finally {
-
-            pending = false;
+            if (current === revision) {
+                results.setAttribute('aria-busy', 'false');
+                request = null;
+            }
         }
     }
 
-    document.addEventListener("submit", event => {
-
-        if (results.contains(event.target)
-            || filters.contains(event.target)) {
-
-            submitting = true;
+    form.elements.search.addEventListener('input', () => {
+        invalidate();
+        results.setAttribute('aria-busy', 'true');
+        timer = setTimeout(() => load(filterUrl()), 350);
+    });
+    form.addEventListener('change', event => {
+        if (event.target === form.elements.sort) load(filterUrl());
+    });
+    form.addEventListener('submit', event => {
+        if (!submit.hidden) return;
+        event.preventDefault();
+        load(filterUrl());
+    });
+    document.addEventListener('click', event => {
+        const link = event.target.closest('a[data-chef-reset], a[data-chef-page]');
+        if (!link || (!form.contains(link) && !results.contains(link)) || event.defaultPrevented ||
+            event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        const url = new URL(link.href);
+        if (link.hasAttribute('data-chef-reset')) {
+            syncFields(url);
+            load(url);
+        } else if (results.getAttribute('aria-busy') !== 'true') {
+            load(url, 'push');
         }
     });
-
-    document.addEventListener(
-        "visibilitychange",
-        refreshOrders
-    );
-
-    window.addEventListener("pageshow", () => {
-        submitting = false;
-        refreshOrders();
+    function poll() {
+        if (!request && results.getAttribute('aria-busy') !== 'true' && !interacting()) {
+            load(new URL(location.href), 'poll');
+        }
+    }
+    setInterval(poll, 15000);
+    document.addEventListener('visibilitychange', poll);
+    window.addEventListener('pageshow', poll);
+    window.addEventListener('popstate', () => {
+        const url = new URL(location.href);
+        syncFields(url);
+        load(url, 'none');
     });
-
-    setInterval(refreshOrders, INTERVAL);
-
 })();

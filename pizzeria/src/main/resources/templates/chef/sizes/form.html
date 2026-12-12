@@ -2,14 +2,9 @@
 <html lang="sk" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page('Veľkosť pizze', ~{::main})}">
 <body>
-<main>
+<main class="chef-management-page chef-management-form">
 
-    <a class="d-inline-block mb-3"
-       th:href="@{/chef/sizes}">
-        ← Späť na veľkosti
-    </a>
-
-    <div class="card mx-auto" style="max-width: 600px;">
+<div class="card mx-auto" style="max-width: 600px;">
 
         <div class="card-body p-4">
 

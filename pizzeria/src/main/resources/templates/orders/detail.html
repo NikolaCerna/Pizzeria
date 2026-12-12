@@ -14,7 +14,7 @@
     <div th:replace="~{fragments/flash :: messages}"></div>
 
     <section class="order-state-overview"
-             th:classappend="|order-state-overview--${#strings.toLowerCase(summary.status.name())}|">
+             th:classappend="${'order-state-overview--' + #strings.toLowerCase(summary.status.name())}">
         <div class="order-state-mark" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M9 5H5v16h14V5h-4M9 3h6v4H9zM8 12l2 2 5-5M8 17h8"/>
@@ -41,7 +41,7 @@
     <div class="order-detail-grid">
         <div class="order-detail-column">
             <section class="order-panel order-items-panel">
-                <h2>Objednané pizze</h2>
+                <h2>Obsah objednávky</h2>
                 <div class="order-detail-item" th:each="item : ${order.items}">
                     <span class="order-item-quantity" th:text="${item.quantity + '×'}"></span>
                     <div class="order-item-copy">

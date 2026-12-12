@@ -81,6 +81,13 @@ public class SecurityConfig {
                                         .onAuthenticationSuccess(request, response, authentication);
                                 return;
                             }
+                            if (authentication.getAuthorities().stream()
+                                    .anyMatch(a -> "ROLE_CHEF".equals(a.getAuthority()))) {
+                                requestCache.removeRequest(request, response);
+                                new SimpleUrlAuthenticationSuccessHandler("/chef/orders")
+                                        .onAuthenticationSuccess(request, response, authentication);
+                                return;
+                            }
                             String slug = validPizzaSlug(request.getParameter("pizza"));
                             if (slug == null) {
                                 defaultLoginSuccess.onAuthenticationSuccess(request, response, authentication);

@@ -39,7 +39,7 @@
         results.setAttribute('aria-busy', 'true');
         error.hidden = true;
         try {
-            const response = await fetch(fragmentUrl, { credentials: 'same-origin', signal: controller.signal });
+            const response = await fetch(fragmentUrl, { credentials: 'same-origin', cache: 'no-store', signal: controller.signal });
             if (!response.ok) throw new Error('HTTP ' + response.status);
             const page = new DOMParser().parseFromString(await response.text(), 'text/html');
             const replacement = page.querySelector('#order-results');
@@ -59,10 +59,13 @@
             results = next;
             const canonical = new URL(response.url || url);
             canonical.searchParams.delete('fragment');
-            if (mode === 'push') history.pushState(history.state, '', canonical);
+            if (mode === 'push' || mode === 'history-page') history.pushState(history.state, '', canonical);
             else if (mode === 'replace') history.replaceState(history.state, '', canonical);
             else if (mode !== 'poll' && canonical.href !== location.href) history.replaceState(history.state, '', canonical);
-            if (mode === 'push') results.scrollIntoView({ block: 'start' });
+            if (mode === 'push' || mode === 'history-page') {
+                const target = mode === 'history-page' ? document.getElementById('customer-order-history') : results;
+                (target || results).scrollIntoView({ block: 'start' });
+            }
             submit.hidden = true;
         } catch (exception) {
             if (current !== revision || exception.name === 'AbortError' || mode === 'poll') return;
@@ -100,7 +103,7 @@
             syncFields(url);
             load(url);
         } else if (results.getAttribute('aria-busy') !== 'true') {
-            load(url, 'push');
+            load(url, link.hasAttribute('data-order-history-page') ? 'history-page' : 'push');
         }
     });
     if (form.dataset.pollOrders === 'true') {
@@ -111,6 +114,11 @@
             load(new URL(location.href), 'poll');
         }, 15000);
     }
+    window.addEventListener('pageshow', event => {
+        if (event.persisted && form.dataset.pollOrders === 'true') {
+            load(new URL(location.href), 'none');
+        }
+    });
     window.addEventListener('popstate', () => {
         const url = new URL(location.href);
         syncFields(url);

@@ -4,6 +4,7 @@ import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import sk.ukf.pizzeria.dto.CustomerOrderUpdateDto;
 import sk.ukf.pizzeria.entity.OrderStatusHistory;
 
 import java.util.List;
@@ -12,21 +13,17 @@ public interface OrderStatusHistoryRepository
         extends JpaRepository<OrderStatusHistory, Long> {
 
     @Query("""
-            SELECT COUNT(DISTINCT h.order.id) FROM OrderStatusHistory h LEFT JOIN h.changedBy actor
+            SELECT new sk.ukf.pizzeria.dto.CustomerOrderUpdateDto(h.order.id, h.id, h.orderStatus)
+            FROM OrderStatusHistory h LEFT JOIN h.changedBy actor
             WHERE h.order.customer.id = :customerId AND h.order.deletedAt IS NULL
-              AND h.id > :afterId
+              AND h.customerSeenAt IS NULL
               AND h.orderStatus <> sk.ukf.pizzeria.enums.OrderStatus.NEW
               AND (actor.id IS NULL OR actor.id <> :customerId)
+            AND h.id = (SELECT MAX(lastEvent.id) FROM OrderStatusHistory lastEvent
+                          WHERE lastEvent.order.id = h.order.id)
+            ORDER BY h.id DESC
             """)
-    long countCustomerUpdates(@Param("customerId") Long customerId, @Param("afterId") long afterId);
-
-    @Query("""
-            SELECT MAX(h.id) FROM OrderStatusHistory h LEFT JOIN h.changedBy actor
-            WHERE h.order.customer.id = :customerId AND h.order.deletedAt IS NULL
-              AND h.orderStatus <> sk.ukf.pizzeria.enums.OrderStatus.NEW
-              AND (actor.id IS NULL OR actor.id <> :customerId)
-            """)
-    Long latestCustomerUpdate(@Param("customerId") Long customerId);
+    List<CustomerOrderUpdateDto> findLatestCustomerUpdates(@Param("customerId") Long customerId);
 
     @EntityGraph(attributePaths = {
             "changedBy",

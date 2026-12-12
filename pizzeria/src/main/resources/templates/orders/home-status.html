@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div id="home-order-status" th:fragment="status" th:attr="data-status-url=@{/customer/orders/active-summary}">
+    <section class="home-tracking" th:unless="${homeActiveOrders.empty}" th:with="order=${homeActiveOrders.content[0]}">
+        <a class="home-tracking-link" th:href="@{/customer/orders/{id}(id=${order.id})}">
+            <span class="home-tracking-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="13" height="16" rx="2"/><path d="M7 8h5M7 12h5M7 16h3M16 10h3l2 3v5h-5"/></svg>
+            </span>
+            <span class="home-tracking-copy">
+                <span class="home-tracking-label">Vaša objednávka</span>
+                <strong th:switch="${order.status.name()}">
+                    <span th:case="'NEW'">Čaká na potvrdenie</span>
+                    <span th:case="'IN_PREPARATION'">Pripravujeme vašu objednávku</span>
+                    <span th:case="'READY'">Pripravená na rozvoz</span>
+                    <span th:case="'OUT_FOR_DELIVERY'">Objednávka je na ceste</span>
+                    <span th:case="*" th:text="${order.status.label}"></span>
+                </strong>
+                <span class="home-tracking-date" th:text="${order.createdAtLabel()}"></span>
+            </span>
+            <span class="home-tracking-action">Sledovať objednávku <span aria-hidden="true">›</span></span>
+        </a>
+        <a class="home-tracking-more" th:if="${homeActiveOrders.totalElements > 1}" th:href="@{/customer/orders}">
+            Všetky aktívne objednávky <span th:text="${'(' + homeActiveOrders.totalElements + ')'}"></span>
+        </a>
+    </section>
+</div>
+</body>
+</html>

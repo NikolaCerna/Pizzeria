@@ -191,7 +191,7 @@
             }
         } catch (error) {
             if (currentRevision === revision && error.name !== 'AbortError') {
-                setStatus('Predchádzajúcu pozíciu sa nepodarilo obnoviť. Ďalšie pizze môžete načítať znova.', true);
+                setStatus('Predchádzajúcu pozíciu sa nepodarilo obnoviť. Ďalšie položky môžete načítať znova.', true);
             }
         } finally {
             if (currentRevision === revision) {
@@ -205,7 +205,7 @@
         const currentRevision = invalidateRequest();
         stale = true;
         setBusy(true);
-        setStatus('Vyhľadávame pizze…');
+        setStatus('Vyhľadávame…');
         debounceTimer = setTimeout(() => refreshResults(currentRevision), delay);
     }
 
@@ -227,7 +227,7 @@
             // Do not jump the viewport to the anchor while the user is typing.
             rememberMenu(null, pageUrl);
             setStatus(batch.querySelector('.pizza-card')
-                ? 'Ponuka bola aktualizovaná.' : 'Nenašli sa žiadne pizze.');
+                ? 'Ponuka bola aktualizovaná.' : 'Nenašli sa žiadne výsledky.');
         } catch (error) {
             if (currentRevision === revision && error.name !== 'AbortError') {
                 // Do not append pages belonging to the previous filters after a failed search.
@@ -302,7 +302,7 @@
         activeRequest = controller;
         setBusy(true);
         link.setAttribute('aria-disabled', 'true');
-        setStatus('Načítavame ďalšie pizze…');
+        setStatus('Načítavame ďalšie položky…');
 
         try {
             const batch = await fetchBatch(link.dataset.fragmentUrl, controller.signal);
@@ -311,8 +311,8 @@
             }
             const hasCards = appendBatch(link, batch);
             rememberMenu();
-            setStatus(hasCards ? 'Ďalšie pizze boli načítané.'
-                : 'Ďalšie pizze už nie sú dostupné.');
+            setStatus(hasCards ? 'Ďalšie položky boli načítané.'
+                : 'Ďalšie položky už nie sú dostupné.');
         } catch (error) {
             if (currentRevision === revision && error.name !== 'AbortError') {
                 setStatus('Ponuku sa nepodarilo načítať. Skúste znova.', true);

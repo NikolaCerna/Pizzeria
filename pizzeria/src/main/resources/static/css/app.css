@@ -2495,3 +2495,602 @@ a:hover {
         order: 2;
     }
 }
+
+
+/* Shared navigation: active section and compact management menu. */
+.navigation .nav-link-custom:not(.nav-active):hover {
+    color: var(--c-text);
+    text-decoration: underline;
+    text-underline-offset: .3em;
+}
+.navigation .nav-link-custom.nav-active {
+    color: var(--c-primary);
+}
+.navigation .btn-primary.nav-active {
+    background: var(--c-primary-d);
+    border-color: var(--c-primary-d);
+}
+.nav-management {
+    position: relative;
+}
+.nav-management summary {
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+    cursor: pointer;
+    list-style: none;
+}
+.nav-management summary::-webkit-details-marker {
+    display: none;
+}
+.nav-management summary svg {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+}
+.nav-management[open] summary svg {
+    transform: rotate(180deg);
+}
+.nav-management-menu {
+    position: absolute;
+    top: calc(100% + .35rem);
+    right: 0;
+    min-width: 12rem;
+    padding: .4rem;
+    border: 1px solid var(--c-border);
+    border-radius: 16px;
+    background: var(--c-surface);
+    box-shadow: var(--shadow);
+    z-index: 25;
+}
+.nav-management-menu a {
+    display: block;
+    padding: .65rem .85rem;
+    border-radius: 10px;
+}
+.nav-management-menu a:hover,
+.nav-management-menu a.nav-active {
+    background: var(--c-bg);
+}
+@media (max-width: 640px) {
+    .nav-management-menu {
+        position: absolute;
+        right: 0;
+        min-width: min(12rem, calc(100vw - 2rem));
+        max-width: calc(100vw - 2rem);
+    }
+}
+
+/* Kitchen workspace, using the same visual language as customer and courier. */
+.chef-workspace-tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.chef-active-section {
+    margin-block: 1.5rem 2rem;
+}
+.chef-section-title {
+    font-size: 1.55rem;
+    margin-top: 1.5rem;
+}
+.chef-order-list {
+    display: grid;
+    gap: .9rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+}
+.chef-order-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: .65rem;
+    padding: 1.15rem;
+    border: 1px solid var(--c-border);
+    border-radius: 20px;
+    background: var(--c-surface);
+    box-shadow: var(--shadow);
+    transition: border-color .15s, box-shadow .15s;
+}
+.chef-order-card:hover {
+    border-color: var(--c-primary);
+    box-shadow: 0 6px 20px rgba(43, 29, 22, .1);
+}
+.chef-order-card--active {
+    background: #F3F8F1;
+    border-color: #D6E8D7;
+}
+.chef-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+.chef-order-card h3 {
+    font-size: 1.25rem;
+    margin: .25rem 0 0;
+}
+.chef-order-card .order-number {
+    color: var(--c-muted);
+    font-size: .82rem;
+    overflow-wrap: anywhere;
+    margin: 0;
+}
+.chef-card-price {
+    font-weight: 600;
+    margin: 0;
+}
+.chef-card-actions {
+    display: flex;
+    align-items: stretch;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-top: auto;
+    padding-top: .5rem;
+}
+.chef-card-actions > a {
+    flex: 1 1 9rem;
+}
+.chef-card-actions > form {
+    position: relative;
+    z-index: 2;
+    flex: 1 1 6rem;
+    margin: 0;
+}
+.chef-card-actions > form > button,
+.chef-card-actions > a {
+    width: 100%;
+    min-height: 46px;
+}
+.chef-ready-button {
+    --bs-btn-bg: var(--c-accent);
+    --bs-btn-border-color: var(--c-accent);
+    --bs-btn-hover-bg: #23532D;
+    --bs-btn-hover-border-color: #23532D;
+    --bs-btn-active-bg: #23532D;
+    --bs-btn-active-border-color: #23532D;
+    background: var(--c-accent);
+    border-color: var(--c-accent);
+}
+.chef-ready-button:hover,
+.chef-ready-button:active {
+    background: #23532D;
+    border-color: #23532D;
+}
+.chef-detail-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.15rem;
+    border: 1px solid var(--c-border);
+    border-radius: 20px;
+    background: var(--c-surface);
+    margin-bottom: 1rem;
+}
+.chef-item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 1rem;
+    padding-block: 1.1rem;
+    border-bottom: 1px solid var(--c-border);
+}
+.chef-item-quantity {
+    display: grid;
+    place-items: center;
+    min-width: 3rem;
+    min-height: 3rem;
+    padding: .35rem;
+    color: var(--c-primary-d);
+    background: #FFF0EA;
+    border-radius: 12px;
+    font-size: 1.35rem;
+    font-weight: 700;
+}
+.chef-item-copy h3 {
+    font-size: 1.3rem;
+    margin: 0 0 .3rem;
+}
+.chef-item-size {
+    font-weight: 700;
+    color: var(--c-accent);
+    margin-bottom: .75rem;
+}
+.chef-item-ingredients {
+    margin: 0;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+.chef-order-total {
+    display: flex;
+    justify-content: space-between;
+    gap: .75rem;
+    color: var(--c-muted);
+    font-size: .9rem;
+    margin-top: 1rem;
+}
+.chef-order-total strong {
+    color: var(--c-text);
+}
+@media (max-width: 480px) {
+    .chef-workspace-tabs a {
+        padding-inline: .35rem;
+        font-size: .83rem;
+    }
+    .chef-detail-status form,
+    .chef-detail-status form button {
+        width: 100%;
+    }
+}
+
+
+/* Customer order updates and a separate, quieter history. */
+.customer-order-section {
+    margin-block: 1.5rem;
+    scroll-margin-top: 10rem;
+}
+.customer-order-history {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--c-border);
+}
+.customer-order-history .order-list-card:not(.order-list-card--unread) {
+    background: var(--c-bg);
+    box-shadow: none;
+}
+.order-list-card--unread {
+    border-left: 4px solid var(--c-primary);
+}
+.order-card-status-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+.order-update-label {
+    display: inline-block;
+    font-size: .8rem;
+    font-weight: 700;
+    color: var(--c-primary-d);
+    background: #FFF0EA;
+    border-radius: 999px;
+    padding: .3rem .65rem;
+}
+
+/* Only the current navigation section uses the active red colour. */
+.navigation .nav-management summary:not(.nav-active):hover {
+    color: var(--c-text);
+}
+
+/* Management tables: one set of forms, readable cards on smaller screens. */
+.chef-management-page,
+.chef-management-page .card,
+.chef-management-page .card-body {
+    min-width: 0;
+}
+.chef-management-page .card {
+    border-color: var(--c-border);
+    border-radius: 20px;
+    background: var(--c-surface);
+}
+.chef-management-page .chef-table-shell {
+    border: 1px solid var(--c-border);
+    border-radius: 18px;
+    background: var(--c-surface);
+}
+.chef-management-table {
+    margin: 0;
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--c-text);
+    --bs-table-border-color: var(--c-border);
+}
+.chef-management-table > :not(caption) > * > * {
+    padding: .85rem 1rem;
+    overflow-wrap: anywhere;
+}
+.chef-management-table thead th {
+    color: var(--c-muted);
+    font-size: .85rem;
+    font-weight: 600;
+    background: var(--c-bg);
+}
+.chef-management-table .chef-cell-name {
+    font-weight: 700;
+}
+.chef-management-table .chef-cell-actions .btn {
+    font-size: .875rem;
+    padding: .5rem .85rem;
+}
+.chef-management-table .badge {
+    display: inline-block;
+    max-width: 100%;
+    padding: .4rem .65rem;
+    border-radius: 999px;
+    font-size: .78rem;
+    white-space: normal;
+    text-align: left;
+}
+.chef-management-table .text-bg-success {
+    background-color: #E8F1E7 !important;
+    color: var(--c-accent) !important;
+}
+.chef-management-table .text-bg-secondary {
+    background-color: #F1EAE3 !important;
+    color: var(--c-muted) !important;
+}
+.chef-management-table .text-bg-danger {
+    background-color: #FFF0EA !important;
+    color: var(--c-primary-d) !important;
+}
+.chef-management-table .text-bg-light {
+    background-color: var(--c-bg) !important;
+    color: var(--c-muted) !important;
+}
+.chef-management-page .pagination {
+    flex-wrap: wrap;
+    gap: .35rem;
+}
+.chef-management-page .pagination .page-link {
+    border-radius: 999px;
+}
+.chef-management-form .form-control,
+.chef-management-form .form-select {
+    min-width: 0;
+    max-width: 100%;
+}
+@media (max-width: 991.98px) {
+    .chef-management-page .chef-table-shell {
+        overflow: visible;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+    }
+    .chef-management-table,
+    .chef-management-table tbody {
+        display: block;
+        width: 100%;
+    }
+    .chef-management-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+    .chef-management-table tbody {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+        gap: .85rem;
+    }
+    .chef-management-table tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .65rem 1rem;
+        min-width: 0;
+        padding: 1rem;
+        border: 1px solid var(--c-border);
+        border-radius: 18px;
+        background: var(--c-surface);
+    }
+    .chef-management-table > tbody > tr > td {
+        display: block;
+        width: auto;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        box-shadow: none;
+    }
+    .chef-management-table td:not(.chef-cell-name):not(.chef-cell-actions)::before {
+        display: block;
+        content: attr(data-label);
+        color: var(--c-muted);
+        font-size: .75rem;
+        font-weight: 600;
+        margin-bottom: .2rem;
+    }
+    .chef-management-table .chef-cell-name,
+    .chef-management-table .chef-cell-wide,
+    .chef-management-table .chef-cell-actions {
+        grid-column: 1 / -1;
+    }
+    .chef-management-table .chef-cell-name {
+        font-size: 1.1rem;
+        padding-bottom: .55rem;
+        border-bottom: 1px solid var(--c-border);
+    }
+    .chef-management-table .chef-cell-actions:not(:empty) {
+        margin-top: .15rem;
+        padding-top: .65rem;
+        border-top: 1px solid var(--c-border);
+    }
+    .chef-management-table .chef-cell-actions > .d-flex {
+        display: grid !important;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 110px), 1fr));
+    }
+    .chef-management-table .chef-cell-actions form,
+    .chef-management-table .chef-cell-actions .btn {
+        width: 100%;
+        margin: 0;
+    }
+    .chef-management-table .chef-cell-actions .btn {
+        min-height: 44px;
+    }
+    .chef-variant-table tbody tr {
+        background: var(--c-bg);
+    }
+    .chef-variant-table .chef-cell-status {
+        grid-column: 1 / -1;
+    }
+    .chef-variant-table .form-check-input {
+        width: 1.3rem;
+        height: 1.3rem;
+    }
+}
+@media (max-width: 480px) {
+    .chef-management-form .card-body.p-4 {
+        padding: 1rem !important;
+    }
+    .chef-management-page > .d-flex > .btn {
+        width: 100%;
+    }
+    .chef-management-form form > .d-flex {
+        flex-wrap: wrap;
+    }
+    .chef-management-form form > .d-flex > .btn {
+        flex: 1 1 120px;
+    }
+}
+
+/* Customer tracking and current delivery: visible actions, not decorative panels. */
+.customer-order-date {
+    font-family: var(--font-body, inherit);
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin: .7rem 0 .25rem;
+}
+.customer-order-reference {
+    font-size: .82rem;
+    color: var(--c-muted);
+    margin: 0;
+}
+.order-list-card--unread {
+    border-left: 4px solid var(--c-primary);
+}
+.home-tracking {
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-left: 5px solid var(--c-accent);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 1.25rem;
+    overflow: hidden;
+}
+.home-tracking-link {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.1rem;
+    color: var(--c-text);
+    text-decoration: none;
+}
+.home-tracking-link:hover {
+    color: var(--c-text);
+    background: #F7FAF6;
+}
+.home-tracking-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+    border-radius: 50%;
+    background: #E8F1E7;
+    color: var(--c-accent);
+}
+.home-tracking-icon svg {
+    width: 25px;
+    height: 25px;
+}
+.home-tracking-copy {
+    display: grid;
+    gap: .15rem;
+    flex: 1;
+    min-width: 0;
+}
+.home-tracking-label,
+.home-tracking-date {
+    font-size: .84rem;
+    color: var(--c-muted);
+}
+.home-tracking-copy strong {
+    font-size: clamp(1.05rem, 3vw, 1.35rem);
+    line-height: 1.3;
+}
+.home-tracking-action,
+.courier-open-detail {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    border-radius: 999px;
+    padding: .8rem 1.15rem;
+    background: var(--c-primary);
+    color: #fff;
+    font-weight: 700;
+    min-height: 44px;
+}
+.home-tracking-more {
+    display: block;
+    padding: .75rem 1.1rem;
+    border-top: 1px solid var(--c-border);
+    color: var(--c-primary);
+    font-weight: 600;
+}
+.courier-active-card {
+    border: 2px solid var(--c-accent);
+    border-radius: 20px;
+    background: var(--c-surface);
+    box-shadow: var(--shadow);
+    padding: 1.15rem;
+    gap: 1rem;
+    align-items: stretch;
+}
+.courier-active-card:hover {
+    border-color: var(--c-accent);
+    background: #F7FAF6;
+}
+.courier-active-card > div {
+    flex: 1 1 180px;
+    min-width: 0;
+}
+.courier-active-kicker {
+    display: block;
+    color: var(--c-accent);
+    font-weight: 700;
+    font-size: .85rem;
+    margin-bottom: .35rem;
+}
+.courier-active-card .courier-open-detail {
+    width: 100%;
+}
+.courier-active-card:hover .courier-open-detail,
+.home-tracking-link:hover .home-tracking-action {
+    background: var(--c-primary-d);
+}
+@media (max-width: 575.98px) {
+    .home-tracking-link {
+        flex-wrap: wrap;
+        gap: .75rem;
+    }
+    .home-tracking-action {
+        width: 100%;
+    }
+}
+
+/* Delivery preview cards: address and actions are more useful than long identifiers. */
+.courier-card-address .order-date {
+    margin: .2rem 0 0;
+    overflow-wrap: anywhere;
+}
+.courier-card-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .5rem;
+    color: var(--c-muted);
+    font-size: .9rem;
+}
+.courier-map-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    gap: .25rem;
+    font-weight: 600;
+    color: var(--c-primary, #C8321E);
+}
+.courier-card .btn {
+    min-width: 0;
+}

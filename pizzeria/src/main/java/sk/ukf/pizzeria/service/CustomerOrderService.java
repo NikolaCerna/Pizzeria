@@ -24,6 +24,7 @@ import sk.ukf.pizzeria.repository.OrderStatusHistoryRepository;
 import sk.ukf.pizzeria.repository.UserRepository;
 import sk.ukf.pizzeria.security.UserPrincipal;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -70,6 +71,32 @@ public class CustomerOrderService {
     }
 
     @Transactional(readOnly = true)
+    public Page<CustomerOrderSummaryDto> getOrderSection(String search, OrderStatus status,
+                                                         String sort, int page, boolean history) {
+        Long customerId = currentCustomer().getId();
+        List<OrderStatus> statuses = history
+                ? List.of(OrderStatus.DELIVERED, OrderStatus.CANCELLED)
+                : List.of(OrderStatus.NEW, OrderStatus.IN_PREPARATION, OrderStatus.READY, OrderStatus.OUT_FOR_DELIVERY);
+        if (status != null) {
+            if (!statuses.contains(status)) return Page.empty(PageRequest.of(page, PAGE_SIZE));
+            statuses = List.of(status);
+        }
+        Sort ordering = switch (sort) {
+            case "oldest" -> Sort.by(Sort.Direction.ASC, "createdAt", "id");
+            case "price-asc" -> Sort.by(Sort.Direction.ASC, "totalPrice", "id");
+            case "price-desc" -> Sort.by(Sort.Direction.DESC, "totalPrice", "id");
+            default -> Sort.by(Sort.Direction.DESC, "createdAt", "id");
+        };
+        return orderRepository.findAllByCustomerIdAndDeletedAtIsNullAndStatusInAndOrderNumberContainingIgnoreCase(
+                customerId, statuses, search, PageRequest.of(page, PAGE_SIZE, ordering));
+    }
+
+    @Transactional(readOnly = true)
+    public Page<CustomerOrderSummaryDto> getHomeActiveOrders() {
+        return getOrderSection("", null, "newest", 0, false);
+    }
+
+    @Transactional
     public CustomerOrderDetailDto getDetail(Long id) {
         Order order = orderRepository.findByIdAndCustomerIdAndDeletedAtIsNull(id, currentCustomer().getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Objednávka sa nenašla."));
@@ -83,7 +110,13 @@ public class CustomerOrderService {
                 .map(item -> new CustomerOrderDetailDto.Item(item.getPizzaName(), item.getPizzaIngredients(),
                         item.getPizzaSizeName(), item.getPizzaPrice(), item.getQuantity(), item.getSubtotal()))
                 .toList();
-        List<CustomerOrderDetailDto.HistoryEntry> history = order.getStatusHistory().stream()
+        List<OrderStatusHistory> events = order.getStatusHistory();
+        // Acknowledge only the event actually shown, not a later concurrent change.
+        events.stream().max(java.util.Comparator.comparing(OrderStatusHistory::getId))
+                .filter(event -> event.getOrderStatus() == order.getStatus())
+                .filter(event -> event.getCustomerSeenAt() == null)
+                .ifPresent(event -> event.setCustomerSeenAt(LocalDateTime.now()));
+        List<CustomerOrderDetailDto.HistoryEntry> history = events.stream()
                 .map(entry -> new CustomerOrderDetailDto.HistoryEntry(entry.getOrderStatus(), entry.getChangedAt()))
                 .toList();
         CustomerOrderSummaryDto summary = new CustomerOrderSummaryDto(order.getId(), order.getOrderNumber(),

@@ -2,14 +2,9 @@
 <html lang="sk" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page('Pizza', ~{::main})}">
 <body>
-<main>
+<main class="chef-management-page chef-management-form">
 
-    <a class="d-inline-block mb-3"
-       th:href="@{/chef/pizzas}">
-        ← Späť na pizze
-    </a>
-
-    <p class="eyebrow">Správa ponuky</p>
+<p class="eyebrow">Správa ponuky</p>
 
     <h1 class="mb-4"
         th:text="${pizzaId == null}
@@ -246,27 +241,27 @@
                     Najprv vytvorte aktívnu veľkosť pizze.
                 </div>
 
-                <div class="table-responsive"
+                <div class="table-responsive chef-table-shell"
                      th:unless="${pizzaForm.variants.isEmpty()}">
 
-                    <table class="table align-middle">
+                    <table class="table align-middle chef-management-table chef-variant-table" role="table">
 
-                        <thead>
-                        <tr>
-                            <th>Veľkosť</th>
-                            <th>Aktívna</th>
-                            <th>Cena (€)</th>
-                            <th>Hmotnosť (g)</th>
+                        <thead role="rowgroup">
+                        <tr role="row">
+                            <th scope="col" role="columnheader">Veľkosť</th>
+                            <th scope="col" role="columnheader">Aktívna</th>
+                            <th scope="col" role="columnheader">Cena (€)</th>
+                            <th scope="col" role="columnheader">Hmotnosť (g)</th>
                         </tr>
                         </thead>
 
-                        <tbody>
+                        <tbody role="rowgroup">
 
-                        <tr th:each="variant, stat : *{variants}"
+                        <tr role="row" th:each="variant, stat : *{variants}"
                             th:with="size=${sizeOptions.get(variant.sizeId)}"
                             data-variant-row>
 
-                            <td>
+                            <td role="cell" class="chef-cell-name" data-label="Veľkosť">
 
                                 <input type="hidden"
                                        th:field="*{variants[__${stat.index}__].sizeId}">
@@ -288,11 +283,11 @@
 
                             </td>
 
-                            <td>
+                            <td role="cell" class="chef-cell-status" data-label="Aktívna">
 
                                 <input type="checkbox"
                                        class="form-check-input"
-                                       data-variant-active
+                                       data-variant-active aria-label="Aktívna veľkosť"
                                        th:field="*{variants[__${stat.index}__].active}"
                                        th:disabled="${size == null
                                            or !size.active
@@ -300,13 +295,13 @@
 
                             </td>
 
-                            <td>
+                            <td role="cell" class="chef-cell-value" data-label="Cena (€)">
 
                                 <input type="number"
                                        class="form-control"
                                        min="0.01"
                                        step="0.01"
-                                       data-variant-price
+                                       data-variant-price aria-label="Cena v eurách"
                                        th:field="*{variants[__${stat.index}__].price}"
                                        th:disabled="${size == null
                                            or !size.active
@@ -314,14 +309,14 @@
 
                             </td>
 
-                            <td>
+                            <td role="cell" class="chef-cell-value" data-label="Hmotnosť (g)">
 
                                 <input type="number"
                                        class="form-control"
                                        min="1"
                                        max="10000"
                                        step="1"
-                                       data-variant-weight
+                                       data-variant-weight aria-label="Hmotnosť v gramoch"
                                        th:field="*{variants[__${stat.index}__].weightGrams}"
                                        th:disabled="${size == null
                                            or !size.active

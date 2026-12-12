@@ -4,7 +4,7 @@
 <footer class="site-footer" th:fragment="footer">
     <div class="container footer-inner">
         <a class="footer-brand" th:href="@{/}">Pizzeria.</a>
-        <p th:unless="${courierSignedIn}">Čerstvo pripravené. S chuťou.</p>
+        <p th:unless="${courierSignedIn or chefSignedIn}">Čerstvo pripravené. S chuťou.</p>
     </div>
 </footer>
 </body>

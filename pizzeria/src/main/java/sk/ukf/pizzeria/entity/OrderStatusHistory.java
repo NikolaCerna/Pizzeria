@@ -33,6 +33,17 @@ public class OrderStatusHistory {
     @Column(name = "changed_at", nullable = false, updatable = false)
     private LocalDateTime changedAt;
 
+    @Column(name = "customer_seen_at")
+    private LocalDateTime customerSeenAt;
+
+    public LocalDateTime getCustomerSeenAt() {
+        return customerSeenAt;
+    }
+
+    public void setCustomerSeenAt(LocalDateTime customerSeenAt) {
+        this.customerSeenAt = customerSeenAt;
+    }
+
     public Long getId() {
         return id;
     }

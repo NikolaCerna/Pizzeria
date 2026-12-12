@@ -2,7 +2,7 @@
 <html lang="sk" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page('Správa tagov', ~{::main})}">
 <body>
-<main>
+<main class="chef-management-page">
 
     <p class="eyebrow">Správa ponuky</p>
 
@@ -23,26 +23,26 @@
         Zatiaľ neboli pridané žiadne tagy.
     </p>
 
-    <div class="table-responsive"
+    <div class="table-responsive chef-table-shell"
          th:unless="${tags.isEmpty()}">
 
-        <table class="table align-middle">
+        <table class="table align-middle chef-management-table chef-table--tags" role="table">
 
-            <thead>
-            <tr>
-                <th>Názov</th>
-                <th>Stav</th>
-                <th>Akcie</th>
+            <thead role="rowgroup">
+            <tr role="row">
+                <th scope="col" role="columnheader">Názov</th>
+                <th scope="col" role="columnheader">Stav</th>
+                <th scope="col" role="columnheader">Akcie</th>
             </tr>
             </thead>
 
-            <tbody>
+            <tbody role="rowgroup">
 
-            <tr th:each="tag : ${tags}">
+            <tr role="row" th:each="tag : ${tags}">
 
-                <td th:text="${tag.name}"></td>
+                <td role="cell" class="chef-cell-name" data-label="Názov" th:text="${tag.name}"></td>
 
-                <td>
+                <td role="cell" class="chef-cell-status" data-label="Stav">
                     <span class="badge text-bg-success"
                           th:if="${tag.active and tag.deletedAt == null}">
                         Aktívny
@@ -54,7 +54,7 @@
                     </span>
                 </td>
 
-                <td>
+                <td role="cell" class="chef-cell-actions" data-label="Akcie">
                     <div class="d-flex flex-wrap gap-2">
 
                         <a class="btn btn-outline-primary btn-sm"

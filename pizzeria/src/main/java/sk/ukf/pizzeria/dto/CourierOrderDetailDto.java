@@ -10,12 +10,16 @@ public record CourierOrderDetailDto(CourierOrderSummaryDto summary, String recip
                                     String phone, String phoneLink, String address,
                                     String apartment, String deliveryNote, String mapUrl,
                                     List<Item> items) {
+    public boolean preview() {
+        return summary.status() == OrderStatus.READY;
+    }
+
     public boolean active() {
         return summary.status() == OrderStatus.OUT_FOR_DELIVERY;
     }
 
     public boolean cashDue() {
-        return active() && summary.paymentMethod() == PaymentMethod.CASH && summary.paidAt() == null;
+        return (preview() || active()) && summary.paymentMethod() == PaymentMethod.CASH && summary.paidAt() == null;
     }
 
     public boolean unpaidCard() {

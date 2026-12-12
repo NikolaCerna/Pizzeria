@@ -24,8 +24,6 @@ import sk.ukf.pizzeria.repository.OrderStatusHistoryRepository;
 import sk.ukf.pizzeria.repository.UserRepository;
 import sk.ukf.pizzeria.security.UserPrincipal;
 
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -64,18 +62,29 @@ public class CourierOrderService {
 
     @Transactional(readOnly = true)
     public CourierOrderDetailDto getDetail(Long id) {
-        Order order = orderRepository.findByIdAndCourierIdAndDeletedAtIsNull(id, currentCourier().getId())
-                .filter(o -> o.getStatus() == OrderStatus.OUT_FOR_DELIVERY || o.getStatus() == OrderStatus.DELIVERED)
+        User courier = currentCourier();
+        Order order = orderRepository.findById(id)
+                .filter(o -> o.getDeletedAt() == null)
                 .orElseThrow(() -> new ResourceNotFoundException("Rozvoz sa nenašiel."));
+        boolean preview = isClaimable(order);
+        boolean ownDelivery = order.getCourier() != null
+                && courier.getId().equals(order.getCourier().getId())
+                && (order.getStatus() == OrderStatus.OUT_FOR_DELIVERY
+                || order.getStatus() == OrderStatus.DELIVERED);
+        if (!preview && !ownDelivery) {
+            throw new ResourceNotFoundException("Rozvoz sa nenašiel.");
+        }
+
         OrderAddress address = order.getAddress();
         String addressText = address == null ? "Adresa nie je evidovaná" : address.getStreet() + " "
                 + address.getHouseNumber() + ", " + address.getPostalCode() + " "
                 + address.getCity() + ", " + address.getCountry();
-        String mapUrl = address == null ? null : "https://www.google.com/maps/dir/?api=1&destination="
-                + URLEncoder.encode(addressText, StandardCharsets.UTF_8);
-        String phoneLink = order.getPhone().replaceAll("[^0-9+]", "");
-        if (!phoneLink.matches("\\+?[0-9]+")) {
-            phoneLink = null;
+        String phoneLink = null;
+        if (ownDelivery && order.getPhone() != null) {
+            String normalizedPhone = order.getPhone().replaceAll("[^0-9+]", "");
+            if (normalizedPhone.matches("\\+?[0-9]+")) {
+                phoneLink = normalizedPhone;
+            }
         }
         List<CourierOrderDetailDto.Item> items = orderItemRepository.findAllByOrderIdOrderByIdAsc(id)
                 .stream().map(item -> new CourierOrderDetailDto.Item(item.getPizzaName(),
@@ -84,10 +93,21 @@ public class CourierOrderService {
                 order.getCreatedAt(), order.getStatus(), order.getTotalPrice(),
                 address == null ? null : address.getCity(),
                 address == null ? null : address.getStreet(),
-                address == null ? null : address.getHouseNumber(), order.getPaymentMethod(), order.getPaidAt());
-        return new CourierOrderDetailDto(summary, order.getRecipientName(), order.getPhone(), phoneLink,
-                addressText, address == null ? null : address.getApartment(),
-                address == null ? null : address.getDeliveryNote(), mapUrl, items);
+                address == null ? null : address.getHouseNumber(), order.getPaymentMethod(), order.getPaidAt(),
+                address == null ? null : address.getPostalCode(), address == null ? null : address.getCountry(),
+                items.stream().mapToLong(CourierOrderDetailDto.Item::quantity).sum());
+        // Never put contact information or private delivery instructions in the preview DTO.
+        return new CourierOrderDetailDto(summary, ownDelivery ? order.getRecipientName() : null,
+                ownDelivery ? order.getPhone() : null, phoneLink, addressText,
+                ownDelivery && address != null ? address.getApartment() : null,
+                ownDelivery && address != null ? address.getDeliveryNote() : null, summary.mapUrl(), items);
+    }
+
+    private boolean isClaimable(Order order) {
+        return order.getDeletedAt() == null && order.getStatus() == OrderStatus.READY
+                && order.getCourier() == null && order.getAddress() != null
+                && order.getAddress().getCity() != null
+                && (order.getPaymentMethod() != PaymentMethod.CARD || order.isPaid());
     }
 
     @Transactional
@@ -95,9 +115,7 @@ public class CourierOrderService {
         User courier = currentCourier();
         Order order = orderRepository.findOrderForUpdate(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Rozvoz sa nenašiel."));
-        if (order.getStatus() != OrderStatus.READY || order.getCourier() != null
-                || order.getAddress() == null
-                || (order.getPaymentMethod() == PaymentMethod.CARD && !order.isPaid())) {
+        if (!isClaimable(order)) {
             return false;
         }
         order.setCourier(courier);

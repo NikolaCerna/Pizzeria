@@ -83,8 +83,13 @@ public class ChefOrderController {
         model.addAttribute("search", term);
         model.addAttribute("sort", selectedSort);
 
+        if (selectedTab.equals("new")) {
+            model.addAttribute("activeOrders", chefOrderService.getOrders(
+                    "preparation", "", "oldest", 0));
+        }
+
         return fragment
-                ? "chef/orders/fragments :: results"
+                ? "chef/orders/fragments :: refresh"
                 : "chef/orders/index";
     }
 

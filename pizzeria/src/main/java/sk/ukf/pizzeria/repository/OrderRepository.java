@@ -22,6 +22,9 @@ public interface OrderRepository
     Page<CustomerOrderSummaryDto> findAllByCustomerIdAndDeletedAtIsNullAndStatusAndOrderNumberContainingIgnoreCase(
             Long customerId, OrderStatus status, String orderNumber, Pageable pageable);
 
+    Page<CustomerOrderSummaryDto> findAllByCustomerIdAndDeletedAtIsNullAndStatusInAndOrderNumberContainingIgnoreCase(
+            Long customerId, Collection<OrderStatus> statuses, String orderNumber, Pageable pageable);
+
     // Default ordering is evaluated by the database before pagination.
     @Query(value = """
             SELECT new sk.ukf.pizzeria.dto.CustomerOrderSummaryDto(
@@ -56,18 +59,28 @@ public interface OrderRepository
     @Query(value = """
             SELECT new sk.ukf.pizzeria.dto.CourierOrderSummaryDto(
                 o.id, o.orderNumber, o.createdAt, o.status, o.totalPrice,
-                a.city, a.street, a.houseNumber, o.paymentMethod, o.paidAt)
-            FROM Order o LEFT JOIN o.address a LEFT JOIN o.courier c
+                a.city, a.street, a.houseNumber, o.paymentMethod, o.paidAt,
+                a.postalCode, a.country, SUM(i.quantity))
+            FROM Order o LEFT JOIN o.address a LEFT JOIN o.courier c LEFT JOIN o.items i
             WHERE o.deletedAt IS NULL AND o.status = :status
               AND ((:courierId IS NULL AND c.id IS NULL) OR c.id = :courierId)
+              AND (:courierId IS NOT NULL OR (a.city IS NOT NULL
+                   AND (o.paymentMethod <> sk.ukf.pizzeria.enums.PaymentMethod.CARD OR o.paidAt IS NOT NULL)))
               AND (:search = '' OR LOCATE(LOWER(:search), LOWER(o.orderNumber)) > 0
-                   OR LOCATE(LOWER(:search), LOWER(a.city)) > 0)
+                   OR LOCATE(LOWER(:search), LOWER(a.city)) > 0
+                   OR LOCATE(LOWER(:search), LOWER(a.street)) > 0)
+            GROUP BY o.id, o.orderNumber, o.createdAt, o.status, o.totalPrice,
+                     a.city, a.street, a.houseNumber, o.paymentMethod, o.paidAt,
+                     a.postalCode, a.country
             """, countQuery = """
             SELECT COUNT(o) FROM Order o LEFT JOIN o.address a LEFT JOIN o.courier c
             WHERE o.deletedAt IS NULL AND o.status = :status
               AND ((:courierId IS NULL AND c.id IS NULL) OR c.id = :courierId)
+              AND (:courierId IS NOT NULL OR (a.city IS NOT NULL
+                   AND (o.paymentMethod <> sk.ukf.pizzeria.enums.PaymentMethod.CARD OR o.paidAt IS NOT NULL)))
               AND (:search = '' OR LOCATE(LOWER(:search), LOWER(o.orderNumber)) > 0
-                   OR LOCATE(LOWER(:search), LOWER(a.city)) > 0)
+                   OR LOCATE(LOWER(:search), LOWER(a.city)) > 0
+                   OR LOCATE(LOWER(:search), LOWER(a.street)) > 0)
             """)
     Page<CourierOrderSummaryDto> findCourierOrders(@Param("status") OrderStatus status,
                                                    @Param("courierId") Long courierId,

@@ -6,6 +6,24 @@ document.querySelectorAll('[data-dismiss-parent]').forEach((button) => {
     });
 });
 
+// Successful actions are transient; errors stay until dismissed.
+document.querySelectorAll('.flash-success').forEach((flash) => {
+    let timer;
+    function schedule() {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+            if (!flash.matches(':hover') && !flash.contains(document.activeElement)) {
+                flash.remove();
+            }
+        }, 6000);
+    }
+    flash.addEventListener('mouseenter', () => clearTimeout(timer));
+    flash.addEventListener('mouseleave', schedule);
+    flash.addEventListener('focusin', () => clearTimeout(timer));
+    flash.addEventListener('focusout', schedule);
+    schedule();
+});
+
 const confirmDialog = document.querySelector('dialog.confirm-dialog');
 if (confirmDialog) {
     const title = confirmDialog.querySelector('#confirm-dialog-title');
@@ -74,3 +92,28 @@ document.addEventListener('error', (event) => {
 
 // A broken image may have finished loading before the deferred script started.
 initializePizzaImageFallbacks(document);
+
+// Native details keeps the management menu usable without JavaScript.
+const managementMenu = document.querySelector('.nav-management');
+if (managementMenu) {
+    const popup = managementMenu.querySelector('.nav-management-menu');
+    function positionMenu() {
+        if (!managementMenu.open || !popup) return;
+        popup.style.transform = '';
+        const rect = popup.getBoundingClientRect();
+        const adjustment = rect.left < 12 ? 12 - rect.left
+            : Math.min(0, window.innerWidth - 12 - rect.right);
+        if (adjustment) popup.style.transform = `translateX(${adjustment}px)`;
+    }
+    managementMenu.addEventListener('toggle', positionMenu);
+    window.addEventListener('resize', positionMenu);
+    document.addEventListener('click', event => {
+        if (!managementMenu.contains(event.target)) managementMenu.open = false;
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && managementMenu.open) {
+            managementMenu.open = false;
+            managementMenu.querySelector('summary').focus();
+        }
+    });
+}
