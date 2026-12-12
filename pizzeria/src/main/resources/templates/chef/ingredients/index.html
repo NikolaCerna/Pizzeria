@@ -79,7 +79,10 @@
                               th:if="${ingredient.active
                                   and ingredient.deletedAt == null}"
                               th:action="@{/chef/ingredients/{id}/deactivate(
-                                  id=${ingredient.id})}">
+                                  id=${ingredient.id})}"
+                              data-confirm-submit data-confirm-title="Vyradiť ingredienciu?"
+                              data-confirm-description="Naozaj chcete vyradiť túto položku?"
+                              data-confirm-button="Vyradiť">
 
                             <button type="submit"
                                     class="btn btn-outline-danger btn-sm">
@@ -91,7 +94,10 @@
                               th:unless="${ingredient.active
                                   and ingredient.deletedAt == null}"
                               th:action="@{/chef/ingredients/{id}/restore(
-                                  id=${ingredient.id})}">
+                                  id=${ingredient.id})}"
+                              data-confirm-submit data-confirm-title="Obnoviť ingredienciu?"
+                              data-confirm-description="Naozaj chcete obnoviť túto položku?"
+                              data-confirm-button="Obnoviť">
 
                             <button type="submit"
                                     class="btn btn-outline-success btn-sm">
@@ -108,6 +114,7 @@
         </table>
     </div>
 
+    <div th:replace="~{fragments/confirm-dialog :: dialog('chef-change-dialog')}"></div>
 </main>
 </body>
 </html>

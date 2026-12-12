@@ -21,7 +21,8 @@ public class RegistrationForm {
     private String phone;
 
     @NotBlank(message = "Zadajte e-mail.")
-    @Email(message = "Zadajte platnú e-mailovú adresu.")
+    @Email(regexp = ".+@[^@\\s.]+(?:\\.[^@\\s.]+)+",
+            message = "Zadajte platnú e-mailovú adresu, napr. meno@domena.sk.")
     @Size(max = 255, message = "E-mail môže mať najviac 255 znakov.")
     private String email;
 

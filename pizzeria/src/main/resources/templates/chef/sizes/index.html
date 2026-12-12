@@ -68,7 +68,10 @@
 
                         <form method="post"
                               th:if="${size.active and size.deletedAt == null}"
-                              th:action="@{/chef/sizes/{id}/deactivate(id=${size.id})}">
+                              th:action="@{/chef/sizes/{id}/deactivate(id=${size.id})}"
+                              data-confirm-submit data-confirm-title="Vyradiť veľkosť?"
+                              data-confirm-description="Naozaj chcete vyradiť túto položku?"
+                              data-confirm-button="Vyradiť">
 
                             <button type="submit"
                                     class="btn btn-outline-danger btn-sm">
@@ -79,7 +82,10 @@
 
                         <form method="post"
                               th:unless="${size.active and size.deletedAt == null}"
-                              th:action="@{/chef/sizes/{id}/restore(id=${size.id})}">
+                              th:action="@{/chef/sizes/{id}/restore(id=${size.id})}"
+                              data-confirm-submit data-confirm-title="Obnoviť veľkosť?"
+                              data-confirm-description="Naozaj chcete obnoviť túto položku?"
+                              data-confirm-button="Obnoviť">
 
                             <button type="submit"
                                     class="btn btn-outline-success btn-sm">
@@ -100,6 +106,7 @@
 
     </div>
 
+    <div th:replace="~{fragments/confirm-dialog :: dialog('chef-change-dialog')}"></div>
 </main>
 </body>
 </html>
