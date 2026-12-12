@@ -74,6 +74,13 @@ public class SecurityConfig {
                         .usernameParameter("email")
                         .passwordParameter("password")
                         .successHandler((request, response, authentication) -> {
+                            if (authentication.getAuthorities().stream()
+                                    .anyMatch(a -> "ROLE_COURIER".equals(a.getAuthority()))) {
+                                requestCache.removeRequest(request, response);
+                                new SimpleUrlAuthenticationSuccessHandler("/courier/orders")
+                                        .onAuthenticationSuccess(request, response, authentication);
+                                return;
+                            }
                             String slug = validPizzaSlug(request.getParameter("pizza"));
                             if (slug == null) {
                                 defaultLoginSuccess.onAuthenticationSuccess(request, response, authentication);

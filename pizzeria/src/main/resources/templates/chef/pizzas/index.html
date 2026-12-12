@@ -179,7 +179,7 @@
                     </div>
 
                     <div class="text-danger small mt-1"
-                         th:unless="${pizza.unavailableIngredientsiseEmpty()}">
+                         th:unless="${#lists.isEmpty(pizza.unavailableIngredients)}">
 
                         Chýba:
 

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="refresh">
+    <div th:replace="~{courier/fragments :: active}"></div>
+    <div th:replace="~{courier/fragments :: results}"></div>
+</div>
+<section id="courier-active" th:fragment="active" th:if="${selectedStatus == 'READY'}"
+         class="courier-active-section">
+    <div class="courier-section-heading">
+        <h2>Moje rozvozy</h2>
+        <span class="courier-section-count" th:text="${activeOrders.totalElements}"></span>
+    </div>
+    <p class="courier-no-active" th:if="${activeOrders.empty}">Momentálne nemáte aktívny rozvoz.</p>
+    <div class="courier-active-list" th:unless="${activeOrders.empty}">
+        <a class="courier-active-card" th:each="order : ${activeOrders.content}"
+           th:href="@{/courier/orders/{id}(id=${order.id})}">
+            <div>
+                <span class="order-meta-label">Na rozvoze</span>
+                <strong th:text="${order.addressLabel()}"></strong>
+                <span class="order-date" th:text="${order.orderNumber}"></span>
+            </div>
+            <span class="courier-open-detail">Detail rozvozu <span aria-hidden="true">›</span></span>
+        </a>
+    </div>
+    <a class="btn btn-outline-primary" th:if="${activeOrders.totalPages > 1}"
+       th:href="@{/courier/orders(status='OUT_FOR_DELIVERY')}">Všetky moje rozvozy</a>
+</section>
+<div id="order-results" th:fragment="results" aria-busy="false">
+    <p class="order-results-count" role="status" th:text="${'Počet objednávok: ' + orders.totalElements}"></p>
+    <section class="order-empty" th:if="${orders.empty}">
+        <h2 th:if="${!#strings.isEmpty(search)}">Nenašli sa žiadne objednávky</h2>
+        <h2 th:if="${#strings.isEmpty(search) and selectedStatus == 'READY'}">Žiadne objednávky na prevzatie</h2>
+        <h2 th:if="${#strings.isEmpty(search) and selectedStatus == 'OUT_FOR_DELIVERY'}">Momentálne nemáte rozvoz</h2>
+        <h2 th:if="${#strings.isEmpty(search) and selectedStatus == 'DELIVERED'}">Zatiaľ nemáte doručené objednávky</h2>
+        <a th:if="${!#strings.isEmpty(search)}" class="btn btn-primary" data-order-reset
+           th:href="@{/courier/orders(status=${selectedStatus})}">Zrušiť filtre</a>
+    </section>
+    <div class="courier-list" th:unless="${orders.empty}">
+        <article class="courier-card" th:each="order : ${orders.content}">
+            <div class="courier-card-top">
+                <span class="order-status" th:classappend="${'order-status--' + #strings.toLowerCase(order.status.name())}"
+                      th:text="${order.status.label}"></span>
+                <span class="order-date" th:text="${order.createdAtLabel()}"></span>
+            </div>
+            <h2 th:text="${order.city != null ? order.city : 'Mesto nie je evidované'}"></h2>
+            <p class="order-number" th:text="${order.orderNumber}"></p>
+            <div class="courier-card-payment">
+                <div>
+                    <p class="order-meta-label">Celková cena</p>
+                    <strong th:text="${#numbers.formatDecimal(order.totalPrice, 1, 2, 'COMMA') + ' €'}"></strong>
+                </div>
+                <div>
+                    <p class="order-meta-label" th:text="${order.paymentMethod.label()}"></p>
+                    <span class="order-payment-state" th:classappend="${order.paidAt != null ? 'order-payment-state--paid' : ''}"
+                          th:text="${order.paymentStateLabel()}"></span>
+                </div>
+            </div>
+            <p class="courier-payment-note" th:if="${selectedStatus == 'READY' and !order.claimable()}">
+                Objednávku nemožno prevziať. Chýba doručovacia adresa alebo úhrada kartou.
+            </p>
+            <form th:if="${selectedStatus == 'READY' and order.claimable()}" method="post"
+                  th:action="@{/courier/orders/{id}/claim(id=${order.id})}"
+                  data-confirm-submit data-confirm-title="Prevziať rozvoz?"
+                  data-confirm-description="Naozaj chcete prevziať túto objednávku na doručenie?"
+                  data-confirm-button="Prevziať rozvoz">
+                <button class="btn btn-primary w-100" type="submit">Prevziať rozvoz</button>
+            </form>
+            <a th:unless="${selectedStatus == 'READY'}" class="btn btn-outline-primary w-100"
+               th:href="@{/courier/orders/{id}(id=${order.id})}">Detail rozvozu</a>
+        </article>
+    </div>
+    <nav class="order-pagination" aria-label="Stránkovanie rozvozov" th:if="${orders.totalPages > 1}">
+        <a class="btn btn-outline-primary" th:if="${orders.hasPrevious()}"
+           th:href="@{/courier/orders(status=${selectedStatus},search=${search},sort=${sort},page=${orders.number - 1})}">
+            <span aria-hidden="true">‹</span> Predchádzajúca
+        </a>
+        <span th:text="${'Strana ' + (orders.number + 1) + ' z ' + orders.totalPages}"></span>
+        <a class="btn btn-outline-primary" th:if="${orders.hasNext()}"
+           th:href="@{/courier/orders(status=${selectedStatus},search=${search},sort=${sort},page=${orders.number + 1})}">
+            Ďalšia <span aria-hidden="true">›</span>
+        </a>
+    </nav>
+</div>
+</body>
+</html>

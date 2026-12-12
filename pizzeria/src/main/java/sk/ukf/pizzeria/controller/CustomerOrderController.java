@@ -1,6 +1,8 @@
 package sk.ukf.pizzeria.controller;
 
+import jakarta.servlet.http.HttpSession;
 import org.springframework.data.domain.Page;
+import sk.ukf.pizzeria.service.OrderNotificationService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,8 +23,11 @@ public class CustomerOrderController {
 
     private final CustomerOrderService orderService;
 
-    public CustomerOrderController(CustomerOrderService orderService) {
+    private final OrderNotificationService notifications;
+
+    public CustomerOrderController(CustomerOrderService orderService, OrderNotificationService notifications) {
         this.orderService = orderService;
+        this.notifications = notifications;
     }
 
     @GetMapping
@@ -31,7 +36,8 @@ public class CustomerOrderController {
                        @RequestParam(defaultValue = "priority") String sort,
                        @RequestParam(defaultValue = "0") int page,
                        @RequestParam(defaultValue = "false") boolean fragment,
-                       Model model, RedirectAttributes redirectAttributes) {
+                       Model model, RedirectAttributes redirectAttributes, HttpSession session) {
+        long seenThrough = fragment ? 0L : notifications.latestCustomerUpdate();
         String term = search.strip();
         if (term.length() > 45) {
             term = term.substring(0, 45);
@@ -58,6 +64,12 @@ public class CustomerOrderController {
         model.addAttribute("selectedStatus", status == null ? "" : status.name());
         model.addAttribute("statuses", OrderStatus.values());
         model.addAttribute("sort", selectedSort);
+        if (!fragment) {
+            Object previous = session.getAttribute(NavigationAdvice.SEEN_ORDER_UPDATE);
+            long seen = Math.max(seenThrough, previous instanceof Long id ? id : 0L);
+            session.setAttribute(NavigationAdvice.SEEN_ORDER_UPDATE, seen);
+            model.addAttribute("orderNavCount", notifications.customerUpdates(seen));
+        }
         return fragment ? "orders/fragments :: results" : "orders/index";
     }
 

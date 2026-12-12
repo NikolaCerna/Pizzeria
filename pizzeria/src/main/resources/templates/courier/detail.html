@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page('Detail rozvozu', ~{::main})}">
+<body>
+<main class="orders-page order-detail-page courier-page" th:with="summary=${delivery.summary}">
+    <p class="eyebrow">Kuriér</p>
+    <h1>Detail rozvozu</h1>
+    <p class="order-number" th:text="${summary.orderNumber}"></p>
+    <div th:replace="~{fragments/flash :: messages}"></div>
+    <section class="courier-state">
+        <div>
+            <p class="order-meta-label">Aktuálny stav</p>
+            <h2 th:text="${summary.status.label}"></h2>
+        </div>
+        <span class="order-status" th:classappend="${'order-status--' + #strings.toLowerCase(summary.status.name())}"
+              th:text="${delivery.active() ? 'Aktívny rozvoz' : 'Hotovo'}"></span>
+    </section>
+    <div class="courier-detail-grid">
+        <div class="order-detail-column">
+            <section class="order-panel courier-address-panel">
+                <h2 class="order-section-heading">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                    Doručenie
+                </h2>
+                <div class="order-delivery-address">
+                    <p class="order-meta-label">Adresa doručenia</p>
+                    <p class="courier-address" th:text="${delivery.address}"></p>
+                    <p class="order-address-extra" th:if="${delivery.apartment != null and !#strings.isEmpty(delivery.apartment)}"
+                       th:text="${'Byt / poschodie: ' + delivery.apartment}"></p>
+                </div>
+                <dl class="order-contact order-contact-group">
+                    <div><dt>Príjemca</dt><dd th:text="${delivery.recipientName}"></dd></div>
+                    <div><dt>Telefón</dt><dd th:text="${delivery.phone}"></dd></div>
+                </dl>
+                <div class="order-delivery-note" th:if="${delivery.deliveryNote != null and !#strings.isEmpty(delivery.deliveryNote)}">
+                    <p class="order-meta-label">Poznámka pre kuriéra</p>
+                    <p th:text="${delivery.deliveryNote}"></p>
+                </div>
+                <div class="courier-contact-actions" th:if="${delivery.active()}">
+                    <a class="btn btn-primary" th:if="${delivery.mapUrl != null}" th:href="${delivery.mapUrl}"
+                       target="_blank" rel="noopener noreferrer">Otvoriť navigáciu</a>
+                    <a class="btn btn-outline-primary" th:if="${delivery.phoneLink != null}"
+                       th:href="${'tel:' + delivery.phoneLink}">Zavolať zákazníkovi</a>
+                </div>
+            </section>
+            <section class="order-panel courier-items-panel">
+                <h2>Obsah objednávky</h2>
+                <div class="order-detail-item" th:each="item : ${delivery.items}">
+                    <span class="order-item-quantity" th:text="${item.quantity + '×'}"></span>
+                    <div class="order-item-copy">
+                        <h3 th:text="${item.pizzaName}"></h3>
+                        <p class="order-item-size" th:text="${item.sizeName}"></p>
+                    </div>
+                    <strong th:text="${#numbers.formatDecimal(item.subtotal, 1, 2, 'COMMA') + ' €'}"></strong>
+                </div>
+            </section>
+        </div>
+        <div class="order-detail-column courier-payment-column">
+            <section class="order-panel courier-payment-panel">
+                <h2>Platba</h2>
+                <p class="order-meta-label" th:text="${delivery.cashDue() ? 'Suma na prevzatie' : 'Celková cena'}"></p>
+                <strong class="courier-payment-total" th:text="${#numbers.formatDecimal(summary.totalPrice, 1, 2, 'COMMA') + ' €'}"></strong>
+                <p class="order-payment-method" th:text="${summary.paymentMethod.label()}"></p>
+                <span class="order-payment-state" th:classappend="${summary.paidAt != null ? 'order-payment-state--paid' : ''}"
+                      th:text="${summary.paymentStateLabel()}"></span>
+                <p class="courier-payment-note" th:if="${delivery.active() and delivery.cashDue()}">Potvrdením doručenia potvrdzujete aj prijatie hotovosti.</p>
+                <p class="courier-payment-note" th:if="${delivery.active() and !delivery.cashDue() and summary.paidAt != null}">Platba je už evidovaná. Od zákazníka nič nevyberajte.</p>
+                <p class="courier-payment-note" th:if="${delivery.active() and delivery.unpaidCard()}">Pri tejto staršej kartovej objednávke nie je evidovaná úhrada. Doručenie zatiaľ nemožno potvrdiť.</p>
+                <form class="courier-deliver-form" th:if="${delivery.active() and !delivery.unpaidCard()}" method="post"
+                      th:action="@{/courier/orders/{id}/deliver(id=${summary.id})}"
+                      data-confirm-submit data-confirm-title="Potvrdiť doručenie?"
+                      th:attr="data-confirm-description=${delivery.cashDue() ? 'Potvrďte, že zákazník prevzal objednávku a zaplatil celú sumu v hotovosti.' : 'Potvrďte, že zákazník prevzal objednávku.'}"
+                      data-confirm-button="Potvrdiť doručenie">
+                    <button class="btn btn-primary w-100" type="submit"
+                            th:text="${delivery.cashDue() ? 'Potvrdiť úhradu a doručenie' : 'Potvrdiť doručenie'}"></button>
+                </form>
+            </section>
+        </div>
+    </div>
+    <div th:if="${delivery.active() and !delivery.unpaidCard()}">
+        <div th:replace="~{fragments/confirm-dialog :: dialog('courier-delivery-dialog')}"></div>
+    </div>
+</main>
+</body>
+</html>

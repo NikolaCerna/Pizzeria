@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page('Rozvoz', ~{::main})}">
+<body>
+<main class="orders-page courier-page">
+    <p class="eyebrow">Kuriér</p>
+    <h1>Rozvoz objednávok</h1>
+    <div th:replace="~{fragments/flash :: messages}"></div>
+    <nav class="courier-tabs courier-workspace-tabs" aria-label="Prehľady rozvozu">
+        <a th:href="@{/courier/orders}" th:classappend="${selectedStatus != 'DELIVERED' ? 'is-selected' : ''}"
+           th:attr="aria-current=${selectedStatus != 'DELIVERED' ? 'page' : null}">Aktuálne rozvozy</a>
+        <a th:href="@{/courier/orders(status='DELIVERED')}" th:classappend="${selectedStatus == 'DELIVERED' ? 'is-selected' : ''}"
+           th:attr="aria-current=${selectedStatus == 'DELIVERED' ? 'page' : null}">Doručené</a>
+    </nav>
+    <div th:replace="~{courier/fragments :: active}"></div>
+    <h2 class="courier-section-title" th:if="${selectedStatus == 'READY'}">Na prevzatie</h2>
+    <h2 class="courier-section-title" th:if="${selectedStatus == 'OUT_FOR_DELIVERY'}">Všetky moje rozvozy</h2>
+    <form id="order-filters" data-poll-orders="true" class="courier-filters" method="get" th:action="@{/courier/orders}"
+          th:attr="data-default-status=${selectedStatus}">
+        <input type="hidden" name="status" th:value="${selectedStatus}">
+        <div>
+            <label class="form-label" for="courier-search">Vyhľadávanie</label>
+            <input id="courier-search" class="form-control" type="search" name="search"
+                   maxlength="45" th:value="${search}" placeholder="Číslo objednávky alebo mesto">
+        </div>
+        <div>
+            <label class="form-label" for="courier-sort">Zoradiť</label>
+            <select id="courier-sort" class="form-select" name="sort">
+                <option value="priority" th:selected="${sort == 'priority'}">Odporúčané poradie</option>
+                <option value="oldest" th:selected="${sort == 'oldest'}">Najstaršie</option>
+                <option value="newest" th:selected="${sort == 'newest'}">Najnovšie</option>
+            </select>
+        </div>
+        <div class="order-filter-actions">
+            <button id="order-filter-submit" class="btn btn-primary" type="submit">Filtrovať</button>
+            <a class="btn btn-primary" data-order-reset th:href="@{/courier/orders(status=${selectedStatus})}">Zrušiť filtre</a>
+        </div>
+    </form>
+    <p id="order-filter-error" class="notice error" role="alert" hidden></p>
+    <div th:replace="~{courier/fragments :: results}"></div>
+    <div th:replace="~{fragments/confirm-dialog :: dialog('courier-claim-dialog')}"></div>
+    <script th:src="@{/js/customer-orders.js}" defer></script>
+</main>
+</body>
+</html>

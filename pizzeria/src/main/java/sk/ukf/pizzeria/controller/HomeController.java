@@ -1,6 +1,7 @@
 package sk.ukf.pizzeria.controller;
 
 import org.springframework.stereotype.Controller;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.data.domain.Page;
 import sk.ukf.pizzeria.dto.PizzaDto;
 import org.springframework.ui.Model;
@@ -23,8 +24,11 @@ public class HomeController {
             @RequestParam(required = false) Long tagId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "name-asc") String sort,
-            Model model
+            Model model, HttpServletRequest request
     ) {
+        if (request.isUserInRole("COURIER")) {
+            return "redirect:/courier/orders";
+        }
         Page<PizzaDto> pizzas = pizzaService.getMenu(search, tagId, page, sort);
         model.addAttribute("pizzas", pizzas);
         if (pizzas.isEmpty() && pizzas.getNumber() == 0) {

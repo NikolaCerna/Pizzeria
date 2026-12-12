@@ -13,16 +13,17 @@ if (confirmDialog) {
     const confirmButton = confirmDialog.querySelector('.confirm-dialog__confirm');
     let pendingForm = null;
 
-    document.querySelectorAll('form[data-confirm-submit]').forEach((form) => {
-        form.addEventListener('submit', (event) => {
-            event.preventDefault();
-            pendingForm = form;
-            title.textContent = form.dataset.confirmTitle || 'Naozaj pokračovať?';
-            description.textContent = form.dataset.confirmDescription || 'Táto akcia sa vykoná po potvrdení.';
-            confirmButton.textContent = form.dataset.confirmButton || 'Potvrdiť';
-            confirmDialog.returnValue = 'cancel';
-            confirmDialog.showModal();
-        });
+    document.addEventListener('submit', (event) => {
+        const form = event.target;
+        if (!(form instanceof HTMLFormElement) || !form.matches('[data-confirm-submit]')) return;
+        event.preventDefault();
+        if (confirmDialog.open) return;
+        pendingForm = form;
+        title.textContent = form.dataset.confirmTitle || 'Naozaj pokračovať?';
+        description.textContent = form.dataset.confirmDescription || 'Táto akcia sa vykoná po potvrdení.';
+        confirmButton.textContent = form.dataset.confirmButton || 'Potvrdiť';
+        confirmDialog.returnValue = 'cancel';
+        confirmDialog.showModal();
     });
 
     confirmDialog.addEventListener('close', () => {
