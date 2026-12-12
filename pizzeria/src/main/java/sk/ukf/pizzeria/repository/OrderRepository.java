@@ -9,6 +9,7 @@ import sk.ukf.pizzeria.dto.CustomerOrderSummaryDto;
 import sk.ukf.pizzeria.entity.Order;
 import sk.ukf.pizzeria.enums.OrderStatus;
 
+import java.util.Collection;
 import java.util.Optional;
 
 public interface OrderRepository
@@ -97,4 +98,25 @@ public interface OrderRepository
     long countByStatusAndCookIsNullAndDeletedAtIsNull(
             OrderStatus status
     );
+
+    Page<Order> findAllByStatusAndCookIsNullAndDeletedAtIsNullAndOrderNumberContainingIgnoreCase(
+            OrderStatus status,
+            String orderNumber,
+            Pageable pageable
+    );
+
+    Page<Order> findAllByCookIdAndStatusInAndDeletedAtIsNullAndOrderNumberContainingIgnoreCase(
+            Long cookId,
+            Collection<OrderStatus> statuses,
+            String orderNumber,
+            Pageable pageable
+    );
+
+    @Query(value = """
+        SELECT * FROM `order`
+        WHERE id = :id
+        AND deleted_at IS NULL
+        FOR UPDATE
+        """, nativeQuery = true)
+    Optional<Order> findChefOrderForUpdate(@Param("id") Long id);
 }

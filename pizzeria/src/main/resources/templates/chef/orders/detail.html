@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page('Detail objednávky', ~{::main})}">
+<body>
+<main>
+
+    <a class="d-inline-block mb-3"
+       th:href="@{/chef/orders(tab=${order.canAccept ? 'new' : (order.canFinish ? 'preparation' : 'history')})}">
+        ← Späť na objednávky
+    </a>
+
+    <div th:replace="~{fragments/flash :: messages}"></div>
+
+    <p class="eyebrow">Kuchyňa</p>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+        <div>
+
+            <h1 th:text="${'Objednávka ' + order.summary.orderNumber}">
+            </h1>
+
+            <p class="text-muted mb-0"
+               th:text="${order.summary.createdAtLabel()}">
+            </p>
+
+        </div>
+
+        <span class="badge text-bg-light fs-6"
+              th:text="${order.summary.status.label}">
+        </span>
+
+    </div>
+
+    <!-- POLOZKY OBJEDNAVKY -->
+
+    <div class="card mb-4">
+
+        <div class="card-body p-4">
+
+            <h2 class="h4 mb-4">
+                Pizze na prípravu
+            </h2>
+
+            <div class="border-bottom pb-3 mb-3"
+                 th:each="item : ${order.items}">
+
+                <div class="d-flex justify-content-between align-items-start gap-3">
+
+                    <div>
+
+                        <h3 class="h5"
+                            th:text="${item.pizzaName}">
+                        </h3>
+
+                        <p class="fw-medium"
+                           th:text="${'Veľkosť: ' + item.pizzaSizeName}">
+                        </p>
+
+                    </div>
+
+                    <span class="badge text-bg-dark fs-5"
+                          th:text="${item.quantity + ' ×'}">
+                    </span>
+
+                </div>
+
+                <p class="small text-muted mb-1">
+                    Ingrediencie
+                </p>
+
+                <p class="mb-0"
+                   th:text="${item.pizzaIngredients}">
+                </p>
+
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <strong>Celková cena</strong>
+
+                <strong th:text="${#numbers.formatDecimal(order.summary.totalPrice, 1, 2, 'COMMA') + ' €'}">
+                </strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- AKCIE KUCHARA -->
+
+    <div class="d-flex flex-wrap gap-2 mb-4">
+
+        <form method="post"
+              th:if="${order.canAccept}"
+              th:action="@{/chef/orders/{id}/accept(id=${order.summary.id})}">
+
+            <button type="submit"
+                    class="btn btn-primary btn-lg">
+                Prevziať objednávku
+            </button>
+
+        </form>
+
+        <form method="post"
+              th:if="${order.canFinish}"
+              th:action="@{/chef/orders/{id}/finish(id=${order.summary.id})}">
+
+            <button type="submit"
+                    class="btn btn-success btn-lg">
+                Označiť ako pripravenú
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- HISTORIA STAVOV -->
+
+    <div class="card mb-4">
+
+        <div class="card-body p-4">
+
+            <h2 class="h4 mb-3">
+                História objednávky
+            </h2>
+
+            <div class="table-responsive">
+
+                <table class="table align-middle">
+
+                    <thead>
+                    <tr>
+                        <th>Stav</th>
+                        <th>Dátum a čas</th>
+                        <th>Zmenil</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    <tr th:each="entry : ${order.history}">
+
+                        <td th:text="${entry.status.label}"></td>
+
+                        <td th:text="${entry.changedAt}"></td>
+
+                        <td th:text="${entry.changedBy}"></td>
+
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+</body>
+</html>
