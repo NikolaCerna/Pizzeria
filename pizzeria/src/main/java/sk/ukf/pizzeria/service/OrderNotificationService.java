@@ -5,6 +5,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import sk.ukf.pizzeria.enums.OrderStatus;
 import sk.ukf.pizzeria.repository.OrderRepository;
 import sk.ukf.pizzeria.repository.OrderStatusHistoryRepository;
 import sk.ukf.pizzeria.security.UserPrincipal;
@@ -44,5 +45,13 @@ public class OrderNotificationService {
             throw new AccessDeniedException("Prístup bol zamietnutý.");
         }
         return principal.getId();
+    }
+
+    @PreAuthorize("hasRole('CHEF')")
+    @Transactional(readOnly = true)
+    public long availableKitchenOrders() {
+        return orders.countByStatusAndCookIsNullAndDeletedAtIsNull(
+                OrderStatus.NEW
+        );
     }
 }

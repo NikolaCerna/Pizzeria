@@ -35,10 +35,20 @@
                       th:hidden="${orderNavCount == 0}" th:text="${orderNavCount}"
                       aria-live="polite" aria-label="Objednávky s novým stavom">0</span>
             </a>
-            <a class="nav-link-custom"
+            <a class="nav-link-custom cart-nav-link"
                th:if="${chefSignedIn}"
                th:href="@{/chef/orders}">
+
                 Objednávky
+
+                <span class="cart-nav-count"
+                      data-order-nav-count
+                      th:attr="data-count-url=@{/profile/navigation-counts}"
+                      th:hidden="${orderNavCount == 0}"
+                      th:text="${orderNavCount}"
+                      aria-live="polite"
+                      aria-label="Nové objednávky na prevzatie">0</span>
+
             </a>
             <a class="nav-link-custom"
                th:if="${chefSignedIn}"

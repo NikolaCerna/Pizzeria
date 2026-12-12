@@ -23,14 +23,28 @@ public class NavigationAdvice {
 
     @ModelAttribute("orderNavCount")
     public long orderNavCount(HttpServletRequest request) {
+
         if (request.isUserInRole("CUSTOMER")) {
+
             HttpSession session = request.getSession(false);
-            Object seen = session == null ? null : session.getAttribute(SEEN_ORDER_UPDATE);
-            return notifications.customerUpdates(seen instanceof Long id ? id : 0L);
+
+            Object seen = session == null
+                    ? null
+                    : session.getAttribute(SEEN_ORDER_UPDATE);
+
+            return notifications.customerUpdates(
+                    seen instanceof Long id ? id : 0L
+            );
         }
+
         if (request.isUserInRole("COURIER")) {
             return notifications.availableDeliveries();
         }
+
+        if (request.isUserInRole("CHEF")) {
+            return notifications.availableKitchenOrders();
+        }
+
         return 0L;
     }
 

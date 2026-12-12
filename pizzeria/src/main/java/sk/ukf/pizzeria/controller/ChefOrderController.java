@@ -24,7 +24,9 @@ public class ChefOrderController {
             @RequestParam(defaultValue = "") String search,
             @RequestParam(required = false) String sort,
             @RequestParam(defaultValue = "0") int page,
-            Model model
+            @RequestParam(defaultValue = "false") boolean fragment,
+            Model model,
+            RedirectAttributes redirect
     ) {
 
         String selectedTab = switch (tab) {
@@ -42,21 +44,48 @@ public class ChefOrderController {
                     ? "newest" : "oldest";
         };
 
-        model.addAttribute(
-                "orders",
-                chefOrderService.getOrders(
-                        selectedTab,
-                        search,
-                        selectedSort,
-                        page
-                )
+        String term = search.trim();
+
+        if (term.length() > 45) {
+            term = term.substring(0, 45);
+        }
+
+        int requestedPage = Math.max(0, Math.min(page, 100000));
+
+        var orders = chefOrderService.getOrders(
+                selectedTab,
+                term,
+                selectedSort,
+                requestedPage
         );
 
+        int lastPage = Math.max(0, orders.getTotalPages() - 1);
+
+        if (page != requestedPage || requestedPage > lastPage) {
+
+            redirect.addAttribute("tab", selectedTab);
+            redirect.addAttribute("search", term);
+            redirect.addAttribute("sort", selectedSort);
+            redirect.addAttribute(
+                    "page",
+                    Math.min(requestedPage, lastPage)
+            );
+
+            if (fragment) {
+                redirect.addAttribute("fragment", true);
+            }
+
+            return "redirect:/chef/orders";
+        }
+
+        model.addAttribute("orders", orders);
         model.addAttribute("tab", selectedTab);
-        model.addAttribute("search", search);
+        model.addAttribute("search", term);
         model.addAttribute("sort", selectedSort);
 
-        return "chef/orders/index";
+        return fragment
+                ? "chef/orders/fragments :: results"
+                : "chef/orders/index";
     }
 
     @GetMapping("/{id}")
