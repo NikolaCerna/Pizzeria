@@ -64,7 +64,10 @@
 
                         <form method="post"
                               th:if="${tag.active and tag.deletedAt == null}"
-                              th:action="@{/chef/tags/{id}/deactivate(id=${tag.id})}">
+                              th:action="@{/chef/tags/{id}/deactivate(id=${tag.id})}"
+                              data-confirm-submit data-confirm-title="Vyradiť tag?"
+                              data-confirm-description="Naozaj chcete vyradiť túto položku?"
+                              data-confirm-button="Vyradiť">
 
                             <button type="submit"
                                     class="btn btn-outline-danger btn-sm">
@@ -74,7 +77,10 @@
 
                         <form method="post"
                               th:unless="${tag.active and tag.deletedAt == null}"
-                              th:action="@{/chef/tags/{id}/restore(id=${tag.id})}">
+                              th:action="@{/chef/tags/{id}/restore(id=${tag.id})}"
+                              data-confirm-submit data-confirm-title="Obnoviť tag?"
+                              data-confirm-description="Naozaj chcete obnoviť túto položku?"
+                              data-confirm-button="Obnoviť">
 
                             <button type="submit"
                                     class="btn btn-outline-success btn-sm">
@@ -91,6 +97,7 @@
         </table>
     </div>
 
+    <div th:replace="~{fragments/confirm-dialog :: dialog('chef-change-dialog')}"></div>
 </main>
 </body>
 </html>

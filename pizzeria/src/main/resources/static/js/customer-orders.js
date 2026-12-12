@@ -24,7 +24,7 @@
 
     function syncFields(url) {
         form.elements.search.value = url.searchParams.get('search') || '';
-        form.elements.status.value = url.searchParams.get('status') || '';
+        form.elements.status.value = url.searchParams.get('status') || form.dataset.defaultStatus || '';
         form.elements.sort.value = url.searchParams.get('sort') || 'priority';
         if (!form.elements.sort.value) form.elements.sort.value = 'priority';
         window.refreshPizzeriaSelects?.(form);
@@ -45,6 +45,15 @@
             const replacement = page.querySelector('#order-results');
             if (!replacement) throw new Error('Missing order results');
             if (current !== revision) return;
+            if (document.querySelector('dialog[open]')) return;
+            if (mode === 'poll' && (form.contains(document.activeElement) ||
+                    results.contains(document.activeElement) || document.querySelector('#courier-active')?.contains(document.activeElement))) return;
+            const active = document.getElementById('courier-active');
+            const activeReplacement = page.querySelector('#courier-active');
+            if (active && activeReplacement && active.innerHTML !== activeReplacement.innerHTML) {
+                active.replaceWith(document.importNode(activeReplacement, true));
+            }
+            if (mode === 'poll' && results.innerHTML === replacement.innerHTML) return;
             const next = document.importNode(replacement, true);
             results.replaceWith(next);
             results = next;
@@ -52,11 +61,11 @@
             canonical.searchParams.delete('fragment');
             if (mode === 'push') history.pushState(history.state, '', canonical);
             else if (mode === 'replace') history.replaceState(history.state, '', canonical);
-            else if (canonical.href !== location.href) history.replaceState(history.state, '', canonical);
+            else if (mode !== 'poll' && canonical.href !== location.href) history.replaceState(history.state, '', canonical);
             if (mode === 'push') results.scrollIntoView({ block: 'start' });
             submit.hidden = true;
         } catch (exception) {
-            if (current !== revision || exception.name === 'AbortError') return;
+            if (current !== revision || exception.name === 'AbortError' || mode === 'poll') return;
             error.textContent = 'Objednávky sa nepodarilo aktualizovať. Skúste to znova.';
             error.hidden = false;
             submit.hidden = false;
@@ -94,6 +103,14 @@
             load(url, 'push');
         }
     });
+    if (form.dataset.pollOrders === 'true') {
+        setInterval(() => {
+            if (document.hidden || request || results.getAttribute('aria-busy') === 'true' ||
+                document.querySelector('dialog[open]') || form.contains(document.activeElement) ||
+                results.contains(document.activeElement) || document.querySelector('#courier-active')?.contains(document.activeElement)) return;
+            load(new URL(location.href), 'poll');
+        }, 15000);
+    }
     window.addEventListener('popstate', () => {
         const url = new URL(location.href);
         syncFields(url);
