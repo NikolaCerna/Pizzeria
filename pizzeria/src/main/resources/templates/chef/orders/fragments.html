@@ -1,143 +1,68 @@
 <!DOCTYPE html>
 <html lang="sk" xmlns:th="http://www.thymeleaf.org">
 <body>
-
-<div id="chef-order-results"
-     th:fragment="results"
-     aria-busy="false">
-
-    <p class="text-muted"
-       role="status"
-       th:text="${'Počet objednávok: ' + orders.totalElements}">
-    </p>
-
-    <div class="alert alert-info"
-         th:if="${orders.isEmpty()}">
-
-        <span th:if="${tab == 'new'}">
-            Momentálne nemáte žiadne nové objednávky.
-        </span>
-
-        <span th:if="${tab == 'preparation'}">
-            Nemáte žiadne rozpracované objednávky.
-        </span>
-
-        <span th:if="${tab == 'history'}">
-            Neboli nájdené žiadne dokončené objednávky.
-        </span>
-
-    </div>
-
-    <div class="row g-3" th:unless="${orders.isEmpty()}">
-
-        <div class="col-12 col-md-6 col-xl-4"
-             th:each="order : ${orders.content}">
-
-            <article class="card h-100">
-
-                <div class="card-body d-flex flex-column">
-
-                    <div class="d-flex justify-content-between align-items-start gap-2">
-
-                        <h2 class="h5"
-                            th:text="${order.orderNumber}">
-                        </h2>
-
-                        <span class="badge"
-                              th:classappend="${order.status.name() == 'NEW'} ? 'text-bg-danger' : 'text-bg-success'"
-                              th:text="${order.status.label}">
-                        </span>
-
-                    </div>
-
-                    <p class="small text-muted"
-                       th:text="${order.createdAtLabel()}">
-                    </p>
-
-                    <p class="fw-bold"
-                       th:text="${#numbers.formatDecimal(order.totalPrice, 1, 2, 'COMMA') + ' €'}">
-                    </p>
-
-                    <div class="d-flex flex-wrap gap-2 mt-auto">
-
-                        <a class="btn btn-outline-primary"
-                           th:href="@{/chef/orders/{id}(id=${order.id})}">
-                            Detail
-                        </a>
-
-                        <form method="post"
-                              th:if="${tab == 'new'}"
-                              th:action="@{/chef/orders/{id}/accept(id=${order.id})}">
-
-                            <button type="submit"
-                                    class="btn btn-primary">
-                                Prevziať
-                            </button>
-
-                        </form>
-
-                        <form method="post"
-                              th:if="${tab == 'preparation'}"
-                              th:action="@{/chef/orders/{id}/finish(id=${order.id})}">
-
-                            <button type="submit"
-                                    class="btn btn-success">
-                                Hotovo
-                            </button>
-
-                        </form>
-
-                    </div>
-
-                </div>
-
-            </article>
-
-        </div>
-
-    </div>
-
-    <nav th:if="${orders.totalPages > 1}"
-         aria-label="Stránkovanie objednávok">
-
-        <ul class="pagination justify-content-center mt-4">
-
-            <li class="page-item"
-                th:if="${orders.hasPrevious()}">
-
-                <a class="page-link"
-                   th:href="@{/chef/orders(tab=${tab},search=${search},sort=${sort},page=${orders.number - 1})}">
-                    Predchádzajúca
-                </a>
-
-            </li>
-
-            <li class="page-item"
-                th:each="pageNumber : ${#numbers.sequence(0, orders.totalPages - 1)}"
-                th:classappend="${pageNumber == orders.number} ? 'active' : ''">
-
-                <a class="page-link"
-                   th:text="${pageNumber + 1}"
-                   th:href="@{/chef/orders(tab=${tab},search=${search},sort=${sort},page=${pageNumber})}">
-                </a>
-
-            </li>
-
-            <li class="page-item"
-                th:if="${orders.hasNext()}">
-
-                <a class="page-link"
-                   th:href="@{/chef/orders(tab=${tab},search=${search},sort=${sort},page=${orders.number + 1})}">
-                    Ďalšia
-                </a>
-
-            </li>
-
-        </ul>
-
-    </nav>
-
+<div th:fragment="refresh">
+    <div th:replace="~{chef/orders/fragments :: active}"></div>
+    <div th:replace="~{chef/orders/fragments :: results}"></div>
 </div>
-
+<section id="chef-active" th:fragment="active" th:if="${tab == 'new'}" class="chef-active-section">
+    <div class="courier-section-heading">
+        <h2>V príprave</h2>
+        <span class="courier-section-count" th:text="${activeOrders.totalElements}"></span>
+    </div>
+    <p class="courier-no-active" th:if="${activeOrders.empty}">Momentálne nemáte rozpracované objednávky.</p>
+    <div th:replace="~{chef/orders/fragments :: cards(${activeOrders}, 'preparation')}"></div>
+    <a class="btn btn-outline-primary mt-3" th:if="${activeOrders.totalPages > 1}"
+       th:href="@{/chef/orders(tab='preparation')}">Všetky rozpracované objednávky</a>
+</section>
+<div id="chef-order-results" th:fragment="results" aria-busy="false">
+    <p class="order-results-count" role="status" th:text="${'Počet objednávok: ' + orders.totalElements}"></p>
+    <section class="order-empty" th:if="${orders.empty}">
+        <h2 th:if="${!#strings.isEmpty(search)}">Nenašli sa žiadne objednávky</h2>
+        <h2 th:if="${#strings.isEmpty(search) and tab == 'new'}">Žiadne nové objednávky</h2>
+        <h2 th:if="${#strings.isEmpty(search) and tab == 'preparation'}">Žiadne rozpracované objednávky</h2>
+        <h2 th:if="${#strings.isEmpty(search) and tab == 'history'}">Zatiaľ nemáte dokončené objednávky</h2>
+    </section>
+    <div th:replace="~{chef/orders/fragments :: cards(${orders}, ${tab})}"></div>
+    <nav class="order-pagination" aria-label="Stránkovanie objednávok" th:if="${orders.totalPages > 1}">
+        <a class="btn btn-outline-primary" data-chef-page th:if="${orders.hasPrevious()}"
+           th:href="@{/chef/orders(tab=${tab},search=${search},sort=${sort},page=${orders.number - 1})}">
+            <span aria-hidden="true">‹</span> Predchádzajúca
+        </a>
+        <span th:text="${'Strana ' + (orders.number + 1) + ' z ' + orders.totalPages}"></span>
+        <a class="btn btn-outline-primary" data-chef-page th:if="${orders.hasNext()}"
+           th:href="@{/chef/orders(tab=${tab},search=${search},sort=${sort},page=${orders.number + 1})}">
+            Ďalšia <span aria-hidden="true">›</span>
+        </a>
+    </nav>
+</div>
+<div th:fragment="cards(orderPage, cardTab)" class="chef-order-list" th:unless="${orderPage.empty}">
+    <article class="chef-order-card" th:each="order : ${orderPage.content}"
+             th:classappend="${cardTab == 'preparation'} ? 'chef-order-card--active' : ''">
+        <div class="chef-card-top">
+            <span class="order-status" th:classappend="${'order-status--' + #strings.toLowerCase(order.status.name())}"
+                  th:text="${order.status.label}"></span>
+            <span class="order-date" th:text="${order.createdAtLabel()}"></span>
+        </div>
+        <h3>Objednávka</h3>
+        <p class="order-number" th:text="${order.orderNumber}"></p>
+        <p class="chef-card-price" th:text="${#numbers.formatDecimal(order.totalPrice, 1, 2, 'COMMA') + ' €'}"></p>
+        <div class="chef-card-actions">
+            <a class="btn btn-outline-primary stretched-link" th:href="@{/chef/orders/{id}(id=${order.id})}">Detail objednávky</a>
+            <form method="post" th:if="${cardTab == 'new'}" th:action="@{/chef/orders/{id}/accept(id=${order.id})}"
+                  data-confirm-submit data-confirm-title="Prevziať objednávku?"
+                  data-confirm-description="Objednávka bude priradená vám a jej stav sa zmení na V príprave."
+                  data-confirm-button="Prevziať">
+                <button class="btn btn-primary" type="submit">Prevziať</button>
+            </form>
+            <form method="post" th:if="${cardTab == 'preparation'}" th:action="@{/chef/orders/{id}/finish(id=${order.id})}"
+                  data-confirm-submit data-confirm-title="Dokončiť prípravu?"
+                  data-confirm-description="Objednávka bude označená ako pripravená na rozvoz."
+                  data-confirm-button="Potvrdiť">
+                <button class="btn btn-primary chef-ready-button" type="submit">Hotovo</button>
+            </form>
+        </div>
+    </article>
+</div>
 </body>
 </html>

@@ -2,45 +2,55 @@
 <html lang="sk" xmlns:th="http://www.thymeleaf.org">
 <body>
 <div id="order-results" th:fragment="results" aria-busy="false">
-    <p class="order-results-count" role="status" th:text="|Počet objednávok: ${orders.totalElements}|"></p>
-    <section class="order-empty" th:if="${orders.empty}">
-        <div th:replace="~{fragments/brand-mark :: mark}"></div>
-        <h2 th:text="${#strings.isEmpty(search) and #strings.isEmpty(selectedStatus) ? 'Zatiaľ nemáte objednávky' : 'Nenašli sa žiadne objednávky'}"></h2>
-        <p class="intro" th:text="${#strings.isEmpty(search) and #strings.isEmpty(selectedStatus) ? 'Vyberte si niečo dobré z našej ponuky.' : 'Skúste zmeniť číslo objednávky alebo stav.'}"></p>
-        <a class="btn btn-primary" th:if="${#strings.isEmpty(search) and #strings.isEmpty(selectedStatus)}"
-           th:href="@{/#menu}">Prezrieť ponuku</a>
-        <a class="btn btn-primary" data-order-reset th:unless="${#strings.isEmpty(search) and #strings.isEmpty(selectedStatus)}"
-           th:href="@{/customer/orders}">Zrušiť filtre</a>
+    <section class="customer-order-section" th:if="${showActiveOrders}">
+        <div class="courier-section-heading">
+            <h2>Aktívne objednávky</h2>
+            <span class="courier-section-count" th:text="${orders.totalElements}"></span>
+        </div>
+        <p class="courier-no-active" th:if="${orders.empty}">Žiadne aktívne objednávky.</p>
+        <div th:replace="~{orders/fragments :: cards(${orders})}"></div>
+        <nav class="order-pagination" aria-label="Stránkovanie aktívnych objednávok" th:if="${orders.totalPages > 1}">
+            <a class="btn btn-outline-primary" th:if="${orders.hasPrevious()}"
+               th:href="@{/customer/orders(search=${search},status=${selectedStatus},sort=${sort},page=${orders.number - 1},historyPage=${historyOrders.number})}">‹ Predchádzajúca</a>
+            <span th:text="${'Strana ' + (orders.number + 1) + ' z ' + orders.totalPages}"></span>
+            <a class="btn btn-outline-primary" th:if="${orders.hasNext()}"
+               th:href="@{/customer/orders(search=${search},status=${selectedStatus},sort=${sort},page=${orders.number + 1},historyPage=${historyOrders.number})}">Ďalšia ›</a>
+        </nav>
     </section>
-
-    <div class="order-list" th:unless="${orders.empty}">
-        <article class="order-list-card" th:each="order : ${orders.content}">
-            <div class="order-list-main">
-                <span class="order-status" th:classappend="|order-status--${#strings.toLowerCase(order.status.name())}|"
-                      th:text="${order.status.label}">Nová</span>
-                <h2>Objednávka</h2>
-                <p class="order-number" th:text="${order.orderNumber}"></p>
-                <p class="order-date" th:text="${order.createdAtLabel()}"></p>
+    <section id="customer-order-history" class="customer-order-section customer-order-history" th:if="${showHistoryOrders}">
+        <div class="courier-section-heading">
+            <h2>História objednávok</h2>
+            <span class="courier-section-count" th:text="${historyOrders.totalElements}"></span>
+        </div>
+        <p class="courier-no-active" th:if="${historyOrders.empty}">Žiadne doručené ani zrušené objednávky.</p>
+        <div th:replace="~{orders/fragments :: cards(${historyOrders})}"></div>
+        <nav class="order-pagination" aria-label="Stránkovanie histórie" th:if="${historyOrders.totalPages > 1}">
+            <a class="btn btn-outline-primary" data-order-history-page th:if="${historyOrders.hasPrevious()}"
+               th:href="@{/customer/orders(search=${search},status=${selectedStatus},sort=${sort},page=${orders.number},historyPage=${historyOrders.number - 1})}">‹ Predchádzajúca</a>
+            <span th:text="${'Strana ' + (historyOrders.number + 1) + ' z ' + historyOrders.totalPages}"></span>
+            <a class="btn btn-outline-primary" data-order-history-page th:if="${historyOrders.hasNext()}"
+               th:href="@{/customer/orders(search=${search},status=${selectedStatus},sort=${sort},page=${orders.number},historyPage=${historyOrders.number + 1})}">Ďalšia ›</a>
+        </nav>
+    </section>
+</div>
+<div class="order-list" th:fragment="cards(orderPage)" th:unless="${orderPage.empty}">
+    <article class="order-list-card" th:each="order : ${orderPage.content}"
+             th:classappend="${unreadOrderIds.contains(order.id) ? 'order-list-card--unread' : ''}">
+        <div class="order-list-main">
+            <div class="order-card-status-row">
+                <span class="order-status" th:classappend="${'order-status--' + #strings.toLowerCase(order.status.name())}"
+                      th:text="${order.status.label}"></span>
+                <span class="order-update-label" th:if="${unreadOrderIds.contains(order.id)}">Nový stav</span>
             </div>
-            <div class="order-list-action">
-                <strong class="order-price" th:text="|${#numbers.formatDecimal(order.totalPrice, 1, 2, 'COMMA')} €|"></strong>
-                <a class="btn btn-outline-primary stretched-link"
-                   th:href="@{/customer/orders/{id}(id=${order.id})}">Detail objednávky</a>
-            </div>
-        </article>
-    </div>
-
-    <nav class="order-pagination" aria-label="Stránkovanie objednávok" th:if="${orders.totalPages > 1}">
-        <a class="btn btn-outline-primary" th:if="${orders.hasPrevious()}"
-           th:href="@{/customer/orders(search=${search},status=${selectedStatus},sort=${sort},page=${orders.number - 1})}">
-            <span aria-hidden="true">‹</span> Predchádzajúca
-        </a>
-        <span th:text="|Strana ${orders.number + 1} z ${orders.totalPages}|"></span>
-        <a class="btn btn-outline-primary" th:if="${orders.hasNext()}"
-           th:href="@{/customer/orders(search=${search},status=${selectedStatus},sort=${sort},page=${orders.number + 1})}">
-            Ďalšia <span aria-hidden="true">›</span>
-        </a>
-    </nav>
+            <h3 class="customer-order-date" th:text="${order.createdAtLabel()}"></h3>
+            <p class="order-number customer-order-reference" th:text="${order.orderNumber}"></p>
+        </div>
+        <div class="order-list-action">
+            <strong class="order-price" th:text="${#numbers.formatDecimal(order.totalPrice, 1, 2, 'COMMA') + ' €'}"></strong>
+            <a class="btn btn-outline-primary stretched-link"
+               th:href="@{/customer/orders/{id}(id=${order.id})}">Detail objednávky</a>
+        </div>
+    </article>
 </div>
 </body>
 </html>

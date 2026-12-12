@@ -2,133 +2,46 @@
 <html lang="sk" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page('Objednávky kuchára', ~{::main})}">
 <body>
-<main>
-
+<main class="orders-page chef-workspace">
     <p class="eyebrow">Kuchyňa</p>
-
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-
-        <h1 class="mb-0">Objednávky</h1>
-
-        <small class="text-muted"
-               id="chef-refresh-status"
-               hidden>
-            Automatická aktualizácia
-        </small>
-
-    </div>
-
+    <h1>Objednávky</h1>
     <div th:replace="~{fragments/flash :: messages}"></div>
-
-    <div class="d-flex flex-wrap gap-2 mb-4">
-
-        <a class="btn"
-           th:classappend="${tab == 'new'} ? 'btn-primary' : 'btn-outline-primary'"
-           th:href="@{/chef/orders(tab='new')}">
-            Nové objednávky
-        </a>
-
-        <a class="btn"
-           th:classappend="${tab == 'preparation'} ? 'btn-primary' : 'btn-outline-primary'"
-           th:href="@{/chef/orders(tab='preparation')}">
-            V príprave
-        </a>
-
-        <a class="btn"
-           th:classappend="${tab == 'history'} ? 'btn-primary' : 'btn-outline-primary'"
-           th:href="@{/chef/orders(tab='history')}">
-            História
-        </a>
-
-    </div>
-
-    <div class="card mb-4">
-
-        <div class="card-body">
-
-            <form method="get"
-                  id="chef-order-filters"
-                  th:action="@{/chef/orders}"
-                  class="row g-3 align-items-end">
-
-                <input type="hidden"
-                       name="tab"
-                       th:value="${tab}">
-
-                <div class="col-md-6">
-
-                    <label class="form-label" for="search">
-                        Číslo objednávky
-                    </label>
-
-                    <input type="search"
-                           class="form-control"
-                           id="search"
-                           name="search"
-                           maxlength="45"
-                           th:value="${search}"
-                           placeholder="Vyhľadať objednávku...">
-
-                </div>
-
-                <div class="col-md-6">
-
-                    <label class="form-label" for="sort">
-                        Zoradenie
-                    </label>
-
-                    <select class="form-select"
-                            id="sort"
-                            name="sort">
-
-                        <option value="oldest"
-                                th:selected="${sort == 'oldest'}">
-                            Najstaršie
-                        </option>
-
-                        <option value="newest"
-                                th:selected="${sort == 'newest'}">
-                            Najnovšie
-                        </option>
-
-                        <option value="price-asc"
-                                th:selected="${sort == 'price-asc'}">
-                            Cena vzostupne
-                        </option>
-
-                        <option value="price-desc"
-                                th:selected="${sort == 'price-desc'}">
-                            Cena zostupne
-                        </option>
-
-                    </select>
-
-                </div>
-
-                <div class="col-12 d-flex gap-2">
-
-                    <button class="btn btn-primary"
-                            type="submit">
-                        Vyhľadať
-                    </button>
-
-                    <a class="btn btn-outline-primary"
-                       th:href="@{/chef/orders(tab=${tab})}">
-                        Zrušiť filtre
-                    </a>
-
-                </div>
-
-            </form>
-
+    <nav class="courier-tabs chef-workspace-tabs" aria-label="Prehľady kuchyne">
+        <a th:href="@{/chef/orders}" th:classappend="${tab == 'new'} ? 'is-selected' : ''"
+           th:attr="aria-current=${tab == 'new' ? 'page' : null}">Aktuálne</a>
+        <a th:href="@{/chef/orders(tab='preparation')}" th:classappend="${tab == 'preparation'} ? 'is-selected' : ''"
+           th:attr="aria-current=${tab == 'preparation' ? 'page' : null}">V príprave</a>
+        <a th:href="@{/chef/orders(tab='history')}" th:classappend="${tab == 'history'} ? 'is-selected' : ''"
+           th:attr="aria-current=${tab == 'history' ? 'page' : null}">História</a>
+    </nav>
+    <div th:replace="~{chef/orders/fragments :: active}"></div>
+    <h2 class="chef-section-title" th:text="${tab == 'new' ? 'Nové objednávky na prevzatie' : (tab == 'preparation' ? 'Moje rozpracované objednávky' : 'História objednávok')}"></h2>
+    <form method="get" id="chef-order-filters" th:action="@{/chef/orders}" class="courier-filters chef-filters"
+          th:attr="data-default-sort=${tab == 'history' ? 'newest' : 'oldest'}">
+        <input type="hidden" name="tab" th:value="${tab}">
+        <div>
+            <label class="form-label" for="search">Číslo objednávky</label>
+            <input type="search" class="form-control" id="search" name="search" maxlength="45"
+                   th:value="${search}" placeholder="Vyhľadať objednávku">
         </div>
-
-    </div>
-
+        <div>
+            <label class="form-label" for="sort">Zoradiť</label>
+            <select class="form-select" id="sort" name="sort">
+                <option value="oldest" th:selected="${sort == 'oldest'}">Najstaršie</option>
+                <option value="newest" th:selected="${sort == 'newest'}">Najnovšie</option>
+                <option value="price-asc" th:selected="${sort == 'price-asc'}">Cena vzostupne</option>
+                <option value="price-desc" th:selected="${sort == 'price-desc'}">Cena zostupne</option>
+            </select>
+        </div>
+        <div class="order-filter-actions">
+            <button id="chef-filter-submit" class="btn btn-primary" type="submit">Vyhľadať</button>
+            <a class="btn btn-primary" data-chef-reset th:href="@{/chef/orders(tab=${tab})}">Zrušiť filtre</a>
+        </div>
+    </form>
+    <p id="chef-filter-error" class="notice error" role="alert" hidden></p>
     <div th:replace="~{chef/orders/fragments :: results}"></div>
-
+    <div th:replace="~{fragments/confirm-dialog :: dialog('chef-order-dialog')}"></div>
     <script th:src="@{/js/chef-orders.js}" defer></script>
-
 </main>
 </body>
 </html>

@@ -8,14 +8,18 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import sk.ukf.pizzeria.service.PizzaService;
+import sk.ukf.pizzeria.service.CustomerOrderService;
 
 @Controller
 public class HomeController {
 
     private final PizzaService pizzaService;
 
-    public HomeController(PizzaService pizzaService) {
+    private final CustomerOrderService customerOrders;
+
+    public HomeController(PizzaService pizzaService, CustomerOrderService customerOrders) {
         this.pizzaService = pizzaService;
+        this.customerOrders = customerOrders;
     }
 
     @GetMapping("/")
@@ -28,6 +32,12 @@ public class HomeController {
     ) {
         if (request.isUserInRole("COURIER")) {
             return "redirect:/courier/orders";
+        }
+        if (request.isUserInRole("CHEF")) {
+            return "redirect:/chef/orders";
+        }
+        if (request.isUserInRole("CUSTOMER")) {
+            model.addAttribute("homeActiveOrders", customerOrders.getHomeActiveOrders());
         }
         Page<PizzaDto> pizzas = pizzaService.getMenu(search, tagId, page, sort);
         model.addAttribute("pizzas", pizzas);

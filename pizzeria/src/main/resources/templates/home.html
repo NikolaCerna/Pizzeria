@@ -7,6 +7,11 @@
 <body>
 <main>
 
+    <div th:if="${customerSignedIn}">
+        <div th:replace="~{orders/home-status :: status}"></div>
+        <script th:src="@{/js/home-order-status.js}" defer></script>
+    </div>
+
     <section class="home-hero">
         <div class="hero-copy">
             <p class="eyebrow">Vitajte v našej pizzerii</p>

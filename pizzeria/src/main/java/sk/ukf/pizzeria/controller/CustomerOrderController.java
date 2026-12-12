@@ -1,8 +1,6 @@
 package sk.ukf.pizzeria.controller;
 
-import jakarta.servlet.http.HttpSession;
 import org.springframework.data.domain.Page;
-import sk.ukf.pizzeria.service.OrderNotificationService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,6 +12,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import sk.ukf.pizzeria.dto.CustomerOrderSummaryDto;
 import sk.ukf.pizzeria.enums.OrderStatus;
 import sk.ukf.pizzeria.service.CustomerOrderService;
+import sk.ukf.pizzeria.service.OrderNotificationService;
 
 import java.util.Set;
 
@@ -35,9 +34,9 @@ public class CustomerOrderController {
                        @RequestParam(required = false) OrderStatus status,
                        @RequestParam(defaultValue = "priority") String sort,
                        @RequestParam(defaultValue = "0") int page,
+                       @RequestParam(defaultValue = "0") int historyPage,
                        @RequestParam(defaultValue = "false") boolean fragment,
-                       Model model, RedirectAttributes redirectAttributes, HttpSession session) {
-        long seenThrough = fragment ? 0L : notifications.latestCustomerUpdate();
+                       Model model, RedirectAttributes redirectAttributes) {
         String term = search.strip();
         if (term.length() > 45) {
             term = term.substring(0, 45);
@@ -45,37 +44,46 @@ public class CustomerOrderController {
         String selectedSort = Set.of("priority", "newest", "oldest", "price-asc", "price-desc").contains(sort)
                 ? sort : "priority";
         int requestedPage = Math.max(0, Math.min(page, 100000));
-        Page<CustomerOrderSummaryDto> orders = orderService.getOrders(term, status, selectedSort, requestedPage);
+        int requestedHistoryPage = Math.max(0, Math.min(historyPage, 100000));
+        Page<CustomerOrderSummaryDto> orders = orderService.getOrderSection(term, status, selectedSort, requestedPage, false);
+        Page<CustomerOrderSummaryDto> historyOrders = orderService.getOrderSection(term, status, selectedSort, requestedHistoryPage, true);
         int lastPage = Math.max(0, orders.getTotalPages() - 1);
-        if (page != requestedPage || requestedPage > lastPage) {
+        int lastHistoryPage = Math.max(0, historyOrders.getTotalPages() - 1);
+        if (page != requestedPage || requestedPage > lastPage || historyPage != requestedHistoryPage
+                || requestedHistoryPage > lastHistoryPage) {
             redirectAttributes.addAttribute("search", term);
             if (status != null) {
                 redirectAttributes.addAttribute("status", status.name());
             }
             redirectAttributes.addAttribute("sort", selectedSort);
             redirectAttributes.addAttribute("page", Math.min(requestedPage, lastPage));
+            redirectAttributes.addAttribute("historyPage", Math.min(requestedHistoryPage, lastHistoryPage));
             if (fragment) {
                 redirectAttributes.addAttribute("fragment", true);
             }
             return "redirect:/customer/orders";
         }
         model.addAttribute("orders", orders);
+        model.addAttribute("historyOrders", historyOrders);
+        model.addAttribute("showActiveOrders", status != OrderStatus.DELIVERED && status != OrderStatus.CANCELLED);
+        model.addAttribute("showHistoryOrders", status == null || status == OrderStatus.DELIVERED || status == OrderStatus.CANCELLED);
         model.addAttribute("search", term);
         model.addAttribute("selectedStatus", status == null ? "" : status.name());
         model.addAttribute("statuses", OrderStatus.values());
         model.addAttribute("sort", selectedSort);
-        if (!fragment) {
-            Object previous = session.getAttribute(NavigationAdvice.SEEN_ORDER_UPDATE);
-            long seen = Math.max(seenThrough, previous instanceof Long id ? id : 0L);
-            session.setAttribute(NavigationAdvice.SEEN_ORDER_UPDATE, seen);
-            model.addAttribute("orderNavCount", notifications.customerUpdates(seen));
-        }
         return fragment ? "orders/fragments :: results" : "orders/index";
+    }
+
+    @GetMapping("/active-summary")
+    public String activeSummary(Model model) {
+        model.addAttribute("homeActiveOrders", orderService.getHomeActiveOrders());
+        return "orders/home-status :: status";
     }
 
     @GetMapping("/{id}")
     public String detail(@PathVariable Long id, Model model) {
         model.addAttribute("order", orderService.getDetail(id));
+        model.addAttribute("orderNavCount", notifications.customerLatestUpdates().size());
         return "orders/detail";
     }
 

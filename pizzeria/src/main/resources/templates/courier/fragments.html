@@ -16,11 +16,11 @@
         <a class="courier-active-card" th:each="order : ${activeOrders.content}"
            th:href="@{/courier/orders/{id}(id=${order.id})}">
             <div>
-                <span class="order-meta-label">Na rozvoze</span>
+                <span class="courier-active-kicker"><span aria-hidden="true">●</span> Na rozvoze</span>
                 <strong th:text="${order.addressLabel()}"></strong>
-                <span class="order-date" th:text="${order.orderNumber}"></span>
+                <span class="order-date" th:text="${order.createdAtLabel()}"></span>
             </div>
-            <span class="courier-open-detail">Detail rozvozu <span aria-hidden="true">›</span></span>
+            <span class="courier-open-detail">Otvoriť rozvoz <span aria-hidden="true">›</span></span>
         </a>
     </div>
     <a class="btn btn-outline-primary" th:if="${activeOrders.totalPages > 1}"
@@ -43,11 +43,18 @@
                       th:text="${order.status.label}"></span>
                 <span class="order-date" th:text="${order.createdAtLabel()}"></span>
             </div>
-            <h2 th:text="${order.city != null ? order.city : 'Mesto nie je evidované'}"></h2>
-            <p class="order-number" th:text="${order.orderNumber}"></p>
+            <div class="courier-card-address">
+                <h2 th:text="${order.streetLabel()}"></h2>
+                <p class="order-date" th:if="${order.street != null}" th:text="${order.city}"></p>
+            </div>
+            <div class="courier-card-meta">
+                <span th:text="${'Počet kusov: ' + order.totalQuantity()}"></span>
+                <a class="courier-map-link" th:if="${order.mapUrl() != null and selectedStatus != 'DELIVERED'}"
+                   th:href="${order.mapUrl()}" target="_blank" rel="noopener noreferrer">Mapa <span aria-hidden="true">↗</span></a>
+            </div>
             <div class="courier-card-payment">
                 <div>
-                    <p class="order-meta-label">Celková cena</p>
+                    <p class="order-meta-label" th:text="${order.paidAt == null and order.paymentMethod.name() == 'CASH' ? 'Suma na prevzatie' : 'Celková cena'}"></p>
                     <strong th:text="${#numbers.formatDecimal(order.totalPrice, 1, 2, 'COMMA') + ' €'}"></strong>
                 </div>
                 <div>
@@ -59,6 +66,8 @@
             <p class="courier-payment-note" th:if="${selectedStatus == 'READY' and !order.claimable()}">
                 Objednávku nemožno prevziať. Chýba doručovacia adresa alebo úhrada kartou.
             </p>
+            <a class="btn btn-outline-primary w-100" th:if="${selectedStatus == 'READY' and order.claimable()}"
+               th:href="@{/courier/orders/{id}(id=${order.id})}">Detail objednávky</a>
             <form th:if="${selectedStatus == 'READY' and order.claimable()}" method="post"
                   th:action="@{/courier/orders/{id}/claim(id=${order.id})}"
                   data-confirm-submit data-confirm-title="Prevziať rozvoz?"

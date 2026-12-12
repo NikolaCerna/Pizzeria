@@ -5,10 +5,13 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import sk.ukf.pizzeria.dto.CustomerOrderUpdateDto;
 import sk.ukf.pizzeria.enums.OrderStatus;
 import sk.ukf.pizzeria.repository.OrderRepository;
 import sk.ukf.pizzeria.repository.OrderStatusHistoryRepository;
 import sk.ukf.pizzeria.security.UserPrincipal;
+
+import java.util.List;
 
 @Service
 public class OrderNotificationService {
@@ -22,15 +25,8 @@ public class OrderNotificationService {
 
     @PreAuthorize("hasRole('CUSTOMER')")
     @Transactional(readOnly = true)
-    public long customerUpdates(long afterId) {
-        return history.countCustomerUpdates(currentUserId(), afterId);
-    }
-
-    @PreAuthorize("hasRole('CUSTOMER')")
-    @Transactional(readOnly = true)
-    public long latestCustomerUpdate() {
-        Long id = history.latestCustomerUpdate(currentUserId());
-        return id == null ? 0L : id;
+    public List<CustomerOrderUpdateDto> customerLatestUpdates() {
+        return history.findLatestCustomerUpdates(currentUserId());
     }
 
     @PreAuthorize("hasRole('COURIER')")

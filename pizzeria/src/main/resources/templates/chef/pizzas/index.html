@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 <html lang="sk" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{layout :: page('Správa pízz', ~{::main})}">
+      th:replace="~{layout :: page('Správa produktov', ~{::main})}">
 <body>
-<main>
+<main class="chef-management-page">
 
     <p class="eyebrow">Správa ponuky</p>
 
     <div class="d-flex flex-wrap justify-content-between
             align-items-center gap-3 mb-4">
 
-        <h1 class="mb-0">Pizze</h1>
+        <h1 class="mb-0">Pizza</h1>
 
         <a class="btn btn-primary"
            th:href="@{/chef/pizzas/new}">
@@ -55,7 +55,7 @@
 
                         <option value="all"
                                 th:selected="${status == 'all'}">
-                            Všetky pizze
+                            Všetky položky
                         </option>
 
                         <option value="active"
@@ -130,32 +130,32 @@
     <div class="alert alert-info"
          th:if="${pizzas.isEmpty()}">
 
-        Neboli nájdené žiadne pizze.
+        Nenašli sa žiadne výsledky.
 
     </div>
 
-    <div class="table-responsive"
+    <div class="table-responsive chef-table-shell"
          th:unless="${pizzas.isEmpty()}">
 
-        <table class="table align-middle">
+        <table class="table align-middle chef-management-table chef-table--pizzas" role="table">
 
-            <thead>
-            <tr>
-                <th>Pizza</th>
-                <th>Ingrediencie</th>
-                <th>Tagy</th>
-                <th>Varianty</th>
-                <th>Cena od</th>
-                <th>Stav</th>
-                <th>Akcie</th>
+            <thead role="rowgroup">
+            <tr role="row">
+                <th scope="col" role="columnheader">Pizza</th>
+                <th scope="col" role="columnheader">Ingrediencie</th>
+                <th scope="col" role="columnheader">Tagy</th>
+                <th scope="col" role="columnheader">Varianty</th>
+                <th scope="col" role="columnheader">Cena od</th>
+                <th scope="col" role="columnheader">Stav</th>
+                <th scope="col" role="columnheader">Akcie</th>
             </tr>
             </thead>
 
-            <tbody>
+            <tbody role="rowgroup">
 
-            <tr th:each="pizza : ${pizzas.content}">
+            <tr role="row" th:each="pizza : ${pizzas.content}">
 
-                <td>
+                <td role="cell" class="chef-cell-name" data-label="Pizza">
 
                     <div class="d-flex align-items-center gap-3">
 
@@ -171,7 +171,7 @@
 
                 </td>
 
-                <td>
+                <td role="cell" class="chef-cell-wide" data-label="Ingrediencie">
 
                     <div class="small"
                          th:text="${#strings.listJoin(
@@ -191,7 +191,7 @@
 
                 </td>
 
-                <td>
+                <td role="cell" class="chef-cell-wide" data-label="Tagy">
 
                     <div class="d-flex flex-wrap gap-1">
 
@@ -204,9 +204,9 @@
 
                 </td>
 
-                <td th:text="${pizza.availableVariantCount}"></td>
+                <td role="cell" class="chef-cell-value" data-label="Varianty" th:text="${pizza.availableVariantCount}"></td>
 
-                <td>
+                <td role="cell" class="chef-cell-value" data-label="Cena od">
 
                     <span th:if="${pizza.minPrice != null}"
                           th:text="${#numbers.formatDecimal(pizza.minPrice, 1, 2, 'COMMA') + ' €'}">
@@ -218,7 +218,7 @@
 
                 </td>
 
-                <td>
+                <td role="cell" class="chef-cell-status" data-label="Stav">
 
                     <span class="badge text-bg-secondary"
                           th:if="${pizza.archived}">
@@ -250,7 +250,7 @@
 
                 </td>
 
-                <td>
+                <td role="cell" class="chef-cell-actions" data-label="Akcie">
                     <a class="btn btn-outline-primary btn-sm"
                        th:unless="${pizza.archived}"
                        th:href="@{/chef/pizzas/{id}/edit(id=${pizza.id})}">
@@ -265,7 +265,7 @@
     </div>
 
     <nav th:if="${pizzas.totalPages > 1}"
-         aria-label="Stránkovanie pízz">
+         aria-label="Stránkovanie ponuky">
 
         <ul class="pagination justify-content-center mt-4">
 

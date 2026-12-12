@@ -2,164 +2,68 @@
 <html lang="sk" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page('Detail objednávky', ~{::main})}">
 <body>
-<main>
-
-    <a class="d-inline-block mb-3"
-       th:href="@{/chef/orders(tab=${order.canAccept ? 'new' : (order.canFinish ? 'preparation' : 'history')})}">
-        ← Späť na objednávky
-    </a>
-
-    <div th:replace="~{fragments/flash :: messages}"></div>
-
+<main class="orders-page order-detail-page chef-detail-page" th:with="summary=${order.summary}">
     <p class="eyebrow">Kuchyňa</p>
-
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-
+    <header class="order-detail-heading">
         <div>
-
-            <h1 th:text="${'Objednávka ' + order.summary.orderNumber}">
-            </h1>
-
-            <p class="text-muted mb-0"
-               th:text="${order.summary.createdAtLabel()}">
-            </p>
-
+            <h1>Detail objednávky</h1>
+            <p class="order-number" th:text="${summary.orderNumber}"></p>
+            <p class="order-date" th:text="${summary.createdAtLabel()}"></p>
         </div>
-
-        <span class="badge text-bg-light fs-6"
-              th:text="${order.summary.status.label}">
-        </span>
-
-    </div>
-
-    <!-- POLOZKY OBJEDNAVKY -->
-
-    <div class="card mb-4">
-
-        <div class="card-body p-4">
-
-            <h2 class="h4 mb-4">
-                Pizze na prípravu
-            </h2>
-
-            <div class="border-bottom pb-3 mb-3"
-                 th:each="item : ${order.items}">
-
-                <div class="d-flex justify-content-between align-items-start gap-3">
-
-                    <div>
-
-                        <h3 class="h5"
-                            th:text="${item.pizzaName}">
-                        </h3>
-
-                        <p class="fw-medium"
-                           th:text="${'Veľkosť: ' + item.pizzaSizeName}">
-                        </p>
-
-                    </div>
-
-                    <span class="badge text-bg-dark fs-5"
-                          th:text="${item.quantity + ' ×'}">
-                    </span>
-
+    </header>
+    <div th:replace="~{fragments/flash :: messages}"></div>
+    <section class="chef-detail-status">
+        <div>
+            <p class="order-meta-label">Aktuálny stav</p>
+            <span class="order-status" th:classappend="${'order-status--' + #strings.toLowerCase(summary.status.name())}"
+                  th:text="${summary.status.label}"></span>
+        </div>
+        <form method="post" th:if="${order.canAccept}" th:action="@{/chef/orders/{id}/accept(id=${summary.id})}"
+              data-confirm-submit data-confirm-title="Prevziať objednávku?"
+              data-confirm-description="Objednávka bude priradená vám a jej stav sa zmení na V príprave."
+              data-confirm-button="Prevziať">
+            <button type="submit" class="btn btn-primary">Prevziať objednávku</button>
+        </form>
+        <form method="post" th:if="${order.canFinish}" th:action="@{/chef/orders/{id}/finish(id=${summary.id})}"
+              data-confirm-submit data-confirm-title="Dokončiť prípravu?"
+              data-confirm-description="Objednávka bude označená ako pripravená na rozvoz."
+              data-confirm-button="Potvrdiť">
+            <button type="submit" class="btn btn-primary chef-ready-button">Pripravené na rozvoz</button>
+        </form>
+    </section>
+    <div class="order-detail-grid">
+        <section class="order-panel chef-items-panel">
+            <h2>Obsah objednávky</h2>
+            <div class="chef-item" th:each="item : ${order.items}">
+                <span class="chef-item-quantity" th:text="${item.quantity + '×'}"></span>
+                <div class="chef-item-copy">
+                    <h3 th:text="${item.pizzaName}"></h3>
+                    <p class="chef-item-size" th:text="${item.pizzaSizeName}"></p>
+                    <p class="order-meta-label">Ingrediencie</p>
+                    <p class="chef-item-ingredients" th:text="${item.pizzaIngredients}"></p>
                 </div>
-
-                <p class="small text-muted mb-1">
-                    Ingrediencie
-                </p>
-
-                <p class="mb-0"
-                   th:text="${item.pizzaIngredients}">
-                </p>
-
             </div>
-
-            <div class="d-flex justify-content-between align-items-center">
-
-                <strong>Celková cena</strong>
-
-                <strong th:text="${#numbers.formatDecimal(order.summary.totalPrice, 1, 2, 'COMMA') + ' €'}">
-                </strong>
-
+            <div class="chef-order-total">
+                <span>Celková cena</span>
+                <strong th:text="${#numbers.formatDecimal(summary.totalPrice, 1, 2, 'COMMA') + ' €'}"></strong>
             </div>
-
-        </div>
-
+        </section>
+        <section class="order-panel order-history-panel">
+            <h2>Priebeh objednávky</h2>
+            <p class="intro" th:if="${#lists.isEmpty(order.history)}">História zatiaľ nie je evidovaná.</p>
+            <ol class="order-timeline" th:unless="${#lists.isEmpty(order.history)}">
+                <li th:each="entry, step : ${order.history}">
+                    <div class="order-timeline-heading">
+                        <strong th:text="${entry.status.label}"></strong>
+                        <span class="order-timeline-current" th:if="${step.last and entry.status == summary.status}">Aktuálne</span>
+                    </div>
+                    <time th:text="${entry.changedAt}"></time>
+                    <span class="order-date" th:text="${entry.changedBy}"></span>
+                </li>
+            </ol>
+        </section>
     </div>
-
-    <!-- AKCIE KUCHARA -->
-
-    <div class="d-flex flex-wrap gap-2 mb-4">
-
-        <form method="post"
-              th:if="${order.canAccept}"
-              th:action="@{/chef/orders/{id}/accept(id=${order.summary.id})}">
-
-            <button type="submit"
-                    class="btn btn-primary btn-lg">
-                Prevziať objednávku
-            </button>
-
-        </form>
-
-        <form method="post"
-              th:if="${order.canFinish}"
-              th:action="@{/chef/orders/{id}/finish(id=${order.summary.id})}">
-
-            <button type="submit"
-                    class="btn btn-success btn-lg">
-                Označiť ako pripravenú
-            </button>
-
-        </form>
-
-    </div>
-
-    <!-- HISTORIA STAVOV -->
-
-    <div class="card mb-4">
-
-        <div class="card-body p-4">
-
-            <h2 class="h4 mb-3">
-                História objednávky
-            </h2>
-
-            <div class="table-responsive">
-
-                <table class="table align-middle">
-
-                    <thead>
-                    <tr>
-                        <th>Stav</th>
-                        <th>Dátum a čas</th>
-                        <th>Zmenil</th>
-                    </tr>
-                    </thead>
-
-                    <tbody>
-
-                    <tr th:each="entry : ${order.history}">
-
-                        <td th:text="${entry.status.label}"></td>
-
-                        <td th:text="${entry.changedAt}"></td>
-
-                        <td th:text="${entry.changedBy}"></td>
-
-                    </tr>
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-        </div>
-
-    </div>
-
+    <div th:replace="~{fragments/confirm-dialog :: dialog('chef-order-detail-dialog')}"></div>
 </main>
 </body>
 </html>
