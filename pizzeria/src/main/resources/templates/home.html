@@ -12,7 +12,7 @@
         <script th:src="@{/js/home-order-status.js}" defer></script>
     </div>
 
-    <section class="home-hero">
+    <section class="home-hero" th:unless="${chefSignedIn == true}">
         <div class="hero-copy">
             <p class="eyebrow">Vitajte v našej pizzerii</p>
 
@@ -44,9 +44,9 @@
 
     <section id="menu" class="mt-5" aria-labelledby="menu-heading">
 
-        <h2 id="menu-heading">Naša ponuka</h2>
+        <h2 id="menu-heading" th:text="${chefSignedIn == true ? 'Náhľad ponuky' : 'Naša ponuka'}">Naša ponuka</h2>
 
-        <form id="menu-filters" method="get" th:action="@{/#menu}"
+        <form id="menu-filters" method="get" th:action="${chefSignedIn == true} ? @{/menu#menu} : @{/#menu}"
               th:attr="data-fragment-url=@{/menu/fragment}"
               class="row g-3 align-items-end mb-4">
 
@@ -112,7 +112,7 @@
             </div>
 
             <div class="col-12">
-                <a id="menu-reset" class="btn btn-primary" th:href="@{/#menu}">Zrušiť filtre</a>
+                <a id="menu-reset" class="btn btn-primary" th:href="${chefSignedIn == true} ? @{/menu#menu} : @{/#menu}">Zrušiť filtre</a>
             </div>
 
         </form>

@@ -36,8 +36,8 @@
     </section>
 
     <form th:action="@{/login}" method="post">
-        <input type="hidden" name="pizza" th:if="${param.pizza != null}"
-               th:value="${param.pizza[0]}">
+        <input type="hidden" name="pizza" th:if="${loginPizzaSlug != null}"
+               th:value="${loginPizzaSlug}">
         <label for="email">E-mail</label>
         <input class="form-control" id="email" name="email" type="email" autocomplete="username" required>
         <label for="password">Heslo</label>
@@ -47,7 +47,7 @@
         </div>
         <button type="submit" class="btn btn-primary form-submit">Prihlásiť sa</button>
     </form>
-    <p>Nemáte účet? <a th:href="@{/register}">Zaregistrujte sa</a>.</p>
+    <p>Nemáte účet? <a th:href="${loginPizzaSlug != null} ? @{/register(pizza=${loginPizzaSlug})} : @{/register}">Zaregistrujte sa</a>.</p>
 </main>
 </body>
 </html>

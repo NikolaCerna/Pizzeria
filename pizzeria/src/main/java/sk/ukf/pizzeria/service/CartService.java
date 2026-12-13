@@ -1,9 +1,6 @@
 package sk.ukf.pizzeria.service;
 
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import sk.ukf.pizzeria.dto.CartDto;
@@ -18,8 +15,6 @@ import sk.ukf.pizzeria.exception.ResourceNotFoundException;
 import sk.ukf.pizzeria.repository.CartItemRepository;
 import sk.ukf.pizzeria.repository.PizzaRepository;
 import sk.ukf.pizzeria.repository.PizzaVariantRepository;
-import sk.ukf.pizzeria.repository.UserRepository;
-import sk.ukf.pizzeria.security.UserPrincipal;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -34,26 +29,26 @@ public class CartService {
     private final CartItemRepository cartItemRepository;
     private final PizzaVariantRepository pizzaVariantRepository;
     private final PizzaRepository pizzaRepository;
-    private final UserRepository userRepository;
+    private final CurrentUserService currentUserService;
 
     public CartService(CartItemRepository cartItemRepository,
                        PizzaVariantRepository pizzaVariantRepository,
                        PizzaRepository pizzaRepository,
-                       UserRepository userRepository) {
+                       CurrentUserService currentUserService) {
         this.cartItemRepository = cartItemRepository;
         this.pizzaVariantRepository = pizzaVariantRepository;
         this.pizzaRepository = pizzaRepository;
-        this.userRepository = userRepository;
+        this.currentUserService = currentUserService;
     }
 
     @Transactional(readOnly = true)
     public long getCartQuantity() {
-        return cartItemRepository.sumQuantityByUserId(currentPrincipal().getId());
+        return cartItemRepository.sumQuantityByUserId(currentUserService.getCurrentUserId());
     }
 
     @Transactional(readOnly = true)
     public CartDto getCart() {
-        User user = currentCustomer(false);
+        User user = currentUserService.getCurrentUser("CUSTOMER");
         List<CartItem> items = cartItemRepository.findAllByUserIdOrderByIdAsc(user.getId());
         List<Long> pizzaIds = items.stream()
                 .map(item -> item.getPizzaVariant().getPizza().getId())
@@ -75,13 +70,13 @@ public class CartService {
 
     @Transactional(readOnly = true)
     public void checkOwnership(Long itemId) {
-        ownItem(itemId, currentCustomer(false));
+        ownItem(itemId, currentUserService.getCurrentUser("CUSTOMER"));
     }
 
     @Transactional
     public void add(String slug, CartItemForm form) {
         validateQuantity(form.getQuantity());
-        User user = currentCustomer(true);
+        User user = currentUserService.getCurrentUserForUpdate("CUSTOMER");
         PizzaVariant variant = pizzaVariantRepository.findByIdAndActiveTrue(form.getVariantId())
                 .orElseThrow(() -> new CartException("variantId", "Vybraná veľkosť už nie je dostupná."));
         if (!variant.getPizza().getSlug().equals(slug) || !isOrderable(variant)) {
@@ -107,7 +102,7 @@ public class CartService {
 
     @Transactional
     public void updateQuantity(Long itemId, Integer quantity) {
-        User user = currentCustomer(true);
+        User user = currentUserService.getCurrentUserForUpdate("CUSTOMER");
         CartItem item = ownItem(itemId, user);
         validateQuantity(quantity);
         if (!isOrderable(item.getPizzaVariant())) {
@@ -118,7 +113,7 @@ public class CartService {
 
     @Transactional
     public void remove(Long itemId) {
-        User user = currentCustomer(true);
+        User user = currentUserService.getCurrentUserForUpdate("CUSTOMER");
         cartItemRepository.delete(ownItem(itemId, user));
     }
 
@@ -127,24 +122,8 @@ public class CartService {
                 .orElseThrow(() -> new ResourceNotFoundException("Položka košíka sa nenašla."));
     }
 
-    private UserPrincipal currentPrincipal() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null || !authentication.isAuthenticated()
-                || !(authentication.getPrincipal() instanceof UserPrincipal principal)) {
-            throw new AccessDeniedException("Prístup je povolený iba zákazníkovi.");
-        }
 
-        return principal;
-    }
 
-    private User currentCustomer(boolean forUpdate) {
-        UserPrincipal principal = currentPrincipal();
-        return (forUpdate ? userRepository.findByIdForUpdate(principal.getId())
-                : userRepository.findById(principal.getId()))
-                .filter(user -> user.isActive() && user.getDeletedAt() == null
-                        && "CUSTOMER".equals(user.getRole().getName()))
-                .orElseThrow(() -> new AccessDeniedException("Zákaznícky účet nie je dostupný."));
-    }
 
     private void validateQuantity(Integer quantity) {
         if (quantity == null || quantity < 1 || quantity > MAX_QUANTITY) {

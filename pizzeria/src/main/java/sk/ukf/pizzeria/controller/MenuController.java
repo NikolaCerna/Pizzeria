@@ -6,7 +6,6 @@ import sk.ukf.pizzeria.dto.PizzaDto;
 import sk.ukf.pizzeria.dto.CartItemForm;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import sk.ukf.pizzeria.service.PizzaService;
 
 @Controller
@@ -17,26 +16,6 @@ public class MenuController {
 
     public MenuController(PizzaService pizzaService) {
         this.pizzaService = pizzaService;
-    }
-
-    @GetMapping
-    public String redirectMenu(
-            @RequestParam(defaultValue = "") String search,
-            @RequestParam(required = false) Long tagId,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "name-asc") String sort,
-            RedirectAttributes redirect
-    ) {
-        redirect.addAttribute("search", search);
-
-        if (tagId != null) {
-            redirect.addAttribute("tagId", tagId);
-        }
-
-        redirect.addAttribute("page", page);
-        redirect.addAttribute("sort", sort);
-
-        return "redirect:/#menu";
     }
 
     @GetMapping("/fragment")

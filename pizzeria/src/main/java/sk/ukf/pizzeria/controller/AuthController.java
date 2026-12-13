@@ -7,10 +7,12 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import sk.ukf.pizzeria.dto.RegistrationForm;
 import sk.ukf.pizzeria.exception.RegistrationException;
 import sk.ukf.pizzeria.service.UserService;
+import sk.ukf.pizzeria.security.PizzaReturnTarget;
 
 import java.security.Principal;
 
@@ -23,12 +25,16 @@ public class AuthController {
     }
 
     @GetMapping("/login")
-    public String login(Principal principal) {
+    public String login(@RequestParam(name = "pizza", required = false) String pizza,
+                        Model model, Principal principal) {
+        model.addAttribute("loginPizzaSlug", PizzaReturnTarget.validSlug(pizza));
         return principal == null ? "auth/login" : "redirect:/";
     }
 
     @GetMapping("/register")
-    public String registrationForm(Model model, Principal principal) {
+    public String registrationForm(@RequestParam(name = "pizza", required = false) String pizza,
+                                   Model model, Principal principal) {
+        model.addAttribute("loginPizzaSlug", PizzaReturnTarget.validSlug(pizza));
         if (principal != null) {
             return "redirect:/";
         }
@@ -39,7 +45,10 @@ public class AuthController {
     @PostMapping("/register")
     public String register(@Valid @ModelAttribute("registrationForm") RegistrationForm form,
                            BindingResult bindingResult, RedirectAttributes redirectAttributes,
-                           Principal principal) {
+                           @RequestParam(name = "pizza", required = false) String pizza,
+                           Model model, Principal principal) {
+        String slug = PizzaReturnTarget.validSlug(pizza);
+        model.addAttribute("loginPizzaSlug", slug);
         if (principal != null) {
             return "redirect:/";
         }
@@ -53,6 +62,9 @@ public class AuthController {
             return "auth/register";
         }
         redirectAttributes.addFlashAttribute("success", "Registrácia bola úspešná. Teraz sa môžete prihlásiť.");
+        if (slug != null) {
+            redirectAttributes.addAttribute("pizza", slug);
+        }
         return "redirect:/login";
     }
 }

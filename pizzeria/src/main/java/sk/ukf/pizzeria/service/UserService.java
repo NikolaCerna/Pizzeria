@@ -1,9 +1,6 @@
 package sk.ukf.pizzeria.service;
 
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,7 +14,6 @@ import sk.ukf.pizzeria.exception.ProfileException;
 import sk.ukf.pizzeria.exception.RegistrationException;
 import sk.ukf.pizzeria.repository.RoleRepository;
 import sk.ukf.pizzeria.repository.UserRepository;
-import sk.ukf.pizzeria.security.UserPrincipal;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
@@ -25,12 +21,14 @@ import java.util.Locale;
 @Service
 public class UserService {
     private final UserRepository userRepository;
+    private final CurrentUserService currentUserService;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
 
     public UserService(UserRepository userRepository, RoleRepository roleRepository,
-                       PasswordEncoder passwordEncoder) {
+                       PasswordEncoder passwordEncoder, CurrentUserService currentUserService) {
         this.userRepository = userRepository;
+        this.currentUserService = currentUserService;
         this.roleRepository = roleRepository;
         this.passwordEncoder = passwordEncoder;
     }
@@ -70,7 +68,7 @@ public class UserService {
     @PreAuthorize("isAuthenticated()")
     @Transactional(readOnly = true)
     public ProfileForm getProfile() {
-        User user = getCurrentUser();
+        User user = currentUserService.getCurrentUser();
         UserProfile profile = user.getProfile();
 
         ProfileForm form = new ProfileForm();
@@ -87,13 +85,13 @@ public class UserService {
     @PreAuthorize("isAuthenticated()")
     @Transactional(readOnly = true)
     public String getProfileEmail() {
-        return getCurrentUser().getEmail();
+        return currentUserService.getCurrentUser().getEmail();
     }
 
     @PreAuthorize("isAuthenticated()")
     @Transactional
     public void updateProfile(ProfileForm form) {
-        User user = getCurrentUser();
+        User user = currentUserService.getCurrentUser();
         UserProfile profile = user.getProfile();
         if (profile == null) {
             profile = new UserProfile();
@@ -111,7 +109,7 @@ public class UserService {
     @PreAuthorize("isAuthenticated()")
     @Transactional
     public void changePassword(ChangePasswordForm form) {
-        User user = getCurrentUser();
+        User user = currentUserService.getCurrentUser();
         verifyCurrentPassword(user, form.getCurrentPassword());
 
         if (!form.getNewPassword().equals(form.getConfirmPassword())) {
@@ -130,19 +128,6 @@ public class UserService {
         userRepository.save(user);
     }
 
-    private User getCurrentUser() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-
-        if (authentication == null || !authentication.isAuthenticated()
-                || !(authentication.getPrincipal() instanceof UserPrincipal principal)) {
-            throw new AccessDeniedException("Prístup je povolený iba prihlásenému používateľovi.");
-        }
-
-        // The user ID comes from Spring Security, never from the submitted form.
-        return userRepository.findById(principal.getId())
-                .filter(user -> user.isActive() && user.getDeletedAt() == null)
-                .orElseThrow(() -> new AccessDeniedException("Používateľský účet nie je dostupný."));
-    }
 
     private void verifyCurrentPassword(User user, String password) {
         if (password == null || password.isBlank()) {

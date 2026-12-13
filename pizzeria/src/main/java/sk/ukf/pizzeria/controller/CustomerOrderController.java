@@ -2,6 +2,8 @@ package sk.ukf.pizzeria.controller;
 
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -12,7 +14,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import sk.ukf.pizzeria.dto.CustomerOrderSummaryDto;
 import sk.ukf.pizzeria.enums.OrderStatus;
 import sk.ukf.pizzeria.service.CustomerOrderService;
-import sk.ukf.pizzeria.service.OrderNotificationService;
 
 import java.util.Set;
 
@@ -22,11 +23,8 @@ public class CustomerOrderController {
 
     private final CustomerOrderService orderService;
 
-    private final OrderNotificationService notifications;
-
-    public CustomerOrderController(CustomerOrderService orderService, OrderNotificationService notifications) {
+    public CustomerOrderController(CustomerOrderService orderService) {
         this.orderService = orderService;
-        this.notifications = notifications;
     }
 
     @GetMapping
@@ -83,8 +81,13 @@ public class CustomerOrderController {
     @GetMapping("/{id}")
     public String detail(@PathVariable Long id, Model model) {
         model.addAttribute("order", orderService.getDetail(id));
-        model.addAttribute("orderNavCount", notifications.customerLatestUpdates().size());
         return "orders/detail";
+    }
+
+    @PostMapping("/{id}/seen")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void markSeen(@PathVariable Long id, @RequestParam Long eventId) {
+        orderService.markSeen(id, eventId);
     }
 
     @PostMapping("/{id}/cancel")

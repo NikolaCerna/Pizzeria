@@ -3,10 +3,7 @@ package sk.ukf.pizzeria.service;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import sk.ukf.pizzeria.dto.CustomerOrderDetailDto;
@@ -21,8 +18,6 @@ import sk.ukf.pizzeria.exception.ResourceNotFoundException;
 import sk.ukf.pizzeria.repository.OrderRepository;
 import sk.ukf.pizzeria.repository.OrderItemRepository;
 import sk.ukf.pizzeria.repository.OrderStatusHistoryRepository;
-import sk.ukf.pizzeria.repository.UserRepository;
-import sk.ukf.pizzeria.security.UserPrincipal;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -36,44 +31,22 @@ public class CustomerOrderService {
     private final OrderRepository orderRepository;
     private final OrderItemRepository orderItemRepository;
     private final OrderStatusHistoryRepository historyRepository;
-    private final UserRepository userRepository;
+    private final CurrentUserService currentUserService;
 
     public CustomerOrderService(OrderRepository orderRepository,
                                 OrderItemRepository orderItemRepository,
                                 OrderStatusHistoryRepository historyRepository,
-                                UserRepository userRepository) {
+                                CurrentUserService currentUserService) {
         this.orderRepository = orderRepository;
         this.orderItemRepository = orderItemRepository;
         this.historyRepository = historyRepository;
-        this.userRepository = userRepository;
-    }
-
-    @Transactional(readOnly = true)
-    public Page<CustomerOrderSummaryDto> getOrders(String search, OrderStatus status, String sort, int page) {
-        Long customerId = currentCustomer().getId();
-        if ("priority".equals(sort)) {
-            return orderRepository.findPrioritizedCustomerOrders(
-                    customerId, status, search, PageRequest.of(page, PAGE_SIZE));
-        }
-        Sort ordering = switch (sort) {
-            case "oldest" -> Sort.by(Sort.Direction.ASC, "createdAt", "id");
-            case "price-asc" -> Sort.by(Sort.Direction.ASC, "totalPrice", "id");
-            case "price-desc" -> Sort.by(Sort.Direction.DESC, "totalPrice", "id");
-            default -> Sort.by(Sort.Direction.DESC, "createdAt", "id");
-        };
-        PageRequest request = PageRequest.of(page, PAGE_SIZE, ordering);
-        if (status == null) {
-            return orderRepository.findAllByCustomerIdAndDeletedAtIsNullAndOrderNumberContainingIgnoreCase(
-                    customerId, search, request);
-        }
-        return orderRepository.findAllByCustomerIdAndDeletedAtIsNullAndStatusAndOrderNumberContainingIgnoreCase(
-                customerId, status, search, request);
+        this.currentUserService = currentUserService;
     }
 
     @Transactional(readOnly = true)
     public Page<CustomerOrderSummaryDto> getOrderSection(String search, OrderStatus status,
                                                          String sort, int page, boolean history) {
-        Long customerId = currentCustomer().getId();
+        Long customerId = currentUserService.getCurrentUser("CUSTOMER").getId();
         List<OrderStatus> statuses = history
                 ? List.of(OrderStatus.DELIVERED, OrderStatus.CANCELLED)
                 : List.of(OrderStatus.NEW, OrderStatus.IN_PREPARATION, OrderStatus.READY, OrderStatus.OUT_FOR_DELIVERY);
@@ -96,9 +69,9 @@ public class CustomerOrderService {
         return getOrderSection("", null, "newest", 0, false);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public CustomerOrderDetailDto getDetail(Long id) {
-        Order order = orderRepository.findByIdAndCustomerIdAndDeletedAtIsNull(id, currentCustomer().getId())
+        Order order = orderRepository.findByIdAndCustomerIdAndDeletedAtIsNull(id, currentUserService.getCurrentUser("CUSTOMER").getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Objednávka sa nenašla."));
         OrderAddress address = order.getAddress();
         String addressText = address == null ? "Adresa nie je evidovaná" : address.getStreet() + " "
@@ -112,10 +85,10 @@ public class CustomerOrderService {
                 .toList();
         List<OrderStatusHistory> events = order.getStatusHistory();
         // Acknowledge only the event actually shown, not a later concurrent change.
-        events.stream().max(java.util.Comparator.comparing(OrderStatusHistory::getId))
+        Long seenEventId = events.stream().max(java.util.Comparator.comparing(OrderStatusHistory::getId))
                 .filter(event -> event.getOrderStatus() == order.getStatus())
                 .filter(event -> event.getCustomerSeenAt() == null)
-                .ifPresent(event -> event.setCustomerSeenAt(LocalDateTime.now()));
+                .map(OrderStatusHistory::getId).orElse(null);
         List<CustomerOrderDetailDto.HistoryEntry> history = events.stream()
                 .map(entry -> new CustomerOrderDetailDto.HistoryEntry(entry.getOrderStatus(), entry.getChangedAt()))
                 .toList();
@@ -125,12 +98,19 @@ public class CustomerOrderService {
         return new CustomerOrderDetailDto(summary, order.getRecipientName(), order.getPhone(), addressText,
                 address == null ? null : address.getApartment(), address == null ? null : address.getDeliveryNote(),
                 payment.label(), payment.stateLabel(order.isPaid(), order.getStatus()),
-                order.isPaid(), items, history);
+                order.isPaid(), items, history, seenEventId);
+    }
+
+    @Transactional
+    public void markSeen(Long id, Long eventId) {
+        Long customerId = currentUserService.getCurrentUser("CUSTOMER").getId();
+        // Both ownership and the exact displayed event are checked in the update.
+        historyRepository.markCustomerSeen(id, eventId, customerId, LocalDateTime.now());
     }
 
     @Transactional
     public boolean cancel(Long id) {
-        User customer = currentCustomer();
+        User customer = currentUserService.getCurrentUser("CUSTOMER");
         Order order = orderRepository.findOwnOrderForUpdate(id, customer.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Objednávka sa nenašla."));
         if (order.getStatus() != OrderStatus.NEW) {
@@ -147,15 +127,4 @@ public class CustomerOrderService {
         return true;
     }
 
-    private User currentCustomer() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null || !authentication.isAuthenticated()
-                || !(authentication.getPrincipal() instanceof UserPrincipal principal)) {
-            throw new AccessDeniedException("Prístup je povolený iba zákazníkovi.");
-        }
-        return userRepository.findById(principal.getId())
-                .filter(user -> user.isActive() && user.getDeletedAt() == null
-                        && "CUSTOMER".equals(user.getRole().getName()))
-                .orElseThrow(() -> new AccessDeniedException("Zákaznícky účet nie je dostupný."));
-    }
 }

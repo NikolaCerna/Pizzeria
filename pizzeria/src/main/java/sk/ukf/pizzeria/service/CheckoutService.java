@@ -1,9 +1,6 @@
 package sk.ukf.pizzeria.service;
 
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import sk.ukf.pizzeria.dto.CheckoutForm;
@@ -26,8 +23,6 @@ import sk.ukf.pizzeria.repository.AddressRepository;
 import sk.ukf.pizzeria.repository.CartItemRepository;
 import sk.ukf.pizzeria.repository.OrderRepository;
 import sk.ukf.pizzeria.repository.PizzaRepository;
-import sk.ukf.pizzeria.repository.UserRepository;
-import sk.ukf.pizzeria.security.UserPrincipal;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -43,18 +38,18 @@ public class CheckoutService {
 
     private static final BigDecimal MAX_TOTAL = new BigDecimal("99999999.99");
 
-    private final UserRepository userRepository;
+    private final CurrentUserService currentUserService;
     private final AddressRepository addressRepository;
     private final CartItemRepository cartItemRepository;
     private final PizzaRepository pizzaRepository;
     private final OrderRepository orderRepository;
 
-    public CheckoutService(UserRepository userRepository,
+    public CheckoutService(CurrentUserService currentUserService,
                            AddressRepository addressRepository,
                            CartItemRepository cartItemRepository,
                            PizzaRepository pizzaRepository,
                            OrderRepository orderRepository) {
-        this.userRepository = userRepository;
+        this.currentUserService = currentUserService;
         this.addressRepository = addressRepository;
         this.cartItemRepository = cartItemRepository;
         this.pizzaRepository = pizzaRepository;
@@ -63,7 +58,7 @@ public class CheckoutService {
 
     @Transactional(readOnly = true)
     public CheckoutForm newForm() {
-        User customer = currentCustomer(false);
+        User customer = currentUserService.getCurrentUser("CUSTOMER");
         CheckoutForm form = new CheckoutForm();
         if (customer.getProfile() != null) {
             form.setRecipientName(customer.getProfile().getFirstName() + " "
@@ -81,7 +76,7 @@ public class CheckoutService {
     public Long placeOrder(CheckoutForm form) {
         // The same customer-row lock as in cart and address management.
         // Concurrent checkouts for one customer cannot consume the same cart twice.
-        User customer = currentCustomer(true);
+        User customer = currentUserService.getCurrentUserForUpdate("CUSTOMER");
         Address address = addressRepository.findByIdAndUserIdAndDeletedAtIsNull(
                         form.getAddressId(), customer.getId())
                 .orElseThrow(() -> new CheckoutException("addressId", "Vyberte platnú vlastnú adresu."));
@@ -145,7 +140,7 @@ public class CheckoutService {
 
     @Transactional(readOnly = true)
     public OrderConfirmationDto getConfirmation(Long id) {
-        User customer = currentCustomer(false);
+        User customer = currentUserService.getCurrentUser("CUSTOMER");
         Order order = orderRepository.findByIdAndCustomerIdAndDeletedAtIsNull(id, customer.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Objednávka sa nenašla."));
         OrderAddress address = order.getAddress();
@@ -157,18 +152,6 @@ public class CheckoutService {
                 payment.stateLabel(order.isPaid(), order.getStatus()), order.getTotalPrice());
     }
 
-    private User currentCustomer(boolean forUpdate) {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null || !authentication.isAuthenticated()
-                || !(authentication.getPrincipal() instanceof UserPrincipal principal)) {
-            throw new AccessDeniedException("Prístup je povolený iba zákazníkovi.");
-        }
-        return (forUpdate ? userRepository.findByIdForUpdate(principal.getId())
-                : userRepository.findById(principal.getId()))
-                .filter(user -> user.isActive() && user.getDeletedAt() == null
-                        && "CUSTOMER".equals(user.getRole().getName()))
-                .orElseThrow(() -> new AccessDeniedException("Zákaznícky účet nie je dostupný."));
-    }
 
     private OrderItem copyItem(CartItem cartItem) {
         PizzaVariant variant = cartItem.getPizzaVariant();

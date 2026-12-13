@@ -3,10 +3,7 @@ package sk.ukf.pizzeria.service;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import sk.ukf.pizzeria.dto.ChefOrderDetailDto;
@@ -19,8 +16,6 @@ import sk.ukf.pizzeria.exception.ResourceNotFoundException;
 import sk.ukf.pizzeria.repository.OrderRepository;
 import sk.ukf.pizzeria.repository.OrderItemRepository;
 import sk.ukf.pizzeria.repository.OrderStatusHistoryRepository;
-import sk.ukf.pizzeria.repository.UserRepository;
-import sk.ukf.pizzeria.security.UserPrincipal;
 
 import java.util.List;
 
@@ -34,18 +29,18 @@ public class ChefOrderService {
     private final OrderRepository orderRepository;
     private final OrderItemRepository orderItemRepository;
     private final OrderStatusHistoryRepository historyRepository;
-    private final UserRepository userRepository;
+    private final CurrentUserService currentUserService;
 
     public ChefOrderService(
             OrderRepository orderRepository,
             OrderItemRepository orderItemRepository,
             OrderStatusHistoryRepository historyRepository,
-            UserRepository userRepository
+            CurrentUserService currentUserService
     ) {
         this.orderRepository = orderRepository;
         this.orderItemRepository = orderItemRepository;
         this.historyRepository = historyRepository;
-        this.userRepository = userRepository;
+        this.currentUserService = currentUserService;
     }
 
     public Page<CustomerOrderSummaryDto> getOrders(
@@ -55,7 +50,7 @@ public class ChefOrderService {
             int page
     ) {
 
-        User chef = currentChef();
+        User chef = currentUserService.getCurrentUser("CHEF");
 
         String normalizedSearch =
                 search == null ? "" : search.trim();
@@ -129,7 +124,7 @@ public class ChefOrderService {
 
     public ChefOrderDetailDto getDetail(Long id) {
 
-        User chef = currentChef();
+        User chef = currentUserService.getCurrentUser("CHEF");
 
         Order order = orderRepository.findById(id)
                 .filter(o -> o.getDeletedAt() == null)
@@ -190,7 +185,7 @@ public class ChefOrderService {
     @Transactional
     public void accept(Long id) {
 
-        User chef = currentChef();
+        User chef = currentUserService.getCurrentUser("CHEF");
 
         Order order = findForUpdate(id);
 
@@ -215,7 +210,7 @@ public class ChefOrderService {
     @Transactional
     public void finish(Long id) {
 
-        User chef = currentChef();
+        User chef = currentUserService.getCurrentUser("CHEF");
 
         Order order = findForUpdate(id);
 
@@ -242,7 +237,7 @@ public class ChefOrderService {
 
     private Order findForUpdate(Long id) {
 
-        return orderRepository.findChefOrderForUpdate(id)
+        return orderRepository.findOrderForUpdate(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Objednávka sa nenašla."
                 ));
@@ -284,30 +279,4 @@ public class ChefOrderService {
                 + user.getProfile().getLastName();
     }
 
-    private User currentChef() {
-
-        Authentication authentication =
-                SecurityContextHolder.getContext()
-                        .getAuthentication();
-
-        if (authentication == null
-                || !authentication.isAuthenticated()
-                || !(authentication.getPrincipal()
-                instanceof UserPrincipal principal)) {
-
-            throw new AccessDeniedException(
-                    "Prístup je povolený iba kuchárovi."
-            );
-        }
-
-        return userRepository.findById(principal.getId())
-                .filter(user ->
-                        user.isActive()
-                                && user.getDeletedAt() == null
-                                && "CHEF".equals(user.getRole().getName())
-                )
-                .orElseThrow(() -> new AccessDeniedException(
-                        "Kuchársky účet nie je dostupný."
-                ));
-    }
 }

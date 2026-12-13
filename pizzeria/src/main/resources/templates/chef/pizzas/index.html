@@ -12,7 +12,7 @@
         <h1 class="mb-0">Pizza</h1>
 
         <a class="btn btn-primary"
-           th:href="@{/chef/pizzas/new}">
+           th:href="@{/chef/pizzas/new(page=${pizzas.number},search=${search},status=${status},sort=${sort})}">
             + Pridať pizzu
         </a>
 
@@ -111,7 +111,7 @@
                         Vyhľadať
                     </button>
 
-                    <a class="btn btn-outline-primary"
+                    <a class="btn btn-primary"
                        th:href="@{/chef/pizzas}">
                         Zrušiť filtre
                     </a>
@@ -161,7 +161,9 @@
 
                         <img th:src="@{${pizza.imagePath}}"
                              th:alt="${pizza.name}"
-                             class="chef-pizza-image">
+                             class="chef-pizza-image"
+                             th:attr="data-pizza-fallback=@{/images/pizza-placeholder.svg}"
+                             loading="lazy">
 
                         <div>
                             <strong th:text="${pizza.name}"></strong>
@@ -256,13 +258,13 @@
 
                         <a class="btn btn-outline-primary btn-sm"
                            th:unless="${pizza.archived}"
-                           th:href="@{/chef/pizzas/{id}/edit(id=${pizza.id})}">
+                           th:href="@{/chef/pizzas/{id}/edit(id=${pizza.id},page=${pizzas.number},search=${search},status=${status},sort=${sort})}">
                             Upraviť
                         </a>
 
                         <form method="post"
                               th:unless="${pizza.archived}"
-                              th:action="@{/chef/pizzas/{id}/deactivate(id=${pizza.id})}"
+                              th:action="@{/chef/pizzas/{id}/deactivate(id=${pizza.id},page=${pizzas.number},search=${search},status=${status},sort=${sort})}"
                               data-confirm-submit
                               data-confirm-title="Vyradiť pizzu?"
                               data-confirm-description="Pizza nebude dostupná pre nové objednávky. Historické objednávky zostanú zachované."
@@ -277,7 +279,7 @@
 
                         <form method="post"
                               th:if="${pizza.archived}"
-                              th:action="@{/chef/pizzas/{id}/restore(id=${pizza.id})}"
+                              th:action="@{/chef/pizzas/{id}/restore(id=${pizza.id},page=${pizzas.number},search=${search},status=${status},sort=${sort})}"
                               data-confirm-submit
                               data-confirm-title="Obnoviť pizzu?"
                               data-confirm-description="Pizza bude opäť zaradená do ponuky podľa dostupnosti ingrediencií a variantov."

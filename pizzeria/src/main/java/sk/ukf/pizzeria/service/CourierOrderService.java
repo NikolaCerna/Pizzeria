@@ -3,10 +3,7 @@ package sk.ukf.pizzeria.service;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import sk.ukf.pizzeria.dto.CourierOrderDetailDto;
@@ -21,8 +18,6 @@ import sk.ukf.pizzeria.exception.ResourceNotFoundException;
 import sk.ukf.pizzeria.repository.OrderRepository;
 import sk.ukf.pizzeria.repository.OrderItemRepository;
 import sk.ukf.pizzeria.repository.OrderStatusHistoryRepository;
-import sk.ukf.pizzeria.repository.UserRepository;
-import sk.ukf.pizzeria.security.UserPrincipal;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -35,19 +30,19 @@ public class CourierOrderService {
     private final OrderRepository orderRepository;
     private final OrderItemRepository orderItemRepository;
     private final OrderStatusHistoryRepository historyRepository;
-    private final UserRepository userRepository;
+    private final CurrentUserService currentUserService;
 
     public CourierOrderService(OrderRepository orderRepository, OrderItemRepository orderItemRepository,
-                               OrderStatusHistoryRepository historyRepository, UserRepository userRepository) {
+                               OrderStatusHistoryRepository historyRepository, CurrentUserService currentUserService) {
         this.orderRepository = orderRepository;
         this.orderItemRepository = orderItemRepository;
         this.historyRepository = historyRepository;
-        this.userRepository = userRepository;
+        this.currentUserService = currentUserService;
     }
 
     @Transactional(readOnly = true)
     public Page<CourierOrderSummaryDto> getOrders(OrderStatus status, String search, String sort, int page) {
-        User courier = currentCourier();
+        User courier = currentUserService.getCurrentUser("COURIER");
         if (status != OrderStatus.READY && status != OrderStatus.OUT_FOR_DELIVERY
                 && status != OrderStatus.DELIVERED) {
             throw new IllegalArgumentException("Nepovolený stav rozvozu.");
@@ -62,7 +57,7 @@ public class CourierOrderService {
 
     @Transactional(readOnly = true)
     public CourierOrderDetailDto getDetail(Long id) {
-        User courier = currentCourier();
+        User courier = currentUserService.getCurrentUser("COURIER");
         Order order = orderRepository.findById(id)
                 .filter(o -> o.getDeletedAt() == null)
                 .orElseThrow(() -> new ResourceNotFoundException("Rozvoz sa nenašiel."));
@@ -112,7 +107,7 @@ public class CourierOrderService {
 
     @Transactional
     public boolean claim(Long id) {
-        User courier = currentCourier();
+        User courier = currentUserService.getCurrentUser("COURIER");
         Order order = orderRepository.findOrderForUpdate(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Rozvoz sa nenašiel."));
         if (!isClaimable(order)) {
@@ -125,7 +120,7 @@ public class CourierOrderService {
 
     @Transactional
     public boolean deliver(Long id) {
-        User courier = currentCourier();
+        User courier = currentUserService.getCurrentUser("COURIER");
         Order order = orderRepository.findOrderForUpdate(id)
                 .filter(o -> o.getCourier() != null && courier.getId().equals(o.getCourier().getId()))
                 .orElseThrow(() -> new ResourceNotFoundException("Rozvoz sa nenašiel."));
@@ -150,15 +145,4 @@ public class CourierOrderService {
         historyRepository.save(history);
     }
 
-    private User currentCourier() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null || !authentication.isAuthenticated()
-                || !(authentication.getPrincipal() instanceof UserPrincipal principal)) {
-            throw new AccessDeniedException("Prístup je povolený iba kuriérovi.");
-        }
-        return userRepository.findById(principal.getId())
-                .filter(user -> user.isActive() && user.getDeletedAt() == null
-                        && "COURIER".equals(user.getRole().getName()))
-                .orElseThrow(() -> new AccessDeniedException("Kuriérsky účet nie je dostupný."));
-    }
 }

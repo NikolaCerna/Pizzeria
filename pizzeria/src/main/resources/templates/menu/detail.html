@@ -57,7 +57,7 @@
                 </div>
             </div>
 
-            <section class="pizza-order-panel" th:unless="${pizza.variants.isEmpty()}">
+            <section class="pizza-order-panel" th:if="${!pizza.variants.isEmpty() and chefSignedIn != true}">
                 <h2 class="h4">Vyberte si svoju pizzu</h2>
                 <form th:if="${customerSignedIn}" th:action="@{/customer/cart/add/{slug}(slug=${pizza.slug})}"
                       th:object="${cartForm}" method="post" class="pizza-order-form">

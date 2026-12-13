@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page('Príliš veľká požiadavka', ~{::main})}">
+<body>
+<main th:replace="~{fragments/error-content :: content(413, 'Požiadavka prekročila povolený limit', 'Obrázok môže mať najviac 5 MB. Ak je menší, formulár mohol obsahovať príliš veľa častí. Vráťte sa do správy ponuky a skúste to znova.')}"></main>
+</body>
+</html>

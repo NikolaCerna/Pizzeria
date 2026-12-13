@@ -14,7 +14,7 @@
     <form method="post"
           enctype="multipart/form-data"
           th:object="${pizzaForm}"
-          th:action="${pizzaId == null} ? @{/chef/pizzas/new} : @{/chef/pizzas/{id}/edit(id=${pizzaId})}">
+          th:action="${pizzaId == null} ? @{/chef/pizzas/new(page=${listState.page},search=${listState.search},status=${listState.status},sort=${listState.sort})} : @{/chef/pizzas/{id}/edit(id=${pizzaId},page=${listState.page},search=${listState.search},status=${listState.status},sort=${listState.sort})}">
 
         <div class="alert alert-danger"
              th:if="${#fields.hasAnyErrors()}">
@@ -96,7 +96,8 @@
 
                     <img id="pizza-image-preview"
                          th:src="@{${pizzaImagePath}}"
-                         alt="Náhľad obrázka pizze">
+                         alt="Náhľad obrázka pizze"
+                         th:attr="data-pizza-fallback=@{/images/pizza-placeholder.svg}">
 
                 </div>
 
@@ -112,7 +113,7 @@
                        accept="image/jpeg,image/png,image/webp">
 
                 <div class="form-text">
-                    JPG, PNG alebo WebP. Maximálne 5 MB.
+                    JPG, PNG alebo WebP. Maximálne 5 MB. Obrázok sa uloží po potvrdení formulára.
                 </div>
 
                 <div id="pizza-image-error"
@@ -393,7 +394,7 @@
             </button>
 
             <a class="btn btn-outline-primary"
-               th:href="@{/chef/pizzas}">
+               th:href="@{/chef/pizzas(page=${listState.page},search=${listState.search},status=${listState.status},sort=${listState.sort})}">
 
                 Zrušiť
 

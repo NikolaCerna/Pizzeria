@@ -15,10 +15,10 @@
         <div class="navigation-links" th:unless="${signedIn == true}">
             <a class="nav-link-custom" th:href="@{/#menu}" th:classappend="${navSection == 'menu'} ? 'nav-active' : ''" th:attr="aria-current=${navSection == 'menu' ? 'page' : null}">Ponuka</a>
             <a class="nav-link-custom" th:href="${loginPizzaSlug != null} ? @{/login(pizza=${loginPizzaSlug})} : @{/login}" th:classappend="${navSection == 'login'} ? 'nav-active' : ''" th:attr="aria-current=${navSection == 'login' ? 'page' : null}">Prihlásenie</a>
-            <a class="btn btn-primary" th:href="@{/register}" th:classappend="${navSection == 'register'} ? 'nav-active' : ''" th:attr="aria-current=${navSection == 'register' ? 'page' : null}">Registrácia</a>
+            <a class="btn btn-primary" th:href="${loginPizzaSlug != null} ? @{/register(pizza=${loginPizzaSlug})} : @{/register}" th:classappend="${navSection == 'register'} ? 'nav-active' : ''" th:attr="aria-current=${navSection == 'register' ? 'page' : null}">Registrácia</a>
         </div>
         <div class="navigation-links" th:if="${signedIn == true}">
-            <a class="nav-link-custom" th:unless="${courierSignedIn or chefSignedIn}" th:href="@{/#menu}" th:classappend="${navSection == 'menu'} ? 'nav-active' : ''" th:attr="aria-current=${navSection == 'menu' ? 'page' : null}">Ponuka</a>
+            <a class="nav-link-custom" th:unless="${courierSignedIn == true or chefSignedIn == true}" th:href="@{/#menu}" th:classappend="${navSection == 'menu'} ? 'nav-active' : ''" th:attr="aria-current=${navSection == 'menu' ? 'page' : null}">Ponuka</a>
             <a class="nav-link-custom cart-nav-link" th:if="${customerSignedIn}" th:href="@{/customer/cart}" th:classappend="${navSection == 'cart'} ? 'nav-active' : ''" th:attr="aria-current=${navSection == 'cart' ? 'page' : null}">
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path d="M4 8h16l-1.2 12H5.2L4 8Z M8 8V6a4 4 0 0 1 8 0v2"
@@ -51,11 +51,12 @@
 
             </a>
             <details class="nav-management" th:if="${chefSignedIn}">
-                <summary class="nav-link-custom" th:classappend="${navSection == 'chef-pizzas' or navSection == 'chef-ingredients' or navSection == 'chef-tags' or navSection == 'chef-sizes'} ? 'nav-active' : ''">
+                <summary class="nav-link-custom" th:classappend="${navSection == 'chef-pizzas' or navSection == 'chef-ingredients' or navSection == 'chef-tags' or navSection == 'chef-sizes' or navSection == 'menu'} ? 'nav-active' : ''">
                     Správa ponuky
                     <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </summary>
                 <div class="nav-management-menu">
+                    <a class="nav-link-custom" th:href="@{/menu}" th:classappend="${navSection == 'menu'} ? 'nav-active' : ''" th:attr="aria-current=${navSection == 'menu' ? 'page' : null}">Náhľad ponuky</a>
                     <a class="nav-link-custom" th:href="@{/chef/pizzas}" th:classappend="${navSection == 'chef-pizzas'} ? 'nav-active' : ''" th:attr="aria-current=${navSection == 'chef-pizzas' ? 'page' : null}">Pizza</a>
                     <a class="nav-link-custom" th:href="@{/chef/ingredients}" th:classappend="${navSection == 'chef-ingredients'} ? 'nav-active' : ''" th:attr="aria-current=${navSection == 'chef-ingredients' ? 'page' : null}">Ingrediencie</a>
                     <a class="nav-link-custom" th:href="@{/chef/tags}" th:classappend="${navSection == 'chef-tags'} ? 'nav-active' : ''" th:attr="aria-current=${navSection == 'chef-tags' ? 'page' : null}">Tagy</a>

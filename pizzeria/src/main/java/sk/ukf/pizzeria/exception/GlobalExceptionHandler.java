@@ -8,11 +8,24 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @ControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ModelAndView handleUploadLimit(MaxUploadSizeExceededException exception) {
+        log.warn("Multipart request rejected: {}", exception.toString(), exception);
+        ModelAndView view = new ModelAndView("error/413");
+        view.setStatus(HttpStatus.valueOf(413));
+        return view;
+    }
 
     @ExceptionHandler(TypeMismatchException.class)
     public ModelAndView handleBadRequest() {

@@ -22,7 +22,7 @@ public class HomeController {
         this.customerOrders = customerOrders;
     }
 
-    @GetMapping("/")
+    @GetMapping({"/", "/menu"})
     public String home(
             @RequestParam(defaultValue = "") String search,
             @RequestParam(required = false) Long tagId,
@@ -33,7 +33,7 @@ public class HomeController {
         if (request.isUserInRole("COURIER")) {
             return "redirect:/courier/orders";
         }
-        if (request.isUserInRole("CHEF")) {
+        if (request.isUserInRole("CHEF") && !"/menu".equals(request.getServletPath())) {
             return "redirect:/chef/orders";
         }
         if (request.isUserInRole("CUSTOMER")) {

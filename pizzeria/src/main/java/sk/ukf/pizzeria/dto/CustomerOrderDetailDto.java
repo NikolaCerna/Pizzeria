@@ -17,7 +17,8 @@ public record CustomerOrderDetailDto(
         String paymentStateLabel,
         boolean paid,
         List<Item> items,
-        List<HistoryEntry> history
+        List<HistoryEntry> history,
+        Long seenEventId
 ) {
     public boolean cancellable() {
         return summary.status() == OrderStatus.NEW;

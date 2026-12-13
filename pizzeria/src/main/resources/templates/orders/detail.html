@@ -114,6 +114,11 @@
     <div th:if="${order.cancellable()}">
         <div th:replace="~{fragments/confirm-dialog :: dialog('cancel-order-dialog')}"></div>
     </div>
+    <form th:if="${order.seenEventId != null}" method="post"
+          th:action="@{/customer/orders/{id}/seen(id=${summary.id})}" data-order-seen hidden>
+        <input type="hidden" name="eventId" th:value="${order.seenEventId}">
+    </form>
+    <script th:src="@{/js/order-seen.js}" defer></script>
 </main>
 </body>
 </html>

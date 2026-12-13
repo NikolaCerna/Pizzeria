@@ -8,6 +8,7 @@
     <h1>Vytvorte si účet</h1>
     <p class="intro">Stačí pár údajov a môžete začať objednávať.</p>
     <form th:action="@{/register}" th:object="${registrationForm}" method="post">
+        <input type="hidden" name="pizza" th:if="${loginPizzaSlug != null}" th:value="${loginPizzaSlug}">
         <label for="firstName">Meno</label>
         <input class="form-control" id="firstName" th:field="*{firstName}" autocomplete="given-name" maxlength="45" required>
         <p class="field-error" th:if="${#fields.hasErrors('firstName')}" th:errors="*{firstName}"></p>
@@ -34,7 +35,7 @@
         <p class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></p>
         <button type="submit" class="btn btn-primary form-submit">Vytvoriť účet</button>
     </form>
-    <p>Máte už účet? <a th:href="@{/login}">Prihláste sa</a>.</p>
+    <p>Máte už účet? <a th:href="${loginPizzaSlug != null} ? @{/login(pizza=${loginPizzaSlug})} : @{/login}">Prihláste sa</a>.</p>
 </main>
 </body>
 </html>

@@ -25,5 +25,6 @@
 
     setInterval(refresh, 15000);
     window.addEventListener('pageshow', refresh);
+    document.addEventListener('order-seen', refresh);
     document.addEventListener('visibilitychange', refresh);
 })();

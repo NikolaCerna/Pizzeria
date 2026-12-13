@@ -2,6 +2,7 @@ package sk.ukf.pizzeria.controller;
 
 import jakarta.validation.Valid;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -9,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import sk.ukf.pizzeria.dto.PizzaFormDto;
+import sk.ukf.pizzeria.dto.ManagedPizzaDto;
 import sk.ukf.pizzeria.service.PizzaManagementService;
 
 import java.util.stream.Collectors;
@@ -25,27 +27,43 @@ public class PizzaManagementController {
         this.pizzaManagementService = pizzaManagementService;
     }
 
-    @GetMapping
-    public String index(
-            @RequestParam(required = false) String search,
+    public record PizzaListState(String search, String status, int page, String sort) {
+    }
+
+    @ModelAttribute("listState")
+    public PizzaListState listState(
+            @RequestParam(defaultValue = "") String search,
             @RequestParam(defaultValue = "all") String status,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "name-asc") String sort,
-            Model model
+            @RequestParam(defaultValue = "name-asc") String sort
     ) {
+        return new PizzaListState(search, status, Math.max(0, page), sort);
+    }
 
-        model.addAttribute(
-                "pizzas",
-                pizzaManagementService.findAll(
-                        search, status, page, sort
-                )
-        );
-
-        model.addAttribute("search", search);
-        model.addAttribute("status", status);
-        model.addAttribute("sort", sort);
-
+    @GetMapping
+    public String index(@ModelAttribute(value = "listState", binding = false) PizzaListState state,
+                        Model model, RedirectAttributes redirect) {
+        Page<ManagedPizzaDto> pizzas = pizzaManagementService.findAll(
+                state.search(), state.status(), state.page(), state.sort());
+        int lastPage = Math.max(0, pizzas.getTotalPages() - 1);
+        if (state.page() > lastPage) {
+            return redirectToList(new PizzaListState(state.search(), state.status(), lastPage, state.sort()), redirect);
+        }
+        model.addAttribute("pizzas", pizzas);
+        model.addAttribute("search", state.search());
+        model.addAttribute("status", state.status());
+        model.addAttribute("sort", state.sort());
         return "chef/pizzas/index";
+    }
+
+    private String redirectToList(PizzaListState state, RedirectAttributes redirect) {
+        redirect.addAttribute("page", state.page());
+        redirect.addAttribute("status", state.status());
+        redirect.addAttribute("sort", state.sort());
+        if (!state.search().isBlank()) {
+            redirect.addAttribute("search", state.search());
+        }
+        return "redirect:/chef/pizzas";
     }
 
     @GetMapping("/new")
@@ -69,6 +87,7 @@ public class PizzaManagementController {
             @RequestParam(name = "image", required = false)
             MultipartFile image,
             Model model,
+            @ModelAttribute(value = "listState", binding = false) PizzaListState state,
             RedirectAttributes redirect
     ) {
 
@@ -109,13 +128,14 @@ public class PizzaManagementController {
                 "success", "Pizza bola pridaná."
         );
 
-        return "redirect:/chef/pizzas";
+        return redirectToList(state, redirect);
     }
 
     @GetMapping("/{id}/edit")
     public String editForm(
             @PathVariable Long id,
             Model model,
+            @ModelAttribute(value = "listState", binding = false) PizzaListState state,
             RedirectAttributes redirect
     ) {
 
@@ -132,7 +152,7 @@ public class PizzaManagementController {
                     "errorMessage", ex.getMessage()
             );
 
-            return "redirect:/chef/pizzas";
+            return redirectToList(state, redirect);
         }
 
         model.addAttribute("pizzaId", id);
@@ -151,6 +171,7 @@ public class PizzaManagementController {
             @RequestParam(name = "image", required = false)
             MultipartFile image,
             Model model,
+            @ModelAttribute(value = "listState", binding = false) PizzaListState state,
             RedirectAttributes redirect
     ) {
 
@@ -193,7 +214,7 @@ public class PizzaManagementController {
                 "success", "Pizza bola upravená."
         );
 
-        return "redirect:/chef/pizzas";
+        return redirectToList(state, redirect);
     }
 
     private void loadFormOptions(Model model) {
@@ -236,6 +257,7 @@ public class PizzaManagementController {
     @PostMapping("/{id}/deactivate")
     public String deactivate(
             @PathVariable Long id,
+            @ModelAttribute(value = "listState", binding = false) PizzaListState state,
             RedirectAttributes redirect
     ) {
 
@@ -256,12 +278,13 @@ public class PizzaManagementController {
             );
         }
 
-        return "redirect:/chef/pizzas";
+        return redirectToList(state, redirect);
     }
 
     @PostMapping("/{id}/restore")
     public String restore(
             @PathVariable Long id,
+            @ModelAttribute(value = "listState", binding = false) PizzaListState state,
             RedirectAttributes redirect
     ) {
 
@@ -282,6 +305,6 @@ public class PizzaManagementController {
             );
         }
 
-        return "redirect:/chef/pizzas";
+        return redirectToList(state, redirect);
     }
 }
