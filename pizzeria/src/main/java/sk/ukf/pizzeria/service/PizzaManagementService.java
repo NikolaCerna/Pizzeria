@@ -659,4 +659,32 @@ public class PizzaManagementService {
 
         return slug;
     }
+
+    @Transactional
+    public void deactivate(Long id) {
+
+        Pizza pizza = findById(id);
+
+        if (pizza.getDeletedAt() != null) {
+            throw new IllegalArgumentException(
+                    "Pizza je už vyradená."
+            );
+        }
+
+        pizza.softDelete();
+    }
+
+    @Transactional
+    public void restore(Long id) {
+
+        Pizza pizza = findById(id);
+
+        if (pizza.getDeletedAt() == null) {
+            throw new IllegalArgumentException(
+                    "Pizza nie je vyradená."
+            );
+        }
+
+        pizza.restore();
+    }
 }

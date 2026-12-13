@@ -218,4 +218,56 @@ public class PizzaManagementController {
                         ))
         );
     }
+
+    @PostMapping("/{id}/deactivate")
+    public String deactivate(
+            @PathVariable Long id,
+            RedirectAttributes redirect
+    ) {
+
+        try {
+
+            pizzaManagementService.deactivate(id);
+
+            redirect.addFlashAttribute(
+                    "success",
+                    "Pizza bola vyradená z ponuky."
+            );
+
+        } catch (IllegalArgumentException ex) {
+
+            redirect.addFlashAttribute(
+                    "errorMessage",
+                    ex.getMessage()
+            );
+        }
+
+        return "redirect:/chef/pizzas";
+    }
+
+    @PostMapping("/{id}/restore")
+    public String restore(
+            @PathVariable Long id,
+            RedirectAttributes redirect
+    ) {
+
+        try {
+
+            pizzaManagementService.restore(id);
+
+            redirect.addFlashAttribute(
+                    "success",
+                    "Pizza bola opäť zaradená do ponuky."
+            );
+
+        } catch (IllegalArgumentException ex) {
+
+            redirect.addFlashAttribute(
+                    "errorMessage",
+                    ex.getMessage()
+            );
+        }
+
+        return "redirect:/chef/pizzas";
+    }
 }

@@ -251,11 +251,47 @@
                 </td>
 
                 <td role="cell" class="chef-cell-actions" data-label="Akcie">
-                    <a class="btn btn-outline-primary btn-sm"
-                       th:unless="${pizza.archived}"
-                       th:href="@{/chef/pizzas/{id}/edit(id=${pizza.id})}">
-                        Upraviť
-                    </a>
+
+                    <div class="d-flex flex-wrap gap-2">
+
+                        <a class="btn btn-outline-primary btn-sm"
+                           th:unless="${pizza.archived}"
+                           th:href="@{/chef/pizzas/{id}/edit(id=${pizza.id})}">
+                            Upraviť
+                        </a>
+
+                        <form method="post"
+                              th:unless="${pizza.archived}"
+                              th:action="@{/chef/pizzas/{id}/deactivate(id=${pizza.id})}"
+                              data-confirm-submit
+                              data-confirm-title="Vyradiť pizzu?"
+                              data-confirm-description="Pizza nebude dostupná pre nové objednávky. Historické objednávky zostanú zachované."
+                              data-confirm-button="Vyradiť">
+
+                            <button type="submit"
+                                    class="btn btn-outline-danger btn-sm">
+                                Vyradiť
+                            </button>
+
+                        </form>
+
+                        <form method="post"
+                              th:if="${pizza.archived}"
+                              th:action="@{/chef/pizzas/{id}/restore(id=${pizza.id})}"
+                              data-confirm-submit
+                              data-confirm-title="Obnoviť pizzu?"
+                              data-confirm-description="Pizza bude opäť zaradená do ponuky podľa dostupnosti ingrediencií a variantov."
+                              data-confirm-button="Obnoviť">
+
+                            <button type="submit"
+                                    class="btn btn-outline-success btn-sm">
+                                Obnoviť
+                            </button>
+
+                        </form>
+
+                    </div>
+
                 </td>
 
             </tr>
@@ -316,6 +352,7 @@
 
         </ul>
     </nav>
+    <div th:replace="~{fragments/confirm-dialog :: dialog('chef-pizza-dialog')}"></div>
 
 </main>
 </body>
