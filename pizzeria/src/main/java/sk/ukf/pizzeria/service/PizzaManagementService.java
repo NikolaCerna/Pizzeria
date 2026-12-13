@@ -6,6 +6,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import sk.ukf.pizzeria.dto.ManagedPizzaDto;
 import sk.ukf.pizzeria.dto.PizzaFormDto;
 import sk.ukf.pizzeria.dto.PizzaVariantFormDto;
@@ -30,19 +31,22 @@ public class PizzaManagementService {
     private final IngredientRepository ingredientRepository;
     private final TagRepository tagRepository;
     private final PizzaSizeRepository pizzaSizeRepository;
+    private final PizzaImageService pizzaImageService;
 
     public PizzaManagementService(
             PizzaRepository pizzaRepository,
             PizzaVariantRepository pizzaVariantRepository,
             IngredientRepository ingredientRepository,
             TagRepository tagRepository,
-            PizzaSizeRepository pizzaSizeRepository
+            PizzaSizeRepository pizzaSizeRepository,
+            PizzaImageService pizzaImageService
     ) {
         this.pizzaRepository = pizzaRepository;
         this.pizzaVariantRepository = pizzaVariantRepository;
         this.ingredientRepository = ingredientRepository;
         this.tagRepository = tagRepository;
         this.pizzaSizeRepository = pizzaSizeRepository;
+        this.pizzaImageService = pizzaImageService;
     }
     public Page<ManagedPizzaDto> findAll(
             String search,
@@ -341,7 +345,7 @@ public class PizzaManagementService {
     }
 
     @Transactional
-    public void create(PizzaFormDto dto) {
+    public void create(PizzaFormDto dto, MultipartFile image) {
 
         String name = dto.getName().trim();
 
@@ -362,11 +366,17 @@ public class PizzaManagementService {
         updateTags(pizza, dto);
         updateVariants(pizza, dto);
 
+        if (image != null && !image.isEmpty()) {
+            pizza.setImagePath(
+                    pizzaImageService.store(image)
+            );
+        }
+
         pizzaRepository.saveAndFlush(pizza);
     }
 
     @Transactional
-    public void update(Long id, PizzaFormDto dto) {
+    public void update(Long id, PizzaFormDto dto, MultipartFile image) {
 
         Pizza pizza = findById(id);
 
@@ -391,6 +401,12 @@ public class PizzaManagementService {
         updateIngredients(pizza, dto);
         updateTags(pizza, dto);
         updateVariants(pizza, dto);
+
+        if (image != null && !image.isEmpty()) {
+            pizza.setImagePath(
+                    pizzaImageService.store(image)
+            );
+        }
 
         pizzaRepository.saveAndFlush(pizza);
     }
@@ -686,5 +702,14 @@ public class PizzaManagementService {
         }
 
         pizza.restore();
+    }
+
+    public String getImagePath(Long id) {
+
+        String path = findById(id).getImagePath();
+
+        return path == null || path.isBlank()
+                ? "/images/pizza-placeholder.svg"
+                : path;
     }
 }

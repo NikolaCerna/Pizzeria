@@ -12,10 +12,9 @@
     </h1>
 
     <form method="post"
+          enctype="multipart/form-data"
           th:object="${pizzaForm}"
-          th:action="${pizzaId == null}
-              ? @{/chef/pizzas/new}
-              : @{/chef/pizzas/{id}/edit(id=${pizzaId})}">
+          th:action="${pizzaId == null} ? @{/chef/pizzas/new} : @{/chef/pizzas/{id}/edit(id=${pizzaId})}">
 
         <div class="alert alert-danger"
              th:if="${#fields.hasAnyErrors()}">
@@ -78,6 +77,54 @@
                     Dostupnosť závisí aj od ingrediencií
                     a variantov pizze.
                 </div>
+
+            </div>
+
+        </div>
+
+        <!-- OBRAZOK PIZZE -->
+
+        <div class="card mb-4">
+
+            <div class="card-body p-4">
+
+                <h2 class="h4 mb-3">
+                    Obrázok pizze
+                </h2>
+
+                <div class="pizza-upload-preview mb-3">
+
+                    <img id="pizza-image-preview"
+                         th:src="@{${pizzaImagePath}}"
+                         alt="Náhľad obrázka pizze">
+
+                </div>
+
+                <label for="pizza-image"
+                       class="form-label"
+                       th:text="${pizzaId == null} ? 'Nahrať obrázok' : 'Nahrať nový obrázok'">
+                </label>
+
+                <input type="file"
+                       id="pizza-image"
+                       name="image"
+                       class="form-control"
+                       accept="image/jpeg,image/png,image/webp">
+
+                <div class="form-text">
+                    JPG, PNG alebo WebP. Maximálne 5 MB.
+                </div>
+
+                <div id="pizza-image-error"
+                     class="text-danger small mt-2"
+                     role="alert"
+                     hidden>
+                </div>
+
+                <p class="form-text" th:if="${pizzaId != null}">
+                    Ak nevyberiete nový obrázok,
+                    zostane zachovaný pôvodný.
+                </p>
 
             </div>
 

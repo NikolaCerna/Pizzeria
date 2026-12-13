@@ -3094,3 +3094,20 @@ a:hover {
 .courier-card .btn {
     min-width: 0;
 }
+
+.pizza-upload-preview {
+    width: 100%;
+    max-width: 360px;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border: 1px solid var(--c-border);
+    border-radius: 16px;
+    background-color: #f7f5f2;
+}
+
+.pizza-upload-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}

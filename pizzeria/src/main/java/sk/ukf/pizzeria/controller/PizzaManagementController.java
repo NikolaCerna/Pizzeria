@@ -6,6 +6,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import sk.ukf.pizzeria.dto.PizzaFormDto;
 import sk.ukf.pizzeria.service.PizzaManagementService;
@@ -65,6 +66,8 @@ public class PizzaManagementController {
             @Valid @ModelAttribute("pizzaForm")
             PizzaFormDto dto,
             BindingResult result,
+            @RequestParam(name = "image", required = false)
+            MultipartFile image,
             Model model,
             RedirectAttributes redirect
     ) {
@@ -78,7 +81,7 @@ public class PizzaManagementController {
 
         try {
 
-            pizzaManagementService.create(dto);
+            pizzaManagementService.create(dto, image);
 
         } catch (IllegalArgumentException ex) {
 
@@ -145,6 +148,8 @@ public class PizzaManagementController {
             @Valid @ModelAttribute("pizzaForm")
             PizzaFormDto dto,
             BindingResult result,
+            @RequestParam(name = "image", required = false)
+            MultipartFile image,
             Model model,
             RedirectAttributes redirect
     ) {
@@ -160,7 +165,7 @@ public class PizzaManagementController {
 
         try {
 
-            pizzaManagementService.update(id, dto);
+            pizzaManagementService.update(id, dto, image);
 
         } catch (IllegalArgumentException ex) {
 
@@ -192,6 +197,15 @@ public class PizzaManagementController {
     }
 
     private void loadFormOptions(Model model) {
+
+        Object pizzaId = model.asMap().get("pizzaId");
+
+        model.addAttribute(
+                "pizzaImagePath",
+                pizzaId instanceof Long id
+                        ? pizzaManagementService.getImagePath(id)
+                        : "/images/pizza-placeholder.svg"
+        );
 
         model.addAttribute(
                 "baseIngredients",
