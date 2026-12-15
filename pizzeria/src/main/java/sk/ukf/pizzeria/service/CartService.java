@@ -117,6 +117,12 @@ public class CartService {
         cartItemRepository.delete(ownItem(itemId, user));
     }
 
+    @Transactional
+    public void clear() {
+        User user = currentUserService.getCurrentUserForUpdate("CUSTOMER");
+        cartItemRepository.deleteAllByUserId(user.getId());
+    }
+
     private CartItem ownItem(Long itemId, User user) {
         return cartItemRepository.findByIdAndUserId(itemId, user.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Položka košíka sa nenašla."));

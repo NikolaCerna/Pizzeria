@@ -94,6 +94,13 @@ public class CartController {
         return "redirect:/customer/cart";
     }
 
+    @PostMapping("/clear")
+    public String clear(RedirectAttributes redirectAttributes) {
+        cartService.clear();
+        redirectAttributes.addFlashAttribute("success", "Košík bol vyprázdnený.");
+        return "redirect:/customer/cart";
+    }
+
     private String cartView(Model model) {
         model.addAttribute("cart", cartService.getCart());
         return "cart/index";

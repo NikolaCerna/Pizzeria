@@ -72,8 +72,8 @@ if (cartPage && window.fetch && window.DOMParser) {
                 cache: 'no-store'
             });
             const nextPage = new DOMParser().parseFromString(await response.text(), 'text/html');
-            const nextCart = nextPage.querySelector('.cart-page');
-            const nextCount = nextPage.querySelector('.cart-nav-count');
+            const nextCart = nextPage.querySelector('.cart-content');
+            const nextCount = nextPage.querySelector('.cart-nav-link[href$="/customer/cart"] .cart-nav-count');
             if (!nextCart && response.redirected && new URL(response.url).origin === location.origin) {
                 location.assign(response.url);
                 return;
@@ -84,8 +84,9 @@ if (cartPage && window.fetch && window.DOMParser) {
 
             // Use authoritative values and validation messages from the server.
             // Event delegation on cartPage stays active after replacing its contents.
-            cartPage.innerHTML = nextCart.innerHTML;
-            const count = document.querySelector('.cart-nav-count');
+            // Keep the shared confirmation dialog mounted across quantity updates.
+            cartPage.querySelector('.cart-content').innerHTML = nextCart.innerHTML;
+            const count = document.querySelector('.cart-nav-link[href$="/customer/cart"] .cart-nav-count');
             if (count) {
                 count.textContent = nextCount.textContent;
                 count.hidden = nextCount.hidden;

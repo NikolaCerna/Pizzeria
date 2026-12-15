@@ -1,0 +1,235 @@
+/* Optional pizza-themed storefront. Staff screens retain their normal header. */
+/* Reserve the same viewport width on short and long pages. */
+html { overflow-y: scroll; }
+@supports (scrollbar-gutter: stable) {
+    html { overflow-y: auto; scrollbar-gutter: stable; }
+}
+.pizza-theme-header {
+    position: relative;
+    background: var(--c-bg);
+}
+.pizza-theme-header .navigation {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 360px) minmax(0, 1fr);
+    align-items: center;
+    gap: 1rem;
+    padding-block: .65rem;
+}
+.pizza-theme-header .brand { justify-self: start; }
+.pizza-theme-header .navigation > .navigation-links {
+    justify-content: flex-end;
+    gap: .65rem;
+}
+.pizza-slice-nav {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    max-width: 360px;
+    min-width: 0;
+    aspect-ratio: 2 / 1;
+    background: url('../images/pizza-nav-half.svg') center / 100% 100% no-repeat;
+    justify-self: center;
+}
+.pizza-nav-slice {
+    position: absolute;
+    inset: 0;
+    display: block;
+    color: var(--c-text);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: clamp(.78rem, 2.8vw, .95rem);
+    
+    -webkit-tap-highlight-color: transparent;
+}
+/* The three hit areas follow the actual 60-degree sectors, not rectangles. */
+.pizza-nav-slice--left {
+    clip-path: polygon(50% 100%, 0 100%, .85% 81.7%, 3% 65.8%, 6.7% 50%, 11.7% 35.7%, 17.9% 23.4%, 25% 13.4%);
+    --label-x: 20%; --label-y: 78%;
+}
+.pizza-nav-slice--middle {
+    clip-path: polygon(50% 100%,25% 13.4%,32.9% 6%,41.3% 1.5%,50% 0,58.7% 1.5%,67.1% 6%,75% 13.4%);
+    --label-x: 50%; --label-y: 29%;
+}
+.pizza-nav-slice--right {
+    clip-path: polygon(50% 100%,75% 13.4%,82.1% 23.4%,88.3% 35.7%,93.3% 50%,97% 65.8%,99.15% 81.7%,100% 100%);
+    --label-x: 80%; --label-y: 78%;
+}
+.pizza-nav-label {
+    position: absolute;
+    left: var(--label-x);
+    top: var(--label-y);
+    transform: translate(-50%, -50%);
+    display: block;
+    align-content: center;
+    width: 30%;
+    min-height: 2.3rem;
+    text-align: center;
+    line-height: 1.1;
+    padding: .2rem .15rem;
+    border-radius: .55rem;
+    background: #fff8eb;
+    box-shadow: 0 1px 3px #76513720;
+    border: 1px solid #d6bda180;
+    white-space: nowrap;
+    transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+}
+.pizza-nav-label .cart-nav-count {
+    position: absolute;
+    top: -.75rem;
+    right: -.25rem;
+    min-width: 1.25rem;
+    min-height: 1.25rem;
+    font-size: .68rem;
+}
+/* Keep the pizza illustration intact; only the labels communicate state. */
+.pizza-nav-slice,
+.pizza-nav-slice.nav-active,
+.pizza-nav-slice:hover,
+.pizza-nav-slice:focus-visible { background-color: transparent; }
+.pizza-nav-slice:not(.nav-active):hover .pizza-nav-label {
+    color: var(--c-primary);
+    border-color: var(--c-primary);
+}
+.pizza-nav-slice.nav-active .pizza-nav-label {
+    color: #fff;
+    background: var(--c-primary);
+    border-color: var(--c-primary);
+}
+.pizza-nav-slice.nav-active:hover .pizza-nav-label {
+    background: var(--c-primary-d);
+    border-color: var(--c-primary-d);
+}
+.pizza-nav-slice.nav-active .cart-nav-count { outline: 1px solid #fff; }
+.pizza-nav-slice:focus-visible .pizza-nav-label { outline: 3px solid var(--c-focus); outline-offset: 3px; }
+.pizza-nav-slice:focus-visible { outline: none; }
+
+/* A small illustrated trattoria, rather than a second pizza. */
+.home-hero.trattoria-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1rem, 3vw, 3rem);
+    width: 100%;
+    max-width: 1160px;
+    margin-inline: auto;
+    padding: clamp(1.5rem, 4vw, 3.5rem);
+    background: var(--c-bg);
+    border: 1px solid var(--c-border);
+    border-radius: 24px;
+    box-shadow: 0 6px 24px #65412809;
+}
+.trattoria-hero .hero-copy { min-width: 0; }
+.trattoria-hero .eyebrow {
+    color: var(--c-accent);
+    margin-bottom: .65rem;
+    font-size: .76rem;
+    letter-spacing: .12em;
+}
+.trattoria-hero .hero-ornament {
+    display: block;
+    width: 66px;
+    height: 24px;
+    margin-bottom: .85rem;
+    color: var(--c-accent);
+}
+.home-hero.trattoria-hero h1 {
+    font-size: clamp(2rem, 4.4vw, 3.8rem);
+    line-height: 1.12;
+    margin-bottom: 1.2rem;
+}
+.trattoria-hero .btn { padding: .7rem 1.3rem; min-height: 44px; }
+.trattoria-illustration {
+    display: block;
+    width: 100%;
+    max-width: 440px;
+    height: auto;
+    justify-self: center;
+}
+.pizza-theme-header + .page-content { padding-top: clamp(1.25rem, 3vw, 2.5rem); }
+.pizza-theme-header + .page-content #menu { scroll-margin-top: 1rem; }
+
+@media (max-width: 800px) {
+    .pizza-theme-header .navigation { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .6rem; }
+    .pizza-theme-header .brand { grid-column: 1; grid-row: 1; }
+    .pizza-theme-header .pizza-slice-nav { grid-column: 1 / -1; grid-row: 2; }
+    .pizza-theme-header .navigation > .navigation-links { grid-column: 2; grid-row: 1; }
+    .pizza-theme-header .navigation-links .btn { padding: .4rem .8rem; }
+}
+@media (max-width: 740px) {
+    .home-hero.trattoria-hero {
+        grid-template-columns: minmax(0, 1fr);
+        gap: .75rem;
+        padding: 1.5rem 1rem .75rem;
+        border-radius: 18px;
+        text-align: center;
+    }
+    .trattoria-hero .hero-ornament { margin-inline: auto; margin-bottom: .5rem; }
+    .home-hero.trattoria-hero h1 { font-size: clamp(1.8rem, 6.7vw, 2.8rem); margin-bottom: .9rem; }
+    .trattoria-hero .eyebrow { font-size: .68rem; letter-spacing: .09em; }
+    .trattoria-illustration { max-width: 255px; }
+}
+@media (max-width: 480px) {
+    .pizza-theme-header .navigation { grid-template-columns: minmax(0, 1fr); }
+    .pizza-theme-header .brand { grid-column: 1; grid-row: 1; justify-self: center; }
+    .pizza-theme-header .pizza-slice-nav { grid-column: 1; grid-row: 2; max-width: 320px; }
+    .pizza-theme-header .navigation > .navigation-links { grid-column: 1; grid-row: 3; justify-content: center; }
+    .pizza-theme-header .navigation-links .nav-link-custom { padding: .35rem; }
+    .pizza-nav-label { padding: .2rem .1rem; font-size: clamp(.67rem, 3.2vw, .85rem); }
+}
+@media (prefers-reduced-motion: reduce) { .pizza-nav-label { transition: none; } }
+
+/* A quiet hand-drawn accent, repeated only on the storefront menu heading. */
+.pizza-theme-header + .page-content #menu-heading::after {
+    content: "";
+    display: block;
+    width: 3.2rem;
+    height: .45rem;
+    margin-top: .18rem;
+    border-top: 2px solid var(--c-primary);
+    border-radius: 50%;
+    transform: rotate(-3deg);
+}
+
+/* Keep the destructive cart action secondary to checkout. */
+.cart-heading .cart-remove { min-height: 44px; border: 1px solid var(--c-border); color: var(--c-primary); }
+
+/* Small, decorative trattoria drawings for empty states. */
+.trattoria-state-art {
+    display: block;
+    width: 116px;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto .85rem;
+}
+.error-card .trattoria-state-art,
+.cart-empty .trattoria-state-art { width: 144px; }
+.menu-empty.trattoria-empty-search {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(1rem, 4vw, 2.5rem);
+}
+.trattoria-empty-search .empty-search-copy { min-width: 0; flex: 1; }
+.trattoria-empty-search .trattoria-state-art {
+    width: 125px;
+    flex: 0 0 auto;
+    margin: 0;
+}
+.trattoria-quiet-state {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    min-width: 0;
+}
+.trattoria-quiet-state .trattoria-state-art {
+    width: 54px;
+    flex: 0 0 auto;
+    margin: 0;
+}
+.trattoria-quiet-state span { min-width: 0; overflow-wrap: break-word; }
+.order-empty .trattoria-state-art { width: 88px; }
+@media (max-width: 480px) {
+    .menu-empty.trattoria-empty-search { flex-direction: column-reverse; align-items: flex-start; gap: .5rem; }
+    .trattoria-empty-search .trattoria-state-art { width: 90px; }
+    .error-card .trattoria-state-art, .cart-empty .trattoria-state-art { width: 112px; }
+}

@@ -12,34 +12,17 @@
         <script th:src="@{/js/home-order-status.js}" defer></script>
     </div>
 
-    <section class="home-hero" th:unless="${chefSignedIn == true}">
+    <section class="home-hero trattoria-hero" th:unless="${chefSignedIn == true or courierSignedIn == true}">
         <div class="hero-copy">
+            <svg class="hero-ornament" viewBox="0 0 66 24" fill="none" aria-hidden="true">
+                <path d="M3 19C20 20 34 15 50 5M24 17C15 16 15 9 10 5C20 5 26 9 24 17ZM35 13C27 7 31 2 34 1C39 4 41 8 35 13ZM42 10C46 2 54 1 62 3C58 10 50 13 42 10Z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
             <p class="eyebrow">Vitajte v našej pizzerii</p>
-
-            <h1>Čerstvá pizza<br>
-                priamo k vám<span class="brand-dot">.</span>
-            </h1>
-
-            <div class="hero-actions" th:unless="${signedIn == true}">
-                <a class="btn btn-primary"
-                   th:href="@{/register}">Vytvoriť účet</a>
-
-                <a class="btn btn-outline-primary"
-                   th:href="@{/login}">Prihlásiť sa</a>
-            </div>
-
-            <div class="hero-actions" th:if="${signedIn == true}">
-                <a class="btn btn-primary"
-                   th:href="@{/profile}">Môj profil</a>
-            </div>
-
-            <a class="btn btn-outline-primary mt-3"
-               href="#menu">Pozrieť ponuku</a>
+            <h1>Čerstvá pizza<br>priamo k vám<span class="brand-dot">.</span></h1>
+            <a class="btn btn-primary" href="#menu">Pozrieť ponuku <span aria-hidden="true"></span></a>
         </div>
-
-        <div class="hero-art" aria-hidden="true">
-            <span class="pizza-illustration">🍕</span>
-        </div>
+        <img class="trattoria-illustration" th:src="@{/images/trattoria-oven.svg}"
+             alt="" width="440" height="300">
     </section>
 
     <section id="menu" class="mt-5" aria-labelledby="menu-heading">
