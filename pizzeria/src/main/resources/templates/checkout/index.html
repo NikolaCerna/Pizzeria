@@ -10,6 +10,7 @@
     </header>
     <div th:replace="~{fragments/flash :: messages}"></div>
     <section class="cart-empty" th:if="${cart.items.empty}">
+        <img class="trattoria-state-art" th:src="@{/images/states/basket.svg}" alt="" aria-hidden="true" width="180" height="132">
         <h2>Váš košík je prázdny</h2>
         <p class="intro">Najprv si vyberte pizzu z ponuky.</p>
         <a class="btn btn-primary" th:href="@{/#menu}">Vybrať pizzu</a>

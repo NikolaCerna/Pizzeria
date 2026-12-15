@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 480" preserveAspectRatio="none">
+  <defs><clipPath id="c"><path d="M27 48Q180 2 333 48L180 453Z"/></clipPath></defs>
+  <path d="M10 26Q180 -19 350 26Q359 29 354 44L187 472Q180 484 173 472L6 44Q1 29 10 26Z" fill="#d99a51" stroke="#b87638" stroke-width="2"/>
+  <path d="M19 42Q180 -4 341 42L180 466Z" fill="#b94731"/>
+  <path d="M27 48Q180 2 333 48L180 453Z" fill="#f6d58f"/>
+  <g clip-path="url(#c)">
+    <g fill="#b74432" stroke="#a23b2b" stroke-width="1.5"><circle cx="55" cy="77" r="17"/><circle cx="308" cy="72" r="17"/><circle cx="142" cy="308" r="18"/><circle cx="205" cy="365" r="19"/><circle cx="213" cy="273" r="15"/></g>
+    <g fill="#547b47"><ellipse cx="103" cy="52" rx="8" ry="17" transform="rotate(50 103 52)"/><ellipse cx="265" cy="49" rx="8" ry="17" transform="rotate(-45 265 49)"/><ellipse cx="177" cy="338" rx="9" ry="20" transform="rotate(-40 177 338)"/><ellipse cx="174" cy="402" rx="7" ry="17" transform="rotate(35 174 402)"/></g>
+    <g fill="#fff0c1"><circle cx="177" cy="282" r="6"/><circle cx="153" cy="364" r="5"/><circle cx="184" cy="430" r="5"/></g>
+  </g>
+</svg>

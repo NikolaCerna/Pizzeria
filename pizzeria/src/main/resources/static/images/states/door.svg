@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 132" fill="none">
+<g stroke="#80573b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="90" cy="116" rx="65" ry="5" fill="#e9d8bd" opacity=".55" stroke="none"/>
+<path d="M43 110V51a47 39 0 0 1 94 0v59Z" fill="#f1dcc0"/>
+<path d="M53 110V52a37 29 0 0 1 74 0v58Z" fill="#c7a582"/>
+<path d="M90 24v86M58 73h27v29H58ZM95 73h27v29H95Z" stroke="#80573b" stroke-width="1.3"/>
+<path d="M57 52a33 25 0 0 1 29-24v36H57ZM94 28a33 25 0 0 1 29 24v12H94Z" fill="#fff8eb"/>
+<path d="M62 50l10-13m26 20 12-15M79 84v8m22-8v8" stroke="#a47b58" stroke-width="1.2"/>
+<path d="M68 57l23-18 20 18" stroke-width="1.4"/><path d="M64 54l50-2 1 17-50 2Z" fill="#dba08a" stroke="#9b543f"/>
+<path d="M79 60q11-5 21 0l-10 8Z" fill="#fff8eb" stroke="#9b543f" stroke-width="1.2"/>
+<path d="M36 110h109M32 115h118M45 51h8m74 0h9M54 27l7 7m58-7-7 7" stroke="#a47b58" stroke-width="1.3"/>
+<path d="M18 88h22l-4 23H22Z" fill="#e4c29c"/><path d="M28 88Q24 70 28 61M28 78Q12 72 16 62Q28 62 28 78Z M28 74Q30 58 42 60Q44 72 28 74Z" fill="#a6ae79" stroke="#66704a" stroke-width="1.4"/>
+</g>
+</svg>

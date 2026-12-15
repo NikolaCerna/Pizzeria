@@ -4,25 +4,28 @@
 
 <div th:fragment="batch" class="pizza-batch" th:attr="data-page=${pizzas.number}">
 
-    <section class="menu-empty" th:if="${pizzas.isEmpty()}">
-        <p class="eyebrow">Naša ponuka</p>
-        <h3 th:if="${pizzas.number == 0}">Nenašli sa žiadne výsledky</h3>
-        <h3 th:if="${pizzas.number > 0}">Na tejto strane nie sú žiadne výsledky</h3>
-        <p class="intro" th:if="${pizzas.number == 0}">Skúste iný názov, ingredienciu alebo kategóriu.</p>
-        <div th:if="${suggestions != null and !#lists.isEmpty(suggestions)}" class="menu-suggestion">
-            <p>Mysleli ste:</p>
-            <div class="menu-suggestion-links">
-                <a class="btn btn-outline-primary"
-                   th:each="suggestion : ${suggestions}"
-                   data-menu-suggestion th:attr="data-search=${suggestion}"
-                   th:href="@{/menu(search=${suggestion},tagId=${tagId},sort=${sort},page=0)} + '#menu'"
-                   th:text="${suggestion}">Margherita</a>
+    <section class="menu-empty trattoria-empty-search" th:if="${pizzas.isEmpty()}">
+        <div class="empty-search-copy">
+            <p class="eyebrow">Naša ponuka</p>
+            <h3 th:if="${pizzas.number == 0}">Nenašli sa žiadne výsledky</h3>
+            <h3 th:if="${pizzas.number > 0}">Na tejto strane nie sú žiadne výsledky</h3>
+            <p class="intro" th:if="${pizzas.number == 0}">Skúste iný názov, ingredienciu alebo kategóriu.</p>
+            <div th:if="${suggestions != null and !#lists.isEmpty(suggestions)}" class="menu-suggestion">
+                <p>Mysleli ste:</p>
+                <div class="menu-suggestion-links">
+                    <a class="btn btn-outline-primary"
+                       th:each="suggestion : ${suggestions}"
+                       data-menu-suggestion th:attr="data-search=${suggestion}"
+                       th:href="@{/menu(search=${suggestion},tagId=${tagId},sort=${sort},page=0)} + '#menu'"
+                       th:text="${suggestion}">Margherita</a>
+                </div>
             </div>
+            <a class="btn btn-outline-primary" th:if="${pizzas.number > 0}"
+               th:href="@{/menu(search=${search},tagId=${tagId},sort=${sort},page=0)} + '#menu'">
+                Prvá strana
+            </a>
         </div>
-        <a class="btn btn-outline-primary" th:if="${pizzas.number > 0}"
-           th:href="@{/menu(search=${search},tagId=${tagId},sort=${sort},page=0)} + '#menu'">
-            Prvá strana
-        </a>
+        <img class="trattoria-state-art" th:src="@{/images/states/search.svg}" alt="" aria-hidden="true" width="180" height="132">
     </section>
 
     <div class="row g-4 mb-4" th:unless="${pizzas.isEmpty()}">

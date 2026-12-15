@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 300" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><path d="M0 0V7" stroke="#80573b" stroke-width=".65" opacity=".3"/></pattern>
+    <g id="leaf" stroke="#69754e" stroke-width="1.15"><path d="M0 0Q-16-15-2-29Q13-17 0 0Z" fill="#b8bb8d"/><path d="M0 0-2-25"/></g>
+    <g id="tomato" stroke="#985b47" stroke-width="1.4"><path d="M0-12C-18-20-24-1-17 11C-10 23 14 23 20 9C26-5 15-20 0-12Z" fill="#dca08b"/><path d="M0-13 10-17 4-9 13-7 1-7-8-4-5-12-13-16 0-13M0-13Q0-21 7-25" stroke="#65734d"/><path d="M-14 3Q-13 10-8 12" stroke="#f7d7c3"/></g>
+  </defs>
+  <!-- Low, domed Neapolitan oven with a wide, shallow mouth and baking deck. -->
+  <path d="M279 98V44Q279 38 285 38H301Q307 38 307 44V111" fill="#d8b493" stroke="#80573b" stroke-width="1.7"/>
+  <path d="M274 38H312V31H274Z" fill="#c89f7d" stroke="#80573b" stroke-width="1.5"/>
+  <path d="M105 235V175C105 108 148 76 220 76C292 76 335 108 335 175V235Z" fill="#e9c9ad" stroke="#80573b" stroke-width="2"/>
+  <path d="M116 174C116 116 156 87 220 87S324 116 324 174" stroke="#a77b5d" stroke-width="1.2"/>
+  <path d="M135 225V185C135 146 168 126 220 126S305 146 305 185V225Z" fill="#d5a984" stroke="#80573b" stroke-width="2"/>
+  <path d="M149 220V185C149 153 177 140 220 140S291 153 291 185V220Z" fill="#70503e" stroke="#583d2d" stroke-width="1.8"/>
+  <path d="M153 218V186C153 158 180 145 220 145S287 158 287 186V218Z" fill="url(#hatch)"/>
+  <g stroke="#a77b5d" stroke-width="1.2">
+    <path d="M108 194H135M108 213H135M112 167 136 173M126 140 148 151M148 116 170 133M179 96 190 128M215 88V126M250 93 244 128M281 106 265 134M307 125 288 151M323 154 303 173M305 194H332M305 213H332"/>
+    <path d="M121 227h9M311 228h11M154 111l9-4M266 105l10 3"/>
+  </g>
+  <!-- Baking deck and a pizza on a long wooden peel; no oversized flames. -->
+  <path d="M138 220H302V235H138Z" fill="#c9a17c" stroke="#80573b" stroke-width="1.5"/>
+  <path d="M145 227H295" stroke="#b08760" stroke-width="1"/>
+  <path d="M180 203Q220 191 259 203L278 216L354 229Q359 232 356 236L276 224L180 219Q168 213 180 203Z" fill="#c09b75" stroke="#80573b" stroke-width="1.5"/>
+  <ellipse cx="217" cy="204" rx="41" ry="13" fill="#d8ae75" stroke="#80573b" stroke-width="1.5"/>
+  <ellipse cx="217" cy="202" rx="34" ry="9" fill="#ead1a2" stroke="#ae7955" stroke-width="1"/>
+  <g fill="#b97860" stroke="#985b47" stroke-width=".7"><ellipse cx="198" cy="200" rx="5" ry="2.6"/><ellipse cx="226" cy="205" rx="5.5" ry="2.6"/><ellipse cx="236" cy="199" rx="4.8" ry="2.5"/></g>
+  <g fill="#9da47c" stroke="#69754e" stroke-width=".65"><path d="M205 206q6-7 12-4q-5 5-12 4Z"/><path d="M219 198q4-6 10-3q-3 5-10 3Z"/></g>
+  <g stroke="#bba18a" stroke-width="1" opacity=".8"><path d="M198 185q-6-6 0-12m17 10q-6-7 0-14m17 15q-6-6 0-11"/></g>
+  <path d="M99 235H341V246H99Z" fill="#d6b18c" stroke="#80573b" stroke-width="1.7"/>
+  <path d="M28 247Q221 243 412 247L408 262Q222 266 32 262Z" fill="#e5c4a0" stroke="#80573b" stroke-width="1.8"/><path d="M44 255Q150 250 207 255T394 254" stroke="#b08760" stroke-width="1"/>
+  <!-- Basil in a little clay pot, and tomatoes on the counter. -->
+  <g stroke="#80573b" stroke-width="1.6"><path d="M45 197H96L89 245H53Z" fill="#d9ae8c"/><path d="M44 196Q70 191 97 196V205H44Z" fill="#e9c6a5"/><path d="M58 212 63 238M72 212V240M85 212 81 238" stroke="#a87851" stroke-width="1"/></g>
+  <path d="M70 196Q66 165 51 142M70 195Q75 162 95 141M70 196Q70 152 72 122" stroke="#69754e" stroke-width="1.6"/>
+  <use href="#leaf" transform="translate(59 165) rotate(-52)"/><use href="#leaf" transform="translate(75 155) rotate(34)"/><use href="#leaf" transform="translate(72 145) rotate(6)"/><use href="#leaf" transform="translate(84 173) rotate(63)"/><use href="#leaf" transform="translate(53 151) rotate(-37) scale(.8)"/>
+  <use href="#tomato" transform="translate(112 231) scale(.68)"/><use href="#tomato" transform="translate(137 233) scale(.56)"/>
+  <!-- Olive oil bottle and a folded linen napkin. -->
+  <g transform="translate(13 -7)" stroke="#80573b" stroke-width="1.6"><path d="M361 155H375V181Q387 187 387 200V242Q368 247 349 242V200Q349 187 361 181Z" fill="#f2e5b7"/><path d="M353 213Q368 210 383 213V239Q368 242 353 239Z" fill="#c6b67a" stroke="none"/><path d="M360 145H376V156H360Z" fill="#b58a62"/><path d="M358 198H378V222H358Z" fill="#fff5e3"/><path d="M361 215Q371 210 375 203M366 211Q359 205 364 203M370 207Q375 199 378 204" stroke="#69754e" stroke-width="1.1"/></g>
+  <path d="M306 242 344 231 362 250 318 264Z" fill="#f3dfc5" stroke="#b28a69" stroke-width="1.4"/><path d="M314 240 327 259M325 237 339 255M337 234 351 251M309 248 351 237M313 255 357 244" stroke="#b87967" stroke-width="1.2" opacity=".7"/>
+  <g stroke="#b08b68" stroke-width="1.1" opacity=".6"><path d="M51 275h85m18 0h19m90 0h119M75 282h41m190 0h50"/><path d="M157 22l6-7m8 4 4-7m98 8-4-7m15 13-4-7"/></g>
+</svg>

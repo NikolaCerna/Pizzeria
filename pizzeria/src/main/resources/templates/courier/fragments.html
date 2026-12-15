@@ -29,6 +29,7 @@
 <div id="order-results" th:fragment="results" aria-busy="false">
     <p class="order-results-count" role="status" th:text="${'Počet objednávok: ' + orders.totalElements}"></p>
     <section class="order-empty" th:if="${orders.empty}">
+        <img class="trattoria-state-art" th:src="@{/images/states/receipt.svg}" alt="" aria-hidden="true" width="180" height="132">
         <h2 th:if="${!#strings.isEmpty(search)}">Nenašli sa žiadne objednávky</h2>
         <h2 th:if="${#strings.isEmpty(search) and selectedStatus == 'READY'}">Žiadne objednávky na prevzatie</h2>
         <h2 th:if="${#strings.isEmpty(search) and selectedStatus == 'OUT_FOR_DELIVERY'}">Momentálne nemáte rozvoz</h2>
