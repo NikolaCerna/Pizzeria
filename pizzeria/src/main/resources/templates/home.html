@@ -101,14 +101,22 @@
                 </select>
             </div>
 
-            <div class="col-12" id="menu-submit-wrap">
-                <button class="btn btn-primary" type="submit">
-                    Hľadať
-                </button>
-            </div>
+            <div class="col-12 d-flex flex-wrap gap-2">
 
-            <div class="col-12">
-                <a id="menu-reset" class="btn btn-primary" th:href="${chefSignedIn == true} ? @{/menu#menu} : @{/#menu}">Zrušiť filtre</a>
+                <div id="menu-submit-wrap">
+
+                    <button class="btn btn-primary" type="submit">
+                        Hľadať
+                    </button>
+
+                </div>
+
+                <a id="menu-reset"
+                   class="btn btn-outline-primary"
+                   th:href="${chefSignedIn == true} ? @{/menu#menu} : @{/#menu}">
+                    Zrušiť filtre
+                </a>
+
             </div>
 
         </form>

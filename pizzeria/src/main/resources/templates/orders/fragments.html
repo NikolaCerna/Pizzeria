@@ -7,8 +7,7 @@
             <h2>Aktívne objednávky</h2>
             <span class="courier-section-count" th:text="${orders.totalElements}"></span>
         </div>
-        <p class="courier-no-active trattoria-quiet-state" th:if="${orders.empty}">
-            <img class="trattoria-state-art" th:src="@{/images/states/receipt.svg}" alt="" aria-hidden="true" width="180" height="132">
+        <p class="courier-no-active" th:if="${orders.empty}">
             <span>Žiadne aktívne objednávky.</span>
         </p>
         <div th:replace="~{orders/fragments :: cards(${orders})}"></div>
@@ -25,8 +24,7 @@
             <h2>História objednávok</h2>
             <span class="courier-section-count" th:text="${historyOrders.totalElements}"></span>
         </div>
-        <p class="courier-no-active trattoria-quiet-state" th:if="${historyOrders.empty}">
-            <img class="trattoria-state-art" th:src="@{/images/states/receipt.svg}" alt="" aria-hidden="true" width="180" height="132">
+        <p class="courier-no-active" th:if="${historyOrders.empty}">
             <span>Žiadne doručené ani zrušené objednávky.</span>
         </p>
         <div th:replace="~{orders/fragments :: cards(${historyOrders})}"></div>

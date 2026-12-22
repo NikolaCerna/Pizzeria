@@ -39,7 +39,6 @@
                 if (saved !== null) {
                     const available = Array.from(select.options).some(option => option.value === saved);
                     select.value = available ? saved : '';
-                    window.refreshPizzeriaSelects?.(form);
                     if (!available && unavailable) {
                         unavailable.hidden = false;
                     }

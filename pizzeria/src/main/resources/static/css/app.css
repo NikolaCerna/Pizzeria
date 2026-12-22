@@ -154,11 +154,11 @@ a:hover {
     justify-content: center;
     min-height: 44px;
     border: 1px solid transparent;
-    --bs-btn-border-radius: 999px;
+    --bs-btn-border-radius: 8px;
     border-radius: var(--bs-btn-border-radius);
     padding: .65rem 1.15rem;
     font: inherit;
-    font-weight: 700;
+    font-weight: 600;
     text-decoration: none;
     cursor: pointer;
     transition: background-color .15s, color .15s;
@@ -199,30 +199,6 @@ a:hover {
     color: #FFFFFF;
     background: var(--c-primary);
     border-color: var(--c-primary);
-}
-
-
-.card-brand-mark {
-    display: flex;
-    justify-content: center;
-    margin-bottom: 1rem;
-}
-
-.card-brand-mark__ring {
-    width: 68px;
-    height: 68px;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: radial-gradient(circle at 30% 30%, #FFF0E0 0%, #FFE0BF 55%, #FFD4A5 100%);
-    box-shadow: inset 0 0 0 1px rgba(200, 50, 30, .08);
-}
-
-.card-brand-mark__icon {
-    width: 36px;
-    height: 36px;
-    color: var(--c-primary);
-    transform: rotate(-10deg);
 }
 
 .flash-stack {
@@ -721,9 +697,9 @@ a:hover {
 
 .pizza-tag {
     display: inline-block;
-    padding: .2rem .65rem;
+    padding: .2rem .5rem;
     margin: 0 .25rem .25rem 0;
-    border-radius: 20px;
+    border-radius: 5px;
     background: #e8f1e7;
     color: var(--c-accent);
     font-size: .8rem;
@@ -741,7 +717,7 @@ a:hover {
     min-height: 48px;
     padding: .65rem 2.8rem .65rem 1rem;
     border: 1px solid #B6A69A;
-    border-radius: 16px;
+    border-radius: 8px;
     background-color: var(--c-surface);
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%237A6A5F' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     background-position: right 1rem center;
@@ -759,10 +735,6 @@ a:hover {
 .form-select:focus {
     border-color: var(--c-accent);
     box-shadow: none;
-}
-
-#menu-filters .form-control {
-    border-radius: 16px;
 }
 
 .pizza-card {
@@ -1150,14 +1122,30 @@ a:hover {
 
 /* Clickable catalog cards and synchronized size selection in pizza detail. */
 .pizza-card {
-    position: relative;
-    cursor: pointer;
-    transition: border-color .15s, box-shadow .15s;
+    border: 1px solid var(--c-border);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: none;
+}
+
+.pizza-card .card-body {
+    padding: 1.1rem;
+}
+
+.pizza-ingredients {
+    font-size: .9rem;
+    color: var(--c-muted);
+    line-height: 1.5;
+}
+
+.pizza-price {
+    font-size: 1.15rem;
+    color: var(--c-text);
 }
 
 .pizza-card:hover {
     border-color: var(--c-primary);
-    box-shadow: 0 8px 24px rgba(43, 29, 22, .12);
+    box-shadow: var(--shadow);
 }
 
 .pizza-variant-list {
@@ -1465,143 +1453,6 @@ a:hover {
     .address-checkout-action .btn {
         width: 100%;
     }
-}
-
-/* Shared enhanced dropdown. The native select remains the form data source. */
-.custom-select {
-    position: relative;
-    min-width: 0;
-    width: 100%;
-}
-
-.custom-select.is-open {
-    z-index: 15;
-}
-
-.custom-select .custom-select-native {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    min-height: 0;
-    padding: 0;
-    border: 0;
-    opacity: 0;
-    pointer-events: none;
-}
-
-.custom-select-trigger {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: .75rem;
-    width: 100%;
-    min-height: 48px;
-    padding: .65rem 1rem;
-    border: 1px solid #B6A69A;
-    border-radius: 16px;
-    background: var(--c-surface);
-    color: var(--c-text);
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-    transition: border-color .15s, background-color .15s;
-}
-
-.custom-select-trigger::after {
-    content: '';
-    flex: 0 0 .55rem;
-    height: .55rem;
-    margin: 0 .15rem .25rem .25rem;
-    border-right: 1.8px solid var(--c-muted);
-    border-bottom: 1.8px solid var(--c-muted);
-    transform: rotate(45deg);
-}
-
-.custom-select.is-open .custom-select-trigger::after {
-    margin-top: .35rem;
-    transform: rotate(225deg);
-}
-
-.custom-select-trigger:not(:disabled):hover,
-.custom-select.is-open .custom-select-trigger {
-    border-color: var(--c-accent);
-}
-
-.custom-select-trigger:disabled {
-    opacity: .6;
-    cursor: not-allowed;
-}
-
-.custom-select-trigger[aria-invalid='true'],
-.custom-select-native.is-invalid + .custom-select-trigger {
-    border-color: var(--c-primary-d);
-}
-
-.custom-select-value {
-    min-width: 0;
-    overflow-wrap: anywhere;
-}
-
-.custom-select-options {
-    position: absolute;
-    top: calc(100% + .4rem);
-    left: 0;
-    right: 0;
-    max-height: 280px;
-    padding: .35rem;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    border: 1px solid var(--c-border);
-    border-radius: 16px;
-    background: var(--c-surface);
-    box-shadow: 0 12px 30px rgba(43, 29, 22, .15);
-}
-
-.custom-select.opens-up .custom-select-options {
-    top: auto;
-    bottom: calc(100% + .4rem);
-}
-
-.custom-select-option {
-    position: relative;
-    padding: .7rem 2rem .7rem .75rem;
-    min-height: 44px;
-    border-radius: 11px;
-    color: var(--c-text);
-    overflow-wrap: anywhere;
-    cursor: pointer;
-}
-
-.custom-select-option[aria-selected='true'] {
-    background: #EDF5ED;
-    color: var(--c-accent);
-    font-weight: 600;
-}
-
-.custom-select-option[aria-selected='true']::after {
-    content: '✓';
-    position: absolute;
-    right: .75rem;
-    top: .7rem;
-}
-
-.custom-select-option.is-active {
-    background: var(--c-bg);
-    box-shadow: inset 0 0 0 1px var(--c-border);
-}
-
-.custom-select-option.is-active[aria-selected='true'] {
-    background: #E5F0E5;
-    box-shadow: inset 0 0 0 1px var(--c-accent);
-}
-
-.custom-select-option[aria-disabled='true'] {
-    opacity: .5;
-    cursor: not-allowed;
-}
-
-.custom-select-error {
-    margin-top: .35rem;
 }
 
 /* Customer order history */

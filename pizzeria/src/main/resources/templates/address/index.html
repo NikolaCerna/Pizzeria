@@ -22,7 +22,6 @@
     <div th:replace="~{fragments/confirm-dialog :: dialog('delete-address-dialog')}"></div>
 
     <section class="address-empty" th:if="${#lists.isEmpty(addresses)}">
-        <div th:replace="~{fragments/brand-mark :: mark}"></div>
         <h2>Zatiaľ nemáte uloženú adresu</h2>
         <p class="intro">Pridajte prvú adresu, aby ste ju mali poruke pri objednávaní.</p>
         <a class="btn btn-outline-primary" th:href="@{/customer/addresses/create(checkout=${checkoutContext})}">Pridať prvú adresu</a>

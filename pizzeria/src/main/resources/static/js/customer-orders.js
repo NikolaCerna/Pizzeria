@@ -27,7 +27,6 @@
         form.elements.status.value = url.searchParams.get('status') || form.dataset.defaultStatus || '';
         form.elements.sort.value = url.searchParams.get('sort') || 'priority';
         if (!form.elements.sort.value) form.elements.sort.value = 'priority';
-        window.refreshPizzeriaSelects?.(form);
     }
 
     async function load(url, mode = 'replace') {

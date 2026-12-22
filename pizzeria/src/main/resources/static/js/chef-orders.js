@@ -26,7 +26,6 @@
         form.elements.search.value = url.searchParams.get('search') || '';
         form.elements.sort.value = url.searchParams.get('sort') || form.dataset.defaultSort;
         if (!form.elements.sort.value) form.elements.sort.value = form.dataset.defaultSort;
-        window.refreshPizzeriaSelects?.(form);
     }
 
     function interacting() {

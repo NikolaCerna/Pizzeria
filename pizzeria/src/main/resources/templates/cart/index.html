@@ -29,7 +29,6 @@
         <p class="visually-hidden cart-update-status" role="status"></p>
 
         <section class="cart-empty" th:if="${cart.items.empty}">
-            <img class="trattoria-state-art" th:src="@{/images/states/basket.svg}" alt="" aria-hidden="true" width="180" height="132">
             <h2>Váš košík je zatiaľ prázdny</h2>
             <p class="intro">Vyberte si niečo dobré z našej ponuky.</p>
             <a class="btn btn-primary" th:href="@{/#menu}">Vybrať pizzu</a>
