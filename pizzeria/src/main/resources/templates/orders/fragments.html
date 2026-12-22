@@ -47,7 +47,9 @@
                 <span class="order-update-label" th:if="${unreadOrderIds.contains(order.id)}">Nový stav</span>
             </div>
             <h3 class="customer-order-date" th:text="${order.createdAtLabel()}"></h3>
-            <p class="order-number customer-order-reference" th:text="${order.orderNumber}"></p>
+            <p class="order-number customer-order-reference"
+               th:text="${'Číslo objednávky: ' + order.orderNumber}">
+            </p>
         </div>
         <div class="order-list-action">
             <strong class="order-price" th:text="${#numbers.formatDecimal(order.totalPrice, 1, 2, 'COMMA') + ' €'}"></strong>

@@ -18,6 +18,9 @@
             <div>
                 <span class="courier-active-kicker"><span aria-hidden="true">●</span> Na rozvoze</span>
                 <strong th:text="${order.addressLabel()}"></strong>
+                <span class="order-number"
+                      th:text="${'Číslo objednávky: ' + order.orderNumber}">
+</span>
                 <span class="order-date" th:text="${order.createdAtLabel()}"></span>
             </div>
             <span class="courier-open-detail">Otvoriť rozvoz <span aria-hidden="true">›</span></span>
@@ -45,6 +48,9 @@
             </div>
             <div class="courier-card-address">
                 <h2 th:text="${order.streetLabel()}"></h2>
+                <p class="order-number"
+                   th:text="${'Číslo objednávky: ' + order.orderNumber}">
+                </p>
                 <p class="order-date" th:if="${order.street != null}" th:text="${order.city}"></p>
             </div>
             <div class="courier-card-meta">

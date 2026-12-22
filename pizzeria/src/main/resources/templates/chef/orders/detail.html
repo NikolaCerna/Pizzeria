@@ -7,7 +7,9 @@
     <header class="order-detail-heading">
         <div>
             <h1>Detail objednávky</h1>
-            <p class="order-number" th:text="${summary.orderNumber}"></p>
+            <p class="order-number"
+               th:text="${'Číslo objednávky: ' + summary.orderNumber}">
+            </p>
             <p class="order-date" th:text="${summary.createdAtLabel()}"></p>
         </div>
     </header>

@@ -44,8 +44,8 @@
                   th:text="${order.status.label}"></span>
             <span class="order-date" th:text="${order.createdAtLabel()}"></span>
         </div>
-        <h3>Objednávka</h3>
-        <p class="order-number" th:text="${order.orderNumber}"></p>
+        <h3 th:text="${'Číslo objednávky: ' + order.orderNumber}">
+        </h3>
         <p class="chef-card-price" th:text="${#numbers.formatDecimal(order.totalPrice, 1, 2, 'COMMA') + ' €'}"></p>
         <div class="chef-card-actions">
             <a class="btn btn-outline-primary stretched-link" th:href="@{/chef/orders/{id}(id=${order.id})}">Detail objednávky</a>

@@ -5,7 +5,9 @@
 <main class="orders-page order-detail-page courier-page" th:with="summary=${delivery.summary}">
     <p class="eyebrow">Kuriér</p>
     <h1 th:text="${delivery.preview() ? 'Náhľad rozvozu' : 'Detail rozvozu'}">Detail rozvozu</h1>
-    <p class="order-number" th:text="${summary.orderNumber}"></p>
+    <p class="order-number"
+       th:text="${'Číslo objednávky: ' + summary.orderNumber}">
+    </p>
     <p class="order-date" th:text="${summary.createdAtLabel()}"></p>
     <div th:replace="~{fragments/flash :: messages}"></div>
     <section class="courier-state">

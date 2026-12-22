@@ -145,6 +145,9 @@ public class CheckoutService {
         // The existing CascadeType.PERSIST mappings save the address, items and initial status.
         // If any write fails, the transaction rolls back, including deletion of the cart.
         Order saved = orderRepository.saveAndFlush(order);
+
+        saved.setOrderNumber(saved.getId().toString());
+
         cartItemRepository.deleteAll(cartItems);
         return saved.getId();
     }
