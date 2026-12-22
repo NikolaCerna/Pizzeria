@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html lang="sk" xmlns:th="http://www.thymeleaf.org">
 <body>
-<header class="site-header" th:fragment="header"
-        th:classappend="${signedIn != true or customerSignedIn == true} ? 'pizza-theme-header' : ''">
+<header class="site-header" th:fragment="header">
     <nav class="container navigation" aria-label="Hlavná navigácia">
         <a class="brand" th:href="@{/}">
             <svg class="brand-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true">
@@ -13,42 +12,58 @@
             </svg>
             Pizzeria<span class="brand-dot">.</span>
         </a>
-        <div class="pizza-slice-nav" th:if="${signedIn != true or customerSignedIn == true}">
-            <a class="pizza-nav-slice pizza-nav-slice--left" th:href="@{/#menu}"
-               th:classappend="${navSection == 'menu'} ? 'nav-active' : ''"
-               th:attr="aria-current=${navSection == 'menu' ? 'page' : null}">
-                <span class="pizza-nav-label">Ponuka</span>
+        <div class="navigation-links storefront-links"
+             th:if="${signedIn != true or customerSignedIn == true}">
+
+            <a class="nav-link-custom"
+               th:href="@{/#menu}"
+               th:classappend="${navSection == 'menu'} ? 'nav-active' : ''">
+                Ponuka
             </a>
-            <a class="pizza-nav-slice pizza-nav-slice--middle" th:unless="${signedIn == true}"
+
+            <a class="nav-link-custom"
+               th:unless="${signedIn == true}"
                th:href="${loginPizzaSlug != null} ? @{/login(pizza=${loginPizzaSlug})} : @{/login}"
-               th:classappend="${navSection == 'login'} ? 'nav-active' : ''"
-               th:attr="aria-current=${navSection == 'login' ? 'page' : null}">
-                <span class="pizza-nav-label">Prihlásenie</span>
+               th:classappend="${navSection == 'login'} ? 'nav-active' : ''">
+                Prihlásiť sa
             </a>
-            <a class="pizza-nav-slice pizza-nav-slice--right" th:unless="${signedIn == true}"
+
+            <a class="btn btn-primary"
+               th:unless="${signedIn == true}"
                th:href="${loginPizzaSlug != null} ? @{/register(pizza=${loginPizzaSlug})} : @{/register}"
-               th:classappend="${navSection == 'register'} ? 'nav-active' : ''"
-               th:attr="aria-current=${navSection == 'register' ? 'page' : null}">
-                <span class="pizza-nav-label">Registrácia</span>
+               th:classappend="${navSection == 'register'} ? 'nav-active' : ''">
+                Registrácia
             </a>
-            <a class="pizza-nav-slice pizza-nav-slice--middle cart-nav-link" th:if="${customerSignedIn == true}"
-               th:href="@{/customer/cart}" th:classappend="${navSection == 'cart'} ? 'nav-active' : ''"
-               th:attr="aria-current=${navSection == 'cart' ? 'page' : null}">
-                <span class="pizza-nav-label">Košík
-                    <span class="cart-nav-count" th:hidden="${cartQuantity == null or cartQuantity == 0}"
-                          th:text="${cartQuantity}" aria-live="polite">0</span>
-                </span>
+
+            <a class="nav-link-custom cart-nav-link"
+               th:if="${customerSignedIn}"
+               th:href="@{/customer/cart}"
+               th:classappend="${navSection == 'cart'} ? 'nav-active' : ''">
+
+                Košík
+
+                <span class="cart-nav-count"
+                      th:hidden="${cartQuantity == null or cartQuantity == 0}"
+                      th:text="${cartQuantity}"
+                      aria-live="polite">0</span>
             </a>
-            <a class="pizza-nav-slice pizza-nav-slice--right cart-nav-link" th:if="${customerSignedIn == true}"
-               th:href="@{/customer/orders}" th:classappend="${navSection == 'customer-orders'} ? 'nav-active' : ''"
-               th:attr="aria-current=${navSection == 'customer-orders' ? 'page' : null}">
-                <span class="pizza-nav-label">Moje<br>objednávky
-                    <span class="cart-nav-count" data-order-nav-count
-                          th:attr="data-count-url=@{/profile/navigation-counts}"
-                          th:hidden="${orderNavCount == 0}" th:text="${orderNavCount}"
-                          aria-live="polite" aria-label="Objednávky s novým stavom">0</span>
-                </span>
+
+            <a class="nav-link-custom cart-nav-link"
+               th:if="${customerSignedIn}"
+               th:href="@{/customer/orders}"
+               th:classappend="${navSection == 'customer-orders'} ? 'nav-active' : ''">
+
+                Moje objednávky
+
+                <span class="cart-nav-count"
+                      data-order-nav-count
+                      th:attr="data-count-url=@{/profile/navigation-counts}"
+                      th:hidden="${orderNavCount == 0}"
+                      th:text="${orderNavCount}"
+                      aria-live="polite"
+                      aria-label="Objednávky s novým stavom">0</span>
             </a>
+
         </div>
         <div class="navigation-links" th:if="${signedIn == true}">
             <a class="nav-link-custom cart-nav-link"
