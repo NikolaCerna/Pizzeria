@@ -18,13 +18,15 @@ public class PizzaFormDto {
     @NotNull(message = "Vyberte základ pizze.")
     private Long baseIngredientId;
 
-    private List<Long> ingredientIds = new ArrayList<>();
+    private List<@NotNull @Positive Long> ingredientIds =
+            new ArrayList<>();
 
-    private List<Long> tagIds = new ArrayList<>();
+    private List<@NotNull @Positive Long> tagIds =
+            new ArrayList<>();
 
     @Valid
     @NotNull
-    private List<PizzaVariantFormDto> variants =
+    private List<@NotNull PizzaVariantFormDto> variants =
             new ArrayList<>();
 
     public String getName() {

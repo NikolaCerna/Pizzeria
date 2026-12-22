@@ -1,6 +1,7 @@
 package sk.ukf.pizzeria.controller;
 
 import jakarta.validation.Valid;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -57,8 +58,25 @@ public class AuthController {
         }
         try {
             userService.register(form);
+
         } catch (RegistrationException ex) {
-            bindingResult.rejectValue(ex.getField(), "registration.invalid", ex.getMessage());
+
+            bindingResult.rejectValue(
+                    ex.getField(),
+                    "registration.invalid",
+                    ex.getMessage()
+            );
+
+            return "auth/register";
+
+        } catch (DataIntegrityViolationException ex) {
+
+            bindingResult.rejectValue(
+                    "email",
+                    "registration.conflict",
+                    "Účet sa nepodarilo vytvoriť. Skontrolujte e-mail."
+            );
+
             return "auth/register";
         }
         redirectAttributes.addFlashAttribute("success", "Registrácia bola úspešná. Teraz sa môžete prihlásiť.");
