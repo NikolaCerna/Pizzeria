@@ -208,15 +208,23 @@ a:hover {
 }
 
 .flash {
+    position: relative;
     display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: start;
-    gap: .85rem;
-    padding: .95rem 1rem;
+    justify-items: center;
+    align-items: center;
+    text-align: center;
+    gap: .5rem;
+    padding: 1.25rem 2.75rem;
     border: 1px solid var(--c-border);
     border-radius: 12px;
     background: #FFF7F3;
     box-shadow: var(--shadow);
+}
+
+.flash__body {
+    width: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .flash-success {
@@ -259,14 +267,20 @@ a:hover {
 }
 
 .flash__close {
+    position: absolute;
+    top: .6rem;
+    right: .6rem;
     width: 2rem;
     height: 2rem;
+    display: grid;
+    place-items: center;
     border: 0;
     border-radius: 50%;
     background: transparent;
     color: var(--c-muted);
     font-size: 1.2rem;
     line-height: 1;
+    cursor: pointer;
 }
 
 .flash__close:hover {
@@ -275,10 +289,16 @@ a:hover {
 }
 
 .confirm-dialog {
-    width: min(100% - 2rem, 420px);
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(calc(100% - 2rem), 420px);
+    height: fit-content;
+    max-height: calc(100% - 2rem);
+    overflow: auto;
     border: 0;
     padding: 0;
-    border-radius: 18px;
+    border-radius: 12px;
     background: transparent;
 }
 
@@ -290,10 +310,11 @@ a:hover {
 .confirm-dialog__surface {
     margin: 0;
     padding: 1.5rem;
-    border-radius: 18px;
+    border-radius: 12px;
     border: 1px solid var(--c-border);
     background: var(--c-surface);
     box-shadow: 0 18px 40px rgba(43, 29, 22, .18);
+    text-align: center;
 }
 
 .confirm-dialog__mark {
@@ -319,8 +340,13 @@ a:hover {
 .confirm-dialog__actions {
     display: flex;
     flex-wrap: wrap;
-    justify-content: flex-end;
+    justify-content: center;
     gap: .75rem;
+}
+
+.confirm-dialog__actions .btn {
+    min-width: 130px;
+    max-width: 100%;
 }
 
 /* Account forms */
@@ -653,16 +679,6 @@ a:hover {
 }
 
 @media (max-width: 640px) {
-    .flash {
-        grid-template-columns: auto 1fr;
-    }
-
-    .flash__close {
-        grid-column: 2;
-        justify-self: end;
-        margin-top: -.35rem;
-    }
-
     .confirm-dialog__actions > .btn {
         width: 100%;
     }
@@ -2988,4 +3004,38 @@ a:hover {
         flex-direction: column;
         align-items: flex-start;
     }
+}
+
+.alert,
+.notice,
+.cart-summary-warning,
+.cart-item-warning,
+[role="alert"] {
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.alert {
+    border-radius: 12px;
+}
+
+.alert-danger,
+.notice.error,
+.cart-summary-warning {
+    padding: .85rem 1rem;
+    border: 1px solid #F1D2C9;
+    border-radius: 12px;
+    background: #FFF3EE;
+    color: var(--c-primary-d);
+}
+
+.alert-info {
+    background: #eef4f7;
+    border-color: #d3e2e8;
+    color: #355563;
+}
+
+.alert ul {
+    padding-left: 0;
+    list-style-position: inside;
 }
