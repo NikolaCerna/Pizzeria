@@ -95,6 +95,20 @@ public class Pizza {
         this.available = true;
     }
 
+    public boolean hasValidIngredients() {
+
+        long baseCount = ingredients.stream()
+                .filter(Ingredient::isBase)
+                .count();
+
+        return baseCount == 1
+                && ingredients.stream()
+                .allMatch(ingredient ->
+                        ingredient.isActive()
+                                && ingredient.getDeletedAt() == null
+                );
+    }
+
     public Long getId() {
         return id;
     }

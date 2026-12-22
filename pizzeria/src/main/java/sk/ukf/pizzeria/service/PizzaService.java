@@ -215,8 +215,7 @@ public class PizzaService {
     }
 
     private PizzaDto mapToDto(Pizza pizza, List<PizzaVariant> availableVariants) {
-        boolean hasUnavailableIngredients = pizza.getIngredients().stream()
-                .anyMatch(ingredient -> !ingredient.isActive() || ingredient.getDeletedAt() != null);
+        boolean hasUnavailableIngredients = !pizza.hasValidIngredients();
 
         // Do not hide ingredients that are still assigned to the recipe.
         // A pizza with an unavailable ingredient cannot currently be offered for purchase.

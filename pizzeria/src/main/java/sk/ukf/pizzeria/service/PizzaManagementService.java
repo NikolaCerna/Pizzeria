@@ -143,7 +143,7 @@ public class PizzaManagementService {
         boolean orderable =
                 pizza.isAvailable()
                         && !archived
-                        && unavailableIngredients.isEmpty()
+                        && pizza.hasValidIngredients()
                         && !variants.isEmpty();
 
         BigDecimal minPrice = variants.stream()

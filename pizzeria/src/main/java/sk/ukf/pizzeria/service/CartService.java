@@ -138,13 +138,15 @@ public class CartService {
     }
 
     static boolean isOrderable(PizzaVariant variant) {
+
         Pizza pizza = variant.getPizza();
-        return pizza.isAvailable() && pizza.getDeletedAt() == null
+
+        return pizza.isAvailable()
+                && pizza.getDeletedAt() == null
                 && variant.isActive()
                 && variant.getPizzaSize().isActive()
                 && variant.getPizzaSize().getDeletedAt() == null
-                && pizza.getIngredients().stream().allMatch(ingredient ->
-                ingredient.isActive() && ingredient.getDeletedAt() == null);
+                && pizza.hasValidIngredients();
     }
 
     private CartItemDto mapToDto(CartItem item) {

@@ -30,12 +30,19 @@
 
             <h2 class="h4">Veľkosti a ceny</h2>
 
-            <p th:if="${pizza.hasUnavailableIngredients}" class="pizza-unavailable" role="status">
-                Pizza je momentálne nedostupná, pretože niektorá z jej ingrediencií nie je dostupná.
+            <p th:if="${pizza.hasUnavailableIngredients}"
+               class="pizza-unavailable"
+               role="status">
+
+                Pizza je momentálne nedostupná kvôli jej zloženiu.
+
             </p>
 
-            <p th:if="${pizza.variants.isEmpty() and !pizza.hasUnavailableIngredients}" class="pizza-unavailable">
+            <p th:if="${pizza.variants.isEmpty() and !pizza.hasUnavailableIngredients}"
+               class="pizza-unavailable">
+
                 Momentálne nie sú dostupné žiadne veľkosti.
+
             </p>
 
             <div class="pizza-variant-list" th:unless="${pizza.variants.isEmpty()}">
