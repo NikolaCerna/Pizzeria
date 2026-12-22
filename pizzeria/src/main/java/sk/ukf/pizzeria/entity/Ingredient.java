@@ -27,6 +27,12 @@ public class Ingredient {
     @Column(name = "is_active", nullable = false)
     private boolean active = true;
 
+    @Column(name = "is_vegetarian", nullable = false)
+    private boolean vegetarian = false;
+
+    @Column(name = "is_vegan", nullable = false)
+    private boolean vegan = false;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -82,6 +88,22 @@ public class Ingredient {
 
     public void setActive(boolean active) {
         this.active = active;
+    }
+
+    public boolean isVegetarian() {
+        return vegetarian;
+    }
+
+    public void setVegetarian(boolean vegetarian) {
+        this.vegetarian = vegetarian;
+    }
+
+    public boolean isVegan() {
+        return vegan;
+    }
+
+    public void setVegan(boolean vegan) {
+        this.vegan = vegan;
     }
 
     public LocalDateTime getCreatedAt() {

@@ -47,8 +47,20 @@
                 <td role="cell" class="chef-cell-value" data-label="Cena" th:text="${#numbers.formatDecimal(ingredient.price, 1, 2, 'COMMA') + ' €'}">
                 </td>
 
-                <td role="cell" class="chef-cell-value" data-label="Typ" th:text="${ingredient.base}
-                    ? 'Základ pizze' : 'Ingrediencia'">
+                <td role="cell"
+                    class="chef-cell-value"
+                    data-label="Typ">
+
+                    <span th:text="${ingredient.base
+                        ? 'Základ pizze' : 'Ingrediencia'}">
+                    </span>
+
+                    <div class="small text-muted"
+                         th:if="${ingredient.vegan or ingredient.vegetarian}"
+                         th:text="${ingredient.vegan
+             ? 'Vegánska' : 'Vegetariánska'}">
+                    </div>
+
                 </td>
 
                 <td role="cell" class="chef-cell-status" data-label="Stav">

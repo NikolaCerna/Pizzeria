@@ -85,10 +85,31 @@
 
                 </div>
 
+                <div class="form-check mb-3">
+                    <input type="checkbox"
+                           id="vegetarian"
+                           class="form-check-input"
+                           th:field="*{vegetarian}">
+
+                    <label for="vegetarian" class="form-check-label">
+                        Vegetariánska ingrediencia
+                    </label>
+                </div>
+
+                <div class="form-check mb-4">
+                    <input type="checkbox"
+                           id="vegan"
+                           class="form-check-input"
+                           th:field="*{vegan}">
+
+                    <label for="vegan" class="form-check-label">
+                        Vegánska ingrediencia
+                    </label>
+                </div>
+
                 <div class="d-flex gap-2">
 
-                    <button class="btn btn-primary"
-                            type="submit">
+                    <button class="btn btn-primary" type="submit">
                         Uložiť
                     </button>
 

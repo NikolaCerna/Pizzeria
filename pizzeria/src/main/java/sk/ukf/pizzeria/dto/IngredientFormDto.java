@@ -19,6 +19,10 @@ public class IngredientFormDto {
 
     private boolean base;
 
+    private boolean vegetarian;
+
+    private boolean vegan;
+
     public String getName() {
         return name;
     }
@@ -41,5 +45,21 @@ public class IngredientFormDto {
 
     public void setBase(boolean base) {
         this.base = base;
+    }
+
+    public boolean isVegetarian() {
+        return vegetarian;
+    }
+
+    public void setVegetarian(boolean vegetarian) {
+        this.vegetarian = vegetarian;
+    }
+
+    public boolean isVegan() {
+        return vegan;
+    }
+
+    public void setVegan(boolean vegan) {
+        this.vegan = vegan;
     }
 }

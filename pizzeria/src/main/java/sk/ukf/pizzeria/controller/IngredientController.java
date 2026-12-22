@@ -61,8 +61,7 @@ public class IngredientController {
 
         } catch (IllegalArgumentException ex) {
 
-            result.rejectValue(
-                    "name",
+            result.reject(
                     "ingredient.invalid",
                     ex.getMessage()
             );
@@ -123,8 +122,7 @@ public class IngredientController {
 
         } catch (IllegalArgumentException ex) {
 
-            result.rejectValue(
-                    "name",
+            result.reject(
                     "ingredient.invalid",
                     ex.getMessage()
             );

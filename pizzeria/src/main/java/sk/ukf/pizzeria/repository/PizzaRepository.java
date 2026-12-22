@@ -132,4 +132,6 @@ public interface PizzaRepository extends JpaRepository<Pizza, Long> {
     boolean existsByNameIgnoreCaseAndIdNot(
             String name, Long id
     );
+
+    boolean existsByIngredients_Id(Long ingredientId);
 }
