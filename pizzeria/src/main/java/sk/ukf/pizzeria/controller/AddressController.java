@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import sk.ukf.pizzeria.dto.AddressForm;
+import sk.ukf.pizzeria.exception.AddressLookupException;
 import sk.ukf.pizzeria.service.AddressService;
 
 @Controller
@@ -44,6 +45,7 @@ public class AddressController {
     public String createForm(@RequestParam(name = "checkout", defaultValue = "false") boolean checkout,
                              Model model) {
         AddressForm form = new AddressForm();
+        form.setCity("Nitra");
         form.setCountry("Slovensko");
         model.addAttribute("addressForm", form);
         return formView(model, null, checkout);
@@ -57,7 +59,20 @@ public class AddressController {
         if (bindingResult.hasErrors()) {
             return formView(model, null, checkout);
         }
-        Long addressId = addressService.create(form);
+        Long addressId;
+
+        try {
+            addressId = addressService.create(form);
+
+        } catch (AddressLookupException ex) {
+
+            bindingResult.reject(
+                    "address.invalid",
+                    ex.getMessage()
+            );
+
+            return formView(model, null, checkout);
+        }
         redirectAttributes.addFlashAttribute("success", "Adresa bola pridaná.");
         if (checkout) {
             redirectAttributes.addFlashAttribute("newCheckoutAddressId", addressId);
@@ -85,7 +100,18 @@ public class AddressController {
             addressService.getAddressForm(id);
             return formView(model, id, checkout);
         }
-        addressService.update(id, form);
+        try {
+            addressService.update(id, form);
+
+        } catch (AddressLookupException ex) {
+
+            bindingResult.reject(
+                    "address.invalid",
+                    ex.getMessage()
+            );
+
+            return formView(model, id, checkout);
+        }
         redirectAttributes.addFlashAttribute("success", "Adresa bola upravená.");
         return addressList(checkout);
     }

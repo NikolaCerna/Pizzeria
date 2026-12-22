@@ -3,6 +3,13 @@
 <body>
 <footer class="site-footer" th:fragment="footer">
     <div class="container footer-inner">
+        <p class="small">
+            Údaje o adresách:
+            <a href="https://www.geoapify.com/">Geoapify</a>,
+            <a href="https://www.openstreetmap.org/copyright">
+                © OpenStreetMap contributors
+            </a>
+        </p>
         <a class="footer-brand" th:href="@{/}">Pizzeria.</a>
         <p th:unless="${courierSignedIn == true or chefSignedIn == true}">Čerstvo pripravené. S chuťou.</p>
     </div>

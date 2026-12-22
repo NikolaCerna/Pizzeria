@@ -8,10 +8,22 @@
 <main class="auth-card profile-card address-form-card">
     <p class="eyebrow">Doručenie</p>
     <h1 th:text="${editing ? 'Upraviť adresu' : 'Pridať adresu'}">Doručovacia adresa</h1>
-    <p class="intro">Vyplňte adresu, na ktorú vám môžeme doručiť objednávku.</p>
+    <p class="intro">
+        Doručujeme iba v rámci mesta Nitra.
+    </p>
 
     <form th:action="${editing} ? @{/customer/addresses/{id}(id=${addressId},checkout=${checkoutContext})} : @{/customer/addresses(checkout=${checkoutContext})}"
           th:object="${addressForm}" method="post">
+        <div class="alert alert-danger"
+             role="alert"
+             th:if="${#fields.hasGlobalErrors()}">
+
+            <p class="mb-0"
+               th:each="error : ${#fields.globalErrors()}"
+               th:text="${error}">
+            </p>
+
+        </div>
         <label for="street">Ulica</label>
         <input class="form-control" id="street" th:field="*{street}" maxlength="150" required autocomplete="address-line1">
         <p class="field-error" th:if="${#fields.hasErrors('street')}" th:errors="*{street}"></p>
@@ -21,7 +33,13 @@
         <p class="field-error" th:if="${#fields.hasErrors('houseNumber')}" th:errors="*{houseNumber}"></p>
 
         <label for="city">Mesto / obec</label>
-        <input class="form-control" id="city" th:field="*{city}" maxlength="45" required autocomplete="address-level2">
+        <input class="form-control"
+               id="city"
+               th:field="*{city}"
+               maxlength="45"
+               required
+               th:readonly="${!editing}"
+               autocomplete="address-level2">
         <p class="field-error" th:if="${#fields.hasErrors('city')}" th:errors="*{city}"></p>
 
         <label for="postalCode">PSČ</label>
@@ -29,7 +47,13 @@
         <p class="field-error" th:if="${#fields.hasErrors('postalCode')}" th:errors="*{postalCode}"></p>
 
         <label for="country">Krajina</label>
-        <input class="form-control" id="country" th:field="*{country}" maxlength="45" required autocomplete="country-name">
+        <input class="form-control"
+               id="country"
+               th:field="*{country}"
+               maxlength="45"
+               required
+               th:readonly="${!editing}"
+               autocomplete="country-name">
         <p class="field-error" th:if="${#fields.hasErrors('country')}" th:errors="*{country}"></p>
 
         <label for="apartment">Byt / poschodie (nepovinné)</label>
@@ -40,6 +64,11 @@
         <textarea class="form-control" id="deliveryNote" th:field="*{deliveryNote}"
                   rows="3" maxlength="500"></textarea>
         <p class="field-error" th:if="${#fields.hasErrors('deliveryNote')}" th:errors="*{deliveryNote}"></p>
+
+        <p class="form-hint mt-3">
+            Pri ukladaní sa adresa overí prostredníctvom služby
+            Geoapify.
+        </p>
 
         <button class="btn btn-primary form-submit" type="submit">Uložiť adresu</button>
         <a class="address-cancel" th:href="@{/customer/addresses(checkout=${checkoutContext})}">Zrušiť</a>

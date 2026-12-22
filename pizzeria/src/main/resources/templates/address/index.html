@@ -40,6 +40,13 @@
             </p>
             <div class="address-actions">
                 <a class="btn btn-outline-primary"
+                   th:if="${address.mapUrl() != null}"
+                   th:href="${address.mapUrl()}"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    Zobraziť na mape
+                </a>
+                <a class="btn btn-outline-primary"
                    th:href="@{/customer/addresses/{id}/edit(id=${address.id()},checkout=${checkoutContext})}">Upraviť</a>
                 <form th:unless="${address.defaultAddress()}"
                       th:action="@{/customer/addresses/{id}/default(id=${address.id()},checkout=${checkoutContext})}" method="post">

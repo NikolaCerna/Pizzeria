@@ -91,11 +91,22 @@ public class CourierOrderService {
                 address == null ? null : address.getHouseNumber(), order.getPaymentMethod(), order.getPaidAt(),
                 address == null ? null : address.getPostalCode(), address == null ? null : address.getCountry(),
                 items.stream().mapToLong(CourierOrderDetailDto.Item::quantity).sum());
+        String mapUrl = summary.mapUrl();
+
+        if (address != null
+                && address.getLatitude() != null
+                && address.getLongitude() != null) {
+
+            mapUrl = "https://www.google.com/maps/dir/?api=1&destination="
+                    + address.getLatitude().toPlainString()
+                    + "%2C"
+                    + address.getLongitude().toPlainString();
+        }
         // Never put contact information or private delivery instructions in the preview DTO.
         return new CourierOrderDetailDto(summary, ownDelivery ? order.getRecipientName() : null,
                 ownDelivery ? order.getPhone() : null, phoneLink, addressText,
                 ownDelivery && address != null ? address.getApartment() : null,
-                ownDelivery && address != null ? address.getDeliveryNote() : null, summary.mapUrl(), items);
+                ownDelivery && address != null ? address.getDeliveryNote() : null, mapUrl, items);
     }
 
     private boolean isClaimable(Order order) {

@@ -58,7 +58,7 @@ public class CheckoutController {
             form = checkoutService.newForm();
         }
 
-        List<AddressView> addresses = addressService.getAddresses();
+        List<AddressView> addresses = addressService.getDeliveryAddresses();
         Object createdAddress = model.asMap().get("newCheckoutAddressId");
         boolean selectNewAddress = createdAddress instanceof Long id && containsAddress(addresses, id);
         if (selectNewAddress) {
@@ -112,7 +112,7 @@ public class CheckoutController {
                 }
             }
         }
-        return checkoutView(model, session, addressService.getAddresses(), true);
+        return checkoutView(model, session, addressService.getDeliveryAddresses(), true);
     }
 
     @GetMapping("/confirmation/{id}")

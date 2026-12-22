@@ -65,7 +65,11 @@ public class CheckoutService {
                     + customer.getProfile().getLastName());
             form.setPhone(customer.getProfile().getPhone());
         }
-        List<Address> addresses = addressRepository.findAllByUserIdAndDeletedAtIsNull(customer.getId());
+        List<Address> addresses = addressRepository
+                .findAllByUserIdAndDeletedAtIsNull(customer.getId())
+                .stream()
+                .filter(AddressService::canDeliverTo)
+                .toList();
         addresses.stream().filter(Address::isDefaultAddress).findFirst()
                 .or(() -> addresses.stream().min(Comparator.comparing(Address::getId)))
                 .ifPresent(address -> form.setAddressId(address.getId()));
@@ -80,6 +84,13 @@ public class CheckoutService {
         Address address = addressRepository.findByIdAndUserIdAndDeletedAtIsNull(
                         form.getAddressId(), customer.getId())
                 .orElseThrow(() -> new CheckoutException("addressId", "Vyberte platnú vlastnú adresu."));
+        if (!AddressService.canDeliverTo(address)) {
+
+            throw new CheckoutException(
+                    "addressId",
+                    "Vyberte overenú doručovaciu adresu v Nitre."
+            );
+        }
         List<CartItem> cartItems = cartItemRepository.findAllByUserIdOrderByIdAsc(customer.getId());
         if (cartItems.isEmpty()) {
             throw new CheckoutException(null, "Váš košík je prázdny.");

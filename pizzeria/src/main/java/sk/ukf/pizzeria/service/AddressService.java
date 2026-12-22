@@ -9,7 +9,7 @@ import sk.ukf.pizzeria.entity.Address;
 import sk.ukf.pizzeria.entity.User;
 import sk.ukf.pizzeria.exception.ResourceNotFoundException;
 import sk.ukf.pizzeria.repository.AddressRepository;
-
+import sk.ukf.pizzeria.exception.AddressLookupException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -21,18 +21,39 @@ public class AddressService {
 
     private final AddressRepository addressRepository;
     private final CurrentUserService currentUserService;
+    private final GeocodingService geocodingService;
 
-    public AddressService(AddressRepository addressRepository, CurrentUserService currentUserService) {
+    public AddressService(
+            AddressRepository addressRepository,
+            CurrentUserService currentUserService,
+            GeocodingService geocodingService
+    ) {
         this.addressRepository = addressRepository;
         this.currentUserService = currentUserService;
+        this.geocodingService = geocodingService;
     }
 
     @Transactional(readOnly = true)
     public List<AddressView> getAddresses() {
+        return getAddressViews(false);
+    }
+
+    @Transactional(readOnly = true)
+    public List<AddressView> getDeliveryAddresses() {
+        return getAddressViews(true);
+    }
+
+    private List<AddressView> getAddressViews(boolean deliveryOnly) {
+
         User user = currentUserService.getCurrentUser("CUSTOMER");
+
         return activeAddresses(user).stream()
-                .sorted(Comparator.comparing(Address::isDefaultAddress).reversed()
-                        .thenComparing(Address::getId))
+                .filter(address -> !deliveryOnly || canDeliverTo(address))
+                .sorted(
+                        Comparator.comparing(Address::isDefaultAddress)
+                                .reversed()
+                                .thenComparing(Address::getId)
+                )
                 .map(AddressView::from)
                 .toList();
     }
@@ -119,17 +140,28 @@ public class AddressService {
     }
 
     private void applyForm(Address address, AddressForm form) {
+        if (!isDeliveryArea(form.getCity(), form.getCountry())) {
+
+            throw new AddressLookupException(
+                    "Pizza sa momentálne doručuje iba v rámci mesta Nitra."
+            );
+        }
         boolean locationChanged = !Objects.equals(address.getStreet(), form.getStreet())
                 || !Objects.equals(address.getHouseNumber(), form.getHouseNumber())
                 || !Objects.equals(address.getCity(), form.getCity())
                 || !Objects.equals(address.getPostalCode(), form.getPostalCode())
                 || !Objects.equals(address.getCountry(), form.getCountry());
 
-        if (locationChanged) {
-            // Old coordinates must not point to a different delivery location.
-            address.setLatitude(null);
-            address.setLongitude(null);
-            address.setExternalAddressId(null);
+        if (locationChanged
+                || address.getLatitude() == null
+                || address.getLongitude() == null) {
+
+            GeocodingService.Location location =
+                    geocodingService.locate(form);
+
+            address.setLatitude(location.latitude());
+            address.setLongitude(location.longitude());
+            address.setExternalAddressId(location.externalAddressId());
         }
 
         address.setStreet(form.getStreet());
@@ -143,5 +175,20 @@ public class AddressService {
 
     private String emptyToNull(String value) {
         return value == null || value.isBlank() ? null : value;
+    }
+
+    public static boolean isDeliveryArea(String city, String country) {
+
+        return "Nitra".equalsIgnoreCase(city)
+                && ("Slovensko".equalsIgnoreCase(country)
+                || "Slovakia".equalsIgnoreCase(country)
+                || "SK".equalsIgnoreCase(country));
+    }
+
+    public static boolean canDeliverTo(Address address) {
+
+        return isDeliveryArea(address.getCity(), address.getCountry())
+                && address.getLatitude() != null
+                && address.getLongitude() != null;
     }
 }
