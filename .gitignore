@@ -1,0 +1,15 @@
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Maven
+target/
+
+# Nahraté obrázky
+uploads/
+
+# Lokálna konfigurácia
+.env
+.env.*
