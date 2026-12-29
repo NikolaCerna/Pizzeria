@@ -15,47 +15,9 @@ html {
     gap: 1rem;
 }
 
-.storefront-links {
-    margin-left: auto;
-}
 
 .page-content {
     padding-block: 2rem 3rem;
-}
-
-.home-hero.trattoria-hero {
-    grid-template-columns: 1fr 1fr;
-    gap: 0;
-    padding: 0;
-    overflow: hidden;
-    background: #e9eee4;
-    border: none;
-    border-radius: 12px;
-    box-shadow: none;
-}
-
-.hero-copy {
-    padding: clamp(1.5rem, 5vw, 4rem);
-}
-
-.hero-copy h1 {
-    font-size: clamp(2rem, 4.5vw, 3.8rem);
-    line-height: 1.15;
-    margin-bottom: 1rem;
-}
-
-.hero-copy p {
-    color: #4c594b;
-    max-width: 32ch;
-    margin-bottom: 1.5rem;
-}
-
-.trattoria-illustration {
-    display: block;
-    width: 100%;
-    height: 100%;
-    min-height: 300px;
-    object-fit: cover;
 }
 
 #menu {
@@ -83,18 +45,6 @@ html {
         gap: .6rem;
     }
 
-    .storefront-links {
-        margin-left: 0;
-    }
-
-    .home-hero.trattoria-hero {
-        grid-template-columns: 1fr;
-    }
-
-    .trattoria-illustration {
-        min-height: 0;
-        height: 260px;
-    }
 
     .page-content {
         padding-block: 1.25rem 2rem;
@@ -102,3 +52,279 @@ html {
 }
 /* Keep the destructive cart action secondary to checkout. */
 .cart-heading .cart-remove { min-height: 44px; border: 1px solid var(--c-border); color: var(--c-primary); }
+
+/* Storefront only: a thin masthead with a pizza hanging beneath its edge. */
+.pizza-theme-header {
+    --pizza-bar-height: 50px;
+    position: relative;
+    background: transparent;
+    border-bottom: 0;
+}
+.pizza-theme-header::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--pizza-bar-height);
+    border-bottom: 1px solid var(--c-border);
+    pointer-events: none;
+}
+.pizza-theme-header .navigation {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 292px) minmax(0, 1fr);
+    grid-template-rows: var(--pizza-bar-height) auto;
+    align-items: center;
+    gap: 0;
+    padding-block: 0;
+    min-height: 0;
+}
+.pizza-theme-header .brand {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+    font-size: clamp(1.65rem, 2.4vw, 2.1rem);
+    white-space: nowrap;
+}
+.pizza-theme-header .brand-icon {
+    width: 34px;
+    height: 34px;
+}
+.pizza-theme-header .navigation > .navigation-links {
+    grid-column: 3;
+    grid-row: 1;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    gap: .75rem;
+    white-space: nowrap;
+}
+.pizza-theme-header .navigation-links .btn {
+    padding: .35rem .75rem;
+}
+.pizza-theme-header .navigation-links .nav-link-custom {
+    padding-block: .35rem;
+}
+.pizza-slice-nav {
+    grid-column: 2;
+    grid-row: 2;
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    max-width: 292px;
+    min-width: 0;
+    aspect-ratio: 2 / 1;
+    align-self: start;
+    justify-self: center;
+    background: transparent;
+}
+/* Flip only the drawing, not the link text or the navigation itself. */
+.pizza-slice-nav::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url('../images/pizza-nav-half.svg') center / 100% 100% no-repeat;
+    transform: scaleY(-1);
+    pointer-events: none;
+}
+.pizza-nav-slice {
+    position: absolute;
+    inset: 0;
+    display: block;
+    color: var(--c-text);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: .84rem;
+    -webkit-tap-highlight-color: transparent;
+}
+/* Mirror the three interactive sectors vertically to match the lower half. */
+.pizza-nav-slice--left {
+    clip-path: polygon(50% 0, 0 0, .85% 18.3%, 3% 34.2%, 6.7% 50%, 11.7% 64.3%, 17.9% 76.6%, 25% 86.6%);
+    --label-x: 20%; --label-y: 24%;
+}
+.pizza-nav-slice--middle {
+    clip-path: polygon(50% 0, 25% 86.6%, 32.9% 94%, 41.3% 98.5%, 50% 100%, 58.7% 98.5%, 67.1% 94%, 75% 86.6%);
+    --label-x: 50%; --label-y: 73%;
+}
+.pizza-nav-slice--right {
+    clip-path: polygon(50% 0, 75% 86.6%, 82.1% 76.6%, 88.3% 64.3%, 93.3% 50%, 97% 34.2%, 99.15% 18.3%, 100% 0);
+    --label-x: 80%; --label-y: 24%;
+}
+.pizza-nav-label {
+    position: absolute;
+    left: var(--label-x);
+    top: var(--label-y);
+    transform: translate(-50%, -50%);
+    display: block;
+    align-content: center;
+    width: 30%;
+    min-height: 2.1rem;
+    text-align: center;
+    line-height: 1.12;
+    padding: .15rem .1rem;
+    border-radius: .5rem;
+    background: #fff8eb;
+    box-shadow: 0 1px 3px #76513720;
+    border: 1px solid #d6bda180;
+    white-space: nowrap;
+    transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+}
+.pizza-nav-label .cart-nav-count {
+    position: absolute;
+    /* Stay clear of the straight upper edge and the clipped sector borders. */
+    right: .25rem;
+    top: -.65rem;
+    bottom: auto;
+    min-width: 1.2rem;
+    min-height: 1.2rem;
+    padding: .1rem .3rem;
+    font-size: .68rem;
+}
+/* Only labels communicate the selected page. */
+.pizza-nav-slice,
+.pizza-nav-slice.nav-active,
+.pizza-nav-slice:hover,
+.pizza-nav-slice:focus-visible { background-color: transparent; }
+.pizza-nav-slice:not(.nav-active):hover .pizza-nav-label {
+    color: var(--c-primary);
+    border-color: var(--c-primary);
+}
+.pizza-nav-slice.nav-active .pizza-nav-label {
+    color: #fff;
+    background: var(--c-primary);
+    border-color: var(--c-primary);
+}
+.pizza-nav-slice.nav-active:hover .pizza-nav-label {
+    background: var(--c-primary-d);
+    border-color: var(--c-primary-d);
+}
+.pizza-nav-slice.nav-active .cart-nav-count { outline: 1px solid #fff; }
+.pizza-nav-slice:focus-visible .pizza-nav-label {
+    outline: 3px solid var(--c-focus);
+    outline-offset: 2px;
+}
+.pizza-nav-slice:focus-visible { outline: none; }
+.pizza-theme-header + .page-content {
+    padding-top: clamp(.85rem, 2vw, 1.35rem);
+}
+
+/* Guest home only: a short introduction on either side of the illustrated nav. */
+.pizza-welcome {
+    display: contents;
+}
+.pizza-welcome-message,
+.pizza-welcome-delivery {
+    grid-row: 2;
+    margin: 0;
+    align-self: center;
+    justify-self: center;
+    text-align: center;
+}
+.pizza-welcome-message {
+    grid-column: 1;
+    max-width: 13em;
+    padding-inline: .75rem;
+    color: var(--c-text);
+    font-family: "Playfair Display", Georgia, serif;
+    font-weight: 600;
+    font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+    line-height: 1.25;
+}
+.pizza-welcome-extra {
+    display: block;
+}
+.pizza-welcome-delivery {
+    grid-column: 3;
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    padding-inline: .75rem;
+    color: var(--c-text);
+    font-weight: 600;
+    font-size: .95rem;
+    line-height: 1.3;
+}
+.pizza-welcome-delivery svg {
+    display: block;
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    color: var(--c-primary);
+}
+
+/* Medium widths: branding and account controls above the pizza. */
+@media (max-width: 800px) {
+    .pizza-theme-header .navigation {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .pizza-theme-header .brand { grid-column: 1; grid-row: 1; }
+    .pizza-theme-header .navigation > .navigation-links { grid-column: 2; grid-row: 1; }
+    .pizza-theme-header .pizza-slice-nav { grid-column: 1 / -1; grid-row: 2; }
+    .pizza-welcome {
+        display: flex;
+        grid-column: 1 / -1;
+        grid-row: 3;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: .3rem .65rem;
+        padding: .8rem 0 0;
+    }
+    .pizza-welcome-message {
+        max-width: none;
+        padding: 0;
+        font-size: 1.05rem;
+    }
+    .pizza-welcome-extra { display: none; }
+    .pizza-welcome-delivery {
+        padding: 0 0 0 .65rem;
+        border-left: 1px solid var(--c-border);
+        font-size: .83rem;
+        gap: .3rem;
+    }
+    .pizza-welcome-delivery svg {
+        flex-basis: 21px;
+        width: 21px;
+        height: 21px;
+    }
+    .pizza-theme-header:not(:has(.navigation > .navigation-links)) .brand {
+        grid-column: 1 / -1;
+        justify-self: center;
+    }
+}
+@media (max-width: 520px) {
+    .pizza-theme-header {
+        --pizza-bar-height: 46px;
+    }
+    .pizza-theme-header .navigation {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .pizza-theme-header .brand {
+        grid-column: 1;
+        grid-row: 1;
+        justify-self: center;
+    }
+    .pizza-theme-header .pizza-slice-nav {
+        grid-column: 1;
+        grid-row: 2;
+        max-width: 280px;
+    }
+    /* Logged-in customers need a small second row for profile/logout on phones. */
+    .pizza-theme-header:has(.navigation > .navigation-links) {
+        --pizza-bar-height: 96px;
+    }
+    .pizza-theme-header:has(.navigation > .navigation-links) .navigation {
+        grid-template-rows: 44px 52px auto;
+    }
+    .pizza-theme-header .navigation > .navigation-links {
+        grid-column: 1;
+        grid-row: 2;
+        justify-content: center;
+        gap: .75rem;
+    }
+    .pizza-theme-header:has(.navigation > .navigation-links) .pizza-slice-nav {
+        grid-row: 3;
+    }
+    .pizza-nav-slice { font-size: .78rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .pizza-nav-label { transition: none; }
+}
