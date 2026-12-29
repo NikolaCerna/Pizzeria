@@ -28,12 +28,12 @@ public class CustomerOrderController {
     }
 
     @GetMapping
-    public String list(@RequestParam(defaultValue = "") String search,
-                       @RequestParam(required = false) OrderStatus status,
-                       @RequestParam(defaultValue = "priority") String sort,
-                       @RequestParam(defaultValue = "0") int page,
-                       @RequestParam(defaultValue = "0") int historyPage,
-                       @RequestParam(defaultValue = "false") boolean fragment,
+    public String list(@RequestParam(name = "search", defaultValue = "") String search,
+                       @RequestParam(name = "status", required = false) OrderStatus status,
+                       @RequestParam(name = "sort", defaultValue = "priority") String sort,
+                       @RequestParam(name = "page", defaultValue = "0") int page,
+                       @RequestParam(name = "historyPage", defaultValue = "0") int historyPage,
+                       @RequestParam(name = "fragment", defaultValue = "false") boolean fragment,
                        Model model, RedirectAttributes redirectAttributes) {
         String term = search.strip();
         if (term.length() > 45) {
@@ -79,19 +79,19 @@ public class CustomerOrderController {
     }
 
     @GetMapping("/{id}")
-    public String detail(@PathVariable Long id, Model model) {
+    public String detail(@PathVariable("id") Long id, Model model) {
         model.addAttribute("order", orderService.getDetail(id));
         return "orders/detail";
     }
 
     @PostMapping("/{id}/seen")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void markSeen(@PathVariable Long id, @RequestParam Long eventId) {
+    public void markSeen(@PathVariable("id") Long id, @RequestParam("eventId") Long eventId) {
         orderService.markSeen(id, eventId);
     }
 
     @PostMapping("/{id}/cancel")
-    public String cancel(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+    public String cancel(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
         if (orderService.cancel(id)) {
             redirectAttributes.addFlashAttribute("success", "Objednávka bola zrušená.");
         } else {

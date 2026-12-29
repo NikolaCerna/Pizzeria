@@ -76,7 +76,7 @@ public class TagController {
 
     @GetMapping("/{id}/edit")
     public String editForm(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             Model model
     ) {
 
@@ -88,7 +88,7 @@ public class TagController {
 
     @PostMapping("/{id}/edit")
     public String update(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             @Valid @ModelAttribute("tagForm") TagFormDto dto,
             BindingResult result,
             Model model,
@@ -131,7 +131,7 @@ public class TagController {
 
     @PostMapping("/{id}/deactivate")
     public String deactivate(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             RedirectAttributes redirect
     ) {
 
@@ -146,7 +146,7 @@ public class TagController {
 
     @PostMapping("/{id}/restore")
     public String restore(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             RedirectAttributes redirect
     ) {
 

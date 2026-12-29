@@ -32,10 +32,10 @@ public class PizzaManagementController {
 
     @ModelAttribute("listState")
     public PizzaListState listState(
-            @RequestParam(defaultValue = "") String search,
-            @RequestParam(defaultValue = "all") String status,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "name-asc") String sort
+            @RequestParam(name = "search", defaultValue = "") String search,
+            @RequestParam(name = "status", defaultValue = "all") String status,
+            @RequestParam(name = "page", defaultValue = "0") int page,
+            @RequestParam(name = "sort", defaultValue = "name-asc") String sort
     ) {
         return new PizzaListState(search, status, Math.max(0, page), sort);
     }
@@ -133,7 +133,7 @@ public class PizzaManagementController {
 
     @GetMapping("/{id}/edit")
     public String editForm(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             Model model,
             @ModelAttribute(value = "listState", binding = false) PizzaListState state,
             RedirectAttributes redirect
@@ -164,7 +164,7 @@ public class PizzaManagementController {
 
     @PostMapping("/{id}/edit")
     public String update(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             @Valid @ModelAttribute("pizzaForm")
             PizzaFormDto dto,
             BindingResult result,
@@ -256,7 +256,7 @@ public class PizzaManagementController {
 
     @PostMapping("/{id}/deactivate")
     public String deactivate(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             @ModelAttribute(value = "listState", binding = false) PizzaListState state,
             RedirectAttributes redirect
     ) {
@@ -283,7 +283,7 @@ public class PizzaManagementController {
 
     @PostMapping("/{id}/restore")
     public String restore(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             @ModelAttribute(value = "listState", binding = false) PizzaListState state,
             RedirectAttributes redirect
     ) {

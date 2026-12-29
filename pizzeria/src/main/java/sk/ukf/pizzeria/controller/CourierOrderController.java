@@ -25,11 +25,11 @@ public class CourierOrderController {
     }
 
     @GetMapping
-    public String list(@RequestParam(defaultValue = "READY") OrderStatus status,
-                       @RequestParam(defaultValue = "") String search,
-                       @RequestParam(defaultValue = "priority") String sort,
-                       @RequestParam(defaultValue = "0") int page,
-                       @RequestParam(defaultValue = "false") boolean fragment,
+    public String list(@RequestParam(name = "status", defaultValue = "READY") OrderStatus status,
+                       @RequestParam(name = "search", defaultValue = "") String search,
+                       @RequestParam(name = "sort", defaultValue = "priority") String sort,
+                       @RequestParam(name = "page", defaultValue = "0") int page,
+                       @RequestParam(name = "fragment", defaultValue = "false") boolean fragment,
                        Model model, RedirectAttributes redirectAttributes) {
         OrderStatus selected = Set.of(OrderStatus.READY, OrderStatus.OUT_FOR_DELIVERY,
                 OrderStatus.DELIVERED).contains(status) ? status : OrderStatus.READY;
@@ -63,13 +63,13 @@ public class CourierOrderController {
     }
 
     @GetMapping("/{id}")
-    public String detail(@PathVariable Long id, Model model) {
+    public String detail(@PathVariable("id") Long id, Model model) {
         model.addAttribute("delivery", orderService.getDetail(id));
         return "courier/detail";
     }
 
     @PostMapping("/{id}/claim")
-    public String claim(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+    public String claim(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
         if (orderService.claim(id)) {
             redirectAttributes.addFlashAttribute("success", "Objednávku ste prevzali na rozvoz.");
             return "redirect:/courier/orders/" + id;
@@ -79,7 +79,7 @@ public class CourierOrderController {
     }
 
     @PostMapping("/{id}/deliver")
-    public String deliver(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+    public String deliver(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
         if (orderService.deliver(id)) {
             redirectAttributes.addFlashAttribute("success", "Objednávka bola doručená.");
             return "redirect:/courier/orders";

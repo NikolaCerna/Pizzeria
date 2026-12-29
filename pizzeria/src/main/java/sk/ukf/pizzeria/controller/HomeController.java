@@ -24,10 +24,10 @@ public class HomeController {
 
     @GetMapping({"/", "/menu"})
     public String home(
-            @RequestParam(defaultValue = "") String search,
-            @RequestParam(required = false) Long tagId,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "name-asc") String sort,
+            @RequestParam(name = "search", defaultValue = "") String search,
+            @RequestParam(name = "tagId", required = false) Long tagId,
+            @RequestParam(name = "page", defaultValue = "0") int page,
+            @RequestParam(name = "sort", defaultValue = "name-asc") String sort,
             Model model, HttpServletRequest request
     ) {
         if (request.isUserInRole("COURIER")) {

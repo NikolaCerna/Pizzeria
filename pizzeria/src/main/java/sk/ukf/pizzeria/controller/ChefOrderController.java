@@ -20,11 +20,11 @@ public class ChefOrderController {
 
     @GetMapping
     public String index(
-            @RequestParam(defaultValue = "new") String tab,
-            @RequestParam(defaultValue = "") String search,
-            @RequestParam(required = false) String sort,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "false") boolean fragment,
+            @RequestParam(name = "tab", defaultValue = "new") String tab,
+            @RequestParam(name = "search", defaultValue = "") String search,
+            @RequestParam(name = "sort", required = false) String sort,
+            @RequestParam(name = "page", defaultValue = "0") int page,
+            @RequestParam(name = "fragment", defaultValue = "false") boolean fragment,
             Model model,
             RedirectAttributes redirect
     ) {
@@ -95,7 +95,7 @@ public class ChefOrderController {
 
     @GetMapping("/{id}")
     public String detail(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             Model model
     ) {
 
@@ -109,7 +109,7 @@ public class ChefOrderController {
 
     @PostMapping("/{id}/accept")
     public String accept(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             RedirectAttributes redirect
     ) {
 
@@ -136,7 +136,7 @@ public class ChefOrderController {
 
     @PostMapping("/{id}/finish")
     public String finish(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             RedirectAttributes redirect
     ) {
 

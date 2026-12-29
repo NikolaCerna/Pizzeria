@@ -88,7 +88,7 @@ public class IngredientController {
 
     @GetMapping("/{id}/edit")
     public String editForm(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             Model model
     ) {
 
@@ -103,7 +103,7 @@ public class IngredientController {
 
     @PostMapping("/{id}/edit")
     public String update(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             @Valid @ModelAttribute("ingredientForm")
             IngredientFormDto dto,
             BindingResult result,
@@ -149,7 +149,7 @@ public class IngredientController {
 
     @PostMapping("/{id}/deactivate")
     public String deactivate(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             RedirectAttributes redirect
     ) {
 
@@ -174,7 +174,7 @@ public class IngredientController {
 
     @PostMapping("/{id}/restore")
     public String restore(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             RedirectAttributes redirect
     ) {
 

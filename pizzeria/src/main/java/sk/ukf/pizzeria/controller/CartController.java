@@ -47,7 +47,7 @@ public class CartController {
     }
 
     @PostMapping("/add/{slug}")
-    public String add(@PathVariable String slug,
+    public String add(@PathVariable("slug") String slug,
                       @Valid @ModelAttribute("cartForm") CartItemForm form,
                       BindingResult bindingResult, Model model,
                       RedirectAttributes redirectAttributes) {
@@ -68,7 +68,7 @@ public class CartController {
     }
 
     @PostMapping("/{id}/quantity")
-    public String update(@PathVariable Long id,
+    public String update(@PathVariable("id") Long id,
                          @Valid @ModelAttribute("quantityForm") CartQuantityForm form,
                          BindingResult bindingResult, Model model) {
         if (bindingResult.hasErrors()) {
@@ -88,7 +88,7 @@ public class CartController {
     }
 
     @PostMapping("/{id}/delete")
-    public String remove(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+    public String remove(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
         cartService.remove(id);
         redirectAttributes.addFlashAttribute("success", "Položka bola odstránená z košíka.");
         return "redirect:/customer/cart";

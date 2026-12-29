@@ -82,7 +82,7 @@ public class AddressController {
     }
 
     @GetMapping("/{id}/edit")
-    public String editForm(@PathVariable Long id,
+    public String editForm(@PathVariable("id") Long id,
                            @RequestParam(name = "checkout", defaultValue = "false") boolean checkout,
                            Model model) {
         model.addAttribute("addressForm", addressService.getAddressForm(id));
@@ -90,7 +90,7 @@ public class AddressController {
     }
 
     @PostMapping("/{id}")
-    public String update(@PathVariable Long id,
+    public String update(@PathVariable("id") Long id,
                          @Valid @ModelAttribute("addressForm") AddressForm form,
                          BindingResult bindingResult,
                          @RequestParam(name = "checkout", defaultValue = "false") boolean checkout,
@@ -117,7 +117,7 @@ public class AddressController {
     }
 
     @PostMapping("/{id}/delete")
-    public String delete(@PathVariable Long id,
+    public String delete(@PathVariable("id") Long id,
                          @RequestParam(name = "checkout", defaultValue = "false") boolean checkout,
                          RedirectAttributes redirectAttributes) {
         addressService.delete(id);
@@ -126,7 +126,7 @@ public class AddressController {
     }
 
     @PostMapping("/{id}/default")
-    public String setDefault(@PathVariable Long id,
+    public String setDefault(@PathVariable("id") Long id,
                              @RequestParam(name = "checkout", defaultValue = "false") boolean checkout,
                              RedirectAttributes redirectAttributes) {
         addressService.setDefault(id);
