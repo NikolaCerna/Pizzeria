@@ -12,35 +12,9 @@
         <script th:src="@{/js/home-order-status.js}" defer></script>
     </div>
 
-    <section class="home-hero trattoria-hero"
-             th:unless="${chefSignedIn == true or courierSignedIn == true}">
+    <section id="menu" th:classappend="${chefSignedIn == true} ? 'mt-5' : ''" aria-labelledby="menu-heading">
 
-        <div class="hero-copy">
-
-            <h1>Čerstvá pizza priamo k vám.</h1>
-
-            <p>
-                Vyberte si svoju obľúbenú pizzu
-                a objednajte si ju až domov.
-            </p>
-
-            <a class="btn btn-primary" href="#menu">
-                Pozrieť ponuku
-            </a>
-
-        </div>
-
-        <img class="trattoria-illustration"
-             th:src="@{/images/pizzas/margherita.webp}"
-             alt="Pizza Margherita"
-             width="1448"
-             height="1086">
-
-    </section>
-
-    <section id="menu" class="mt-5" aria-labelledby="menu-heading">
-
-        <h2 id="menu-heading" th:text="${chefSignedIn == true ? 'Náhľad ponuky' : 'Naša ponuka'}">Naša ponuka</h2>
+        <h1 id="menu-heading" class="h2" th:text="${chefSignedIn == true ? 'Náhľad ponuky' : 'Naša ponuka'}">Naša ponuka</h1>
 
         <form id="menu-filters" method="get" th:action="${chefSignedIn == true} ? @{/menu#menu} : @{/#menu}"
               th:attr="data-fragment-url=@{/menu/fragment}"
