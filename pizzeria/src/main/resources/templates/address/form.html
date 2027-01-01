@@ -38,7 +38,7 @@
                th:field="*{city}"
                maxlength="45"
                required
-               th:readonly="${!editing}"
+               readonly
                autocomplete="address-level2">
         <p class="field-error" th:if="${#fields.hasErrors('city')}" th:errors="*{city}"></p>
 
@@ -52,7 +52,7 @@
                th:field="*{country}"
                maxlength="45"
                required
-               th:readonly="${!editing}"
+               readonly
                autocomplete="country-name">
         <p class="field-error" th:if="${#fields.hasErrors('country')}" th:errors="*{country}"></p>
 

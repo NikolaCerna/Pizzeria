@@ -108,21 +108,38 @@ public class GeocodingService {
     }
 
     private boolean matches(AddressForm form, GeocodingResult result) {
-
         String street = result.street();
 
         if (street == null || street.isBlank()) {
             street = result.city();
         }
 
-        return "building".equals(result.resultType())
+        return ("building".equals(result.resultType())
+                || "amenity".equals(result.resultType()))
                 && "sk".equalsIgnoreCase(result.countryCode())
                 && same(form.getStreet(), street)
-                && same(form.getHouseNumber(), result.houseNumber())
+                && sameHouseNumber(form.getHouseNumber(), result.houseNumber())
                 && same(form.getCity(), result.city())
                 && samePostalCode(form.getPostalCode(), result.postalCode())
                 && result.lat() != null
                 && result.lon() != null;
+    }
+
+    private boolean sameHouseNumber(String first, String second) {
+        if (same(first, second)) {
+            return true;
+        }
+
+        if (first == null || second == null) {
+            return false;
+        }
+
+        if (!first.contains("/") && second.contains("/")) {
+            String[] parts = second.split("/");
+            return same(first, parts[parts.length - 1]);
+        }
+
+        return false;
     }
 
     private boolean same(String first, String second) {
